@@ -98,6 +98,11 @@
       const link = click.target?.closest?.('a[href]');
       if (!link) return;
       const next = new URL(link.href, location.href);
+      if (next.protocol === 'tel:' && next.pathname === '+14074942083') {
+        const placement = link.closest?.('[data-sn-call-support]')?.getAttribute?.('data-sn-call-support');
+        event('phone_support_click', { support_location: ['booking', 'checkout'].includes(placement) ? placement : 'public_page' });
+        return;
+      }
       if (!origins.has(next.origin)) return;
       const target = /^\/start(?:-ht)?(?:\.html)?$/.test(next.pathname) ? 'start'
         : /^\/book(?:-ht)?(?:\.html)?$/.test(next.pathname) ? 'standard_booking'
