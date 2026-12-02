@@ -69,6 +69,24 @@ test('private receipt pages, uploads, editors and opted-out visitors are exclude
   assert.equal(browser('/start.html', { dnt: true }).api, undefined);
 });
 
+test('phone help is measured separately from sales without exporting private booking details', () => {
+  const page = browser('/book.html?order_id=private-order&email=private%40example.test&access=private-access');
+  page.click('tel:+14074942083');
+  const calls = page.commands.filter(args => args[0] === 'event' && args[1] === 'phone_support_click');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][2].support_location, 'public_page');
+  assert.equal(page.commands.some(args => args[1] === 'purchase'), false);
+  assert.doesNotMatch(JSON.stringify(page.commands), /private-|private%40/);
+  for (const path of ['/thank-you.html?order_id=private-order', '/upload.html?email=private%40example.test']) {
+    const privatePage = browser(path);
+    privatePage.click('tel:+14074942083');
+    assert.equal(privatePage.commands.length, 0);
+  }
+  const optedOut = browser('/book.html', { dnt: true });
+  optedOut.click('tel:+14074942083');
+  assert.equal(optedOut.commands.length, 0);
+});
+
 test('vehicle-release referral measurement is preserved without duplicating its page view', () => {
   assert.equal(browser('/documents/vehicle-release-authorization.html?utm_source=ketterle_sons&utm_medium=referral&utm_campaign=vehicle_release').api, undefined);
   assert.ok(browser('/documents/vehicle-release-authorization.html?utm_source=google&utm_medium=cpc').api);
