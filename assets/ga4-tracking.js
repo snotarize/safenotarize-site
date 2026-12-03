@@ -90,6 +90,16 @@
   }
   event('page_view');
 
+  // The handoff component publishes only an allowlisted document category after
+  // confirming that this browser has the PDF needed for the booking form.
+  const documentTypes = new Set(['vehicle-release', 'vehicle-use', 'proof-of-residency', 'letter-of-authorization']);
+  window.addEventListener?.('sn:document-ready', notice => {
+    const type = notice.detail?.type;
+    if (documentTypes.has(type)) event('document_booking_ready', {
+      form_type: type, form_language: document.documentElement.lang === 'ht' ? 'ht' : 'en'
+    }, 'document-ready:' + type);
+  });
+
   // Only fixed navigation categories are measured. Never read form values,
   // link text, document contents, customer identifiers or destination queries.
   document.addEventListener?.('click', click => {
