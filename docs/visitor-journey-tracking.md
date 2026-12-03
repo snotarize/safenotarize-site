@@ -21,6 +21,23 @@ Private receipts, uploads, document editors, customer documents and embedded fra
 
 Repeated service, CTA, checkout and intake callbacks are deduplicated within each page load. A booking or card authorization is not a paid purchase. No new event was made a Google Ads primary conversion by this release.
 
+## Generic template progress
+
+The four English/Creole generic templates `vehicle-release`, `vehicle-use`, `letter-of-authorization` and `proof-of-residency` now report fixed progress categories to GA4. The shared public-page tracker and tawk.to remain excluded from the editors. Instead, `/assets/document-journey.html` receives only an allowlisted event name, template type and language from its same-origin parent. Its clean, empty iframe loads GA4 with a fixed editor path, empty referrer, no automatic page view and advertising consent denied. Existing first-party Analytics cookies can connect these steps to the public visit. No customer identifiers, form values, filenames, document capabilities, source queries or editor DOM are read or forwarded.
+
+| Event | Observation |
+| --- | --- |
+| `document_template_opened` | One of the four supported editors initialized |
+| `document_preview_ready` | A valid preview was built |
+| `document_download_requested` | The PDF library was asked to save a local copy; device delivery is not confirmed |
+| `document_notarization_continue` | A valid attempt to prepare the PDF for notarization began |
+| `document_handoff_ready` | The existing handoff accepted the generated PDF |
+| `document_handoff_failed` | The handoff failed or the draft changed during preparation; no personal explanation is inferred |
+| `document_generation_failed` | PDF generation encountered an error |
+| `document_booking_ready` | A public booking page confirmed that this browser had the staged PDF |
+
+The template events include only `form_type` and `form_language`, which are already registered event-scoped dimensions. Each event is deduplicated within the page load. Opt-outs, blocked scripts and abrupt navigation can leave gaps. The iframe never waits on Analytics before booking. These steps are separate from paid-purchase reporting and do not change Google Ads conversion settings. Anonymous GA4 editor events are not individual tawk.to timelines.
+
 ## Individual visitor timelines
 
 The shared public-page loader also connects the allowlisted steps to the existing tawk.to property. In tawk.to, open **Active > Visitors**, select a visitor, then inspect **Session Information > Timeline**. For a saved conversation, open the visitor in Inbox and choose Session Information > Timeline. The `sn-visit` attribute and each event's `visit` metadata link public activity within the same browser tab. Each event includes its original timestamp, public page, last recorded step and a sequence ID. Pending events may arrive after navigation, so use the `at` field for the original time rather than assuming arrival order is exact. No new chat message or customer booking is created by this instrumentation.

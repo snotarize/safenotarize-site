@@ -213,6 +213,11 @@
     }
     let note=document.getElementById('sn-generated-pdf-note');
     if(valid){
+      const notifyReady=()=>{try{window.dispatchEvent(new CustomEvent('sn:document-ready',{detail:{type}}));}catch{/* Optional measurement. */}};
+      // Defer scripts may initialize this UI before Analytics has loaded. The
+      // DOM-ready notification catches that case; Analytics deduplicates repeats.
+      if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',notifyReady,{once:true});
+      setTimeout(notifyReady,0);
       note?.remove();
       return;
     }

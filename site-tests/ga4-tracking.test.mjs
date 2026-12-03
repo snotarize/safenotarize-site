@@ -12,10 +12,11 @@ function browser(path, { optedOut = false, dnt = false, blocked = false, clientI
     commands.push(args);
     if (args[0] === 'get' && !blocked) args[3](args[2] === 'client_id' ? clientId : 1795040000);
   }};
+  window.addEventListener = (name, callback) => listeners.set(name, callback);
   window.parent = window;
   const context = {
     location: new URL(path, 'https://safenotarize.com'), window,
-    document: { referrer,
+    document: { referrer, documentElement: { lang: 'en' },
       querySelector: () => null, createElement: () => ({}), head: { append: tag => tags.push(tag) },
       addEventListener: (name, callback) => listeners.set(name, callback) },
     navigator: { globalPrivacyControl: optedOut, doNotTrack: dnt ? '1' : '0' },
@@ -24,8 +25,20 @@ function browser(path, { optedOut = false, dnt = false, blocked = false, clientI
   runInNewContext(source, context);
   return { commands, tags, api: window.SafeNotarizeAnalytics,
     reloadScript: () => runInNewContext(source, context),
-    click: href => listeners.get('click')?.({ button: 0, target: { closest: () => ({ href }) } }) };
+    click: href => listeners.get('click')?.({ button: 0, target: { closest: () => ({ href }) } }),
+    documentReady: detail => listeners.get('sn:document-ready')?.({ detail }) };
 }
+
+test('document handoffs count once without emitting private document capabilities or a purchase', () => {
+  const page = browser('/book.html?document_source=library&access=private-access');
+  page.documentReady({ type: 'vehicle-release', token: 'private-token', filename: 'private.pdf' });
+  page.documentReady({ type: 'vehicle-release' });
+  page.documentReady({ type: 'private@example.test' });
+  const events = page.commands.filter(args => args[0] === 'event' && args[1] === 'document_booking_ready');
+  assert.equal(events.length, 1);
+  assert.equal(events[0][2].form_type, 'vehicle-release');
+  assert.doesNotMatch(JSON.stringify(page.commands), /private|filename|token|purchase/);
+});
 
 test('ad visits record one page view without passing private URL fields or enabling advertising personalization', () => {
   const { commands, tags } = browser('/start.html?utm_source=google&utm_medium=cpc&utm_campaign=online_notary_transactions&gclid=test-click-123&email=private%40example.test&order=private-order&access=private-access#resume=private-resume');
