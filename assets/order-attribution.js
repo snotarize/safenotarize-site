@@ -126,8 +126,8 @@
   async function remember(route, orderId, proof, source, acquisition) {
     const documentSource = ['library', 'generated', 'template'].includes(source) ? 'library' : 'own';
     const { startedAt, ...attribution } = acquisition;
-    const native = attribution.source === 'google_ads' && attribution.campaign === nativeCampaign;
-    const ga4 = native ? null : await window.SafeNotarizeAnalytics?.context?.();
+    let ga4;
+    try { ga4 = await window.SafeNotarizeAnalytics?.context?.(); } catch { /* Optional identity never prevents click attribution. */ }
     const row = { route, orderId, proof, documentSource, ...attribution,
       ...(ga4 ? { ga4 } : {}), createdAt: Date.now() };
     const queue = pending();

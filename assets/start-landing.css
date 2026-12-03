@@ -65,6 +65,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .sn-support-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; padding-top: 19px; padding-bottom: 19px; color: #466177; font-size: 14px; }
 .sn-support-bar p { margin: 0; }
 .sn-support-bar strong { color: var(--ink); }
+.sn-florida-landing .sn-support-bar { align-items: flex-start; }
+.sn-florida-landing .sn-support-bar small { display: block; margin-top: 4px; line-height: 1.5; }
+.sn-florida-landing .sn-support-bar a { font-weight: 700; }
 .sn-process { padding-top: 38px; padding-bottom: 38px; border-top: 1px solid var(--line); }
 .sn-section-heading { margin: 0; color: var(--navy); font-size: 27px; line-height: 1.25; letter-spacing: -.025em; }
 .sn-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; list-style: none; padding: 0; margin: 26px 0 0; }
@@ -123,6 +126,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
   .sn-phone { gap: 6px; }
   .sn-phone svg, .sn-phone small { display: none; }
   .sn-phone strong { font-size: 14px; }
+  .sn-florida-landing .sn-phone small { display: block; font-size: 12px; }
   .sn-top-grid { padding-top: 12px; padding-bottom: 20px; gap: 10px; }
   .sn-eyebrow { display: none; }
   .hero h1 { max-width: none; font-size: 28px; line-height: 1.08; }
