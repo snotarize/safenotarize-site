@@ -192,16 +192,16 @@ for (const [route, path, order, proof] of [
 ]) {
   for (const landing of ['start.html', 'florida-start.html']) {
   for (const clickType of ['gclid', 'gbraid', 'wbraid']) {
-    test(`new account ${route} ${clickType} from ${landing} reaches its private collector without waiting for old Analytics`, async () => {
+    test(`new account ${route} ${clickType} from ${landing} keeps its private collector when Analytics is unavailable`, async () => {
       const storage = new Map(), requests = [];
       const entry = '/' + landing + '?utm_source=google&utm_medium=cpc&utm_campaign=online_notary_7872348986&' + clickType + '=' + click;
       browser({ path: entry, storage, requests });
       let identityReads = 0;
       const api = browser({ path, storage, requests, analytics: {
-        context: () => { identityReads++; throw new Error('Old Analytics unavailable'); }
+        context: () => { identityReads++; throw new Error('Analytics unavailable'); }
       } });
       await api[route](order, proof, 'library');
-      assert.equal(identityReads, 0);
+      assert.equal(identityReads, 1);
       assert.equal(requests.length, 1);
       assert.equal(requests[0].url, 'https://safenotarize-google-ads-7872348986.karlberryj.workers.dev/v1/orders');
       assert.deepEqual(requests[0].body, {
@@ -242,3 +242,17 @@ test('previous account campaigns keep their existing endpoint and measurement co
     assert.deepEqual(request.body.ga4, identity);
   }
 });
+
+for (const route of ['standard','premium']) {
+  test(`new-account ${route} preserves a real GA4 identity only with its private collector`, async () => {
+    const storage = new Map(), requests = [];
+    const identity = { clientId:'12345678.1795040000',sessionId:'1795040000' };
+    browser({path:'/florida-start.html?utm_source=google&utm_medium=cpc&utm_campaign=online_notary_7872348986&gclid='+click,storage,requests});
+    const api=browser({path:route==='standard'?'/book.html':'/premium.html',storage,requests,analytics:{context:async()=>identity}});
+    await api[route](route==='standard'?standardId:premiumId,route==='standard'?requestId:access,'own');
+    assert.equal(requests.length,1);
+    assert.deepEqual(requests[0].body.ga4,identity);
+    assert.equal(requests[0].url,'https://safenotarize-google-ads-7872348986.karlberryj.workers.dev/v1/orders');
+    assert.doesNotMatch(JSON.stringify(requests[0].body),/email|phone|filename|clientName/);
+  });
+}

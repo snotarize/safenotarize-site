@@ -435,7 +435,8 @@
     .save-card{margin-top:14px}
     #join-button-area .small-btn{margin-top:12px;cursor:pointer}
   </style>
-<script src="/assets/order-attribution.js?v=1" defer></script>
+<script src="/assets/order-attribution.js?v=20261203" defer></script>
+<script src="/assets/session-journey.js?v=20261203" defer></script>
 <link rel="stylesheet" href="/assets/phone-support.css?v=20261202">
 <script src="/assets/phone-support.js?v=20261202" defer></script>
 </head>
@@ -785,7 +786,9 @@
       document.getElementById("dots").classList.add("hidden");
       document.getElementById("ready-instructions").classList.remove("hidden");
       const join=document.createElement('a');join.className='join-btn safe-action';join.href=link;join.target='_blank';join.rel='noopener';join.textContent=copy.joinNow;
+      join.addEventListener('click',()=>window.SafeNotarizeSessionJourney?.record('session_join_clicked'));
       document.getElementById('join-button-area').replaceChildren(join);
+      window.SafeNotarizeSessionJourney?.record('session_join_ready');
       document.getElementById("invite-note").innerHTML = copy.readyInvite;
       updateScheduleLink(copy.chooseLater);
     }
@@ -809,6 +812,7 @@
     }
 
     function showStillPreparing(){
+      if(orderId||uuid) window.SafeNotarizeSessionJourney?.record("session_link_delayed");
       secondarySchedule(false);
       document.querySelector('.status-card').setAttribute('aria-busy','false');
       document.getElementById("top-badge").innerText = (orderId||uuid)?copy.uploadReceived:copy.initialBadge;
