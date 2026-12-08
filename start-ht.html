@@ -14,11 +14,10 @@
 <meta name="twitter:card" content="summary"/>
 <meta name="theme-color" content="#00274d"/>
 <link rel="icon" href="/favicon-32x32.png" type="image/png"/>
-<link rel="stylesheet" href="/assets/premium/premium.css?v=20261127-mobile"/>
-<link rel="stylesheet" href="/assets/start-landing.css?v=20261127-explanation"/>
-<script src="https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/phase-c/config.js" defer></script>
-<script src="/assets/premium/services.js?v=20261127-trust" defer></script>
-<script src="/assets/ga4-tracking.js?v=20261202-phone" defer></script>
+<link rel="stylesheet" href="/assets/premium/premium.css?v=20261208-choices"/>
+<link rel="stylesheet" href="/assets/start-landing.css?v=20261208-choices"/>
+<script src="/assets/service-choice-links.js?v=20261208-direct" defer></script>
+<script src="/assets/ga4-tracking.js?v=20261208-form" defer></script>
 <script src="/assets/order-attribution.js?v=20261203" defer></script>
 </head>
 <body class="sn-start-landing">
@@ -43,17 +42,26 @@
       <section class="sn-booking-panel" id="services" aria-labelledby="sn-choice-title">
         <ul class="sn-trust" aria-label="Sa ki nan sèvis la"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M6 16c.7-2 5.3-2 6 0m3-7h3m-3 4h3"/></svg><span>Verifikasyon pyès idantite</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="12" height="14" rx="3"/><path d="m15 10 6-4v12l-6-4"/></svg><span>Videyo an dirèk</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14h8m-8 4h5"/></svg><span>PDF notarye</span></li></ul>
         <h2 class="sn-choice-heading" id="sn-choice-title">Chwazi sèvis ou</h2>
-        <p class="sn-choice-intro">Chwazi yon sèvis, epi ajoute dokiman ou.</p>
-        <div data-sn-service-choice hidden></div>
-        <section class="sn-start-fallback" data-sn-regular aria-labelledby="sn-fallback-question">
-          <h3 id="sn-fallback-question">Èske dokiman ou pare?</h3>
-          <p class="sn-fallback-price"><strong>$25</strong> · Sèvis estanda gen 1 siyatè ak 2 so ladan l.</p>
-          <div class="sn-document-answers">
-            <a class="sn-document-answer" href="/book-ht.html?document_source=own&amp;document_ready=1&amp;service=regular" id="have-btn"><span>Wi, mwen gen dokiman mwen</span><small>Kontinye nan notarizasyon</small></a>
-            <a class="sn-document-answer" href="/documents/library-ht.html?service=regular" id="need-btn"><span>Mwen bezwen yon fòm oswa yon modèl</span><small>Louvri Bibliyotèk Dokiman an</small></a>
-          </div>
-          <p class="sn-small-note">Verifye dokiman an satisfè kondisyon òganizasyon k ap resevwa li a.</p>
-        </section>
+        <p class="sn-choice-intro">Chwazi SafeNotarize pandan lè sèvis yo, oswa rezo notè 24/7 la.</p>
+        <div class="sn-service-options sn-direct-services" data-sn-service-choice data-sn-direct-services>
+          <article class="sn-service-card" data-sn-service="regular">
+            <h3>Estanda</h3>
+            <p class="sn-service-description">Ak SafeNotarize. Antre lè sesyon ou pare, oswa pran randevou pou pita.</p>
+            <div class="sn-service-cost"><p class="sn-service-price">Apati <strong>$25</strong></p><p class="sn-service-included">1 siyatè, 2 so</p></div>
+            <div class="sn-service-facts"><p>Lendi–vandredi 9 AM–8 PM; samdi 10 AM–5 PM, lè Lès.</p><p>Anglè, franse ak kreyòl.</p></div>
+            <a class="sn-service-action" id="have-btn" data-sn-choice-service="regular" data-sn-choice-document="own" href="/book-ht.html?service=regular&amp;document_source=own&amp;document_ready=1">Kòmanse Estanda</a>
+            <a class="sn-service-template" id="need-btn" data-sn-choice-service="regular" data-sn-choice-document="template" href="/documents/library-ht.html?service=regular">Ou bezwen yon fòm oswa yon modèl?</a>
+          </article>
+          <article class="sn-service-card" data-sn-service="premium">
+            <h3>Sou demann 24/7</h3>
+            <p class="sn-service-description">Chwazi sa pou jwenn yon notè nan rezo a nenpòt lè, menm apre lè travay.</p>
+            <div class="sn-service-cost"><p class="sn-service-price">Apati <strong>$30</strong></p><p class="sn-service-included">1 siyatè, 1 so</p></div>
+            <div class="sn-service-facts"><p>Pou siyatè nan tout 50 eta Etazini yo.</p><p>Lang yo depann de notè ki disponib yo.</p><p class="sn-service-hold">Yon rezèv tanporè $30 sou kat ou nesesè anvan ou konekte.</p></div>
+            <a class="sn-service-action" data-sn-choice-service="premium" data-sn-choice-document="own" href="/premium.html?service=premium&amp;document_source=own&amp;lang=ht">Kòmanse sou demann</a>
+            <a class="sn-service-template" data-sn-choice-service="premium" data-sn-choice-document="template" href="/documents/library-ht.html?service=premium">Ou bezwen yon fòm oswa yon modèl?</a>
+          </article>
+          <details class="sn-service-add-ons"><summary>Gade pri sèvis anplis</summary><table><thead><tr><th scope="col">Sèvis anplis</th><th scope="col">Estanda</th><th scope="col">Sou demann 24/7</th></tr></thead><tbody><tr><th scope="row">Siyatè anplis</th><td>$10</td><td>$10</td></tr><tr><th scope="row">So anplis</th><td>$5</td><td>$10</td></tr><tr><th scope="row">Temwen</th><td>$15</td><td>$15</td></tr></tbody></table><p>Pri temwen estanda a aplike pou temwen SafeNotarize bay.</p></details>
+        </div>
       </section>
       <div class="sn-proof">
         <p class="sn-common"><strong>Pou dokiman ou bezwen chak jou</strong> Afidavi · Pwokirasyon · Otorizasyon vwayaj</p>
@@ -66,7 +74,7 @@
   </section>
   <section class="sn-shell sn-questions" id="faq" aria-labelledby="sn-faq-title">
     <div class="sn-question-intro"><h2 class="sn-section-heading" id="sn-faq-title">Men sa pou w konnen</h2><p>Ou bezwen èd anvan ou kòmanse?<br/><a href="tel:+14074942083">(407) 494-2083</a></p></div>
-    <div class="sn-faq-list"><details><summary>Ki lè sèvis estanda disponib?</summary><p>Sipò pou sèvis estanda disponib lendi–vandredi 9 AM–8 PM ak samdi 10 AM–5 PM, lè Lès. Fèmen dimanch.</p></details><details><summary>Èske mwen ka mande yon notè apre lè travay?</summary><p>Wi. Ou ka mande yon notè sou demann 24 sou 24, 7 jou sou 7. Tan pou konekte a depann de disponiblite notè yo.</p></details><details><summary>Ki sa mwen bezwen pou sesyon an?</summary><p>Dokiman ou fin ranpli a, yon pyès idantite ofisyèl ki valab, ak yon telefòn oswa òdinatè ki gen kamera ak mikwo. Siyen lè notè a mande ou fè sa.</p></details><details><summary>Èske gen frè anplis?</summary><p>Sèvis estanda kòmanse a $25 pou 1 siyatè ak 2 so. Sèvis sou demann kòmanse a $30 pou 1 siyatè ak 1 so. Gade pri sèvis anplis yo pi wo a pou siyatè, so oswa temwen anplis. Sesyon estanda entènasyonal yo kòmanse a $35.</p></details><details><summary>Èske mwen ka itilize pwòp dokiman mwen?</summary><p>Wi. Itilize dokiman ou fin ranpli a, oswa chwazi yon fòm oubyen yon modèl nan bibliyotèk nou an. Verifye òganizasyon k ap resevwa li a aksepte notarizasyon sou entènèt.</p></details></div>
+    <div class="sn-faq-list"><details><summary>Ki sèvis mwen ta dwe chwazi?</summary><p>Chwazi Estanda pou travay ak SafeNotarize pandan lè sèvis nou yo, an anglè, franse oswa kreyòl, oswa pou pran randevou pou pita. Chwazi sèvis sou demann lan pou jwenn yon notè disponib nan rezo a nenpòt lè, menm lè SafeNotarize fèmen.</p></details><details><summary>Ki kote sèvis sou demann lan disponib, epi ki lang yo pale?</summary><p>Rezo sou demann lan sèvi siyatè nan tout 50 eta Etazini yo. Gen notè ki pale plizyè lang, men lang oswa eta notè ou bezwen an depann de disponiblite yo ak kondisyon dokiman ou. Si ou bezwen yon lang oswa yon notè ki komisyone nan yon eta presi, <a href="tel:+14074942083">konfime disponiblite a avèk nou</a> anvan ou otorize peman. Òganizasyon k ap resevwa dokiman an ka gen pwòp kondisyon pa li.</p></details><details><summary>Ki lè sèvis estanda disponib?</summary><p>Sesyon estanda SafeNotarize yo disponib lendi–vandredi 9 AM–8 PM ak samdi 10 AM–5 PM, lè Lès. Fèmen dimanch. Ranpli enfòmasyon ou, ajoute dokiman ou, epi antre lè sesyon an pare oswa pran randevou pou pita.</p></details><details><summary>Èske mwen ka mande yon notè apre lè travay?</summary><p>Wi. Chwazi sèvis sou demann lan pou jwenn aksè nan rezo notè 24/7 la. Yon rezèv tanporè sou kat ou kòmanse a $30 anvan ou voye dokiman ou epi konekte. Tan pou konekte a depann de disponiblite notè yo.</p></details><details><summary>Ki sa mwen bezwen pou sesyon an?</summary><p>Dokiman ou fin ranpli a, yon pyès idantite ofisyèl ki valab, ak yon telefòn oswa òdinatè ki gen kamera ak mikwo. Siyen lè notè a mande ou fè sa.</p></details><details><summary>Èske gen frè anplis?</summary><p>Sèvis estanda kòmanse a $25 pou 1 siyatè ak 2 so. Sèvis sou demann kòmanse a $30 pou 1 siyatè ak 1 so. Gade pri sèvis anplis yo pi wo a pou siyatè, so oswa temwen anplis. Sesyon estanda entènasyonal yo kòmanse a $35.</p></details><details><summary>Èske mwen ka itilize pwòp dokiman mwen?</summary><p>Wi. Itilize dokiman ou fin ranpli a, oswa chwazi yon fòm oubyen yon modèl nan bibliyotèk nou an. Verifye òganizasyon k ap resevwa li a aksepte notarizasyon sou entènèt.</p></details></div>
   </section>
 </main>
 <footer class="sn-landing-footer">

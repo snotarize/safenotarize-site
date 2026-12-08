@@ -13,7 +13,7 @@
   if (!document.querySelector('script[src*="/assets/visitor-journey.js"]')) {
     const journey = document.createElement('script');
     journey.async = true;
-    journey.src = '/assets/visitor-journey.js?v=20261127-2';
+    journey.src = '/assets/visitor-journey.js?v=20261208-form';
     journey.referrerPolicy = 'no-referrer';
     document.head.append(journey);
   }
@@ -88,7 +88,21 @@
       booking_route: route, booking_step: step
     }, 'step:' + route + ':' + step);
   }
+  function formStarted(route) {
+    if (['standard', 'premium'].includes(route)) event('notarization_form_started', {
+      booking_route: route
+    }, 'form-started:' + route);
+  }
   event('page_view');
+
+  // Observe interaction and validation, never names, email, card input or other values.
+  for (const [selector, route] of [['#booking-form', 'standard'], ['#premium-form', 'premium']]) {
+    const form = document.querySelector(selector);
+    form?.addEventListener('input', () => formStarted(route), { once: true });
+    form?.addEventListener('invalid', () => event('notarization_issue', {
+      booking_route: route, error_type: 'validation_failed'
+    }, 'form-validation:' + route), { capture: true });
+  }
 
   // The handoff component publishes only an allowlisted document category after
   // confirming that this browser has the PDF needed for the booking form.
@@ -154,11 +168,12 @@
       }, 'document:' + route + ':' + choice);
     },
     bookingStep,
+    formStarted,
     failure(route, category) {
       const allowed = ['validation_failed', 'participant_conflict', 'saved_document_missing',
         'intake_request_failed', 'intake_response_incomplete', 'submission_failed', 'checkout_unavailable',
         'card_authorization_failed', 'payment_contract_invalid', 'invalid_quantity', 'document_unavailable',
-        'order_needs_review', 'session_request_failed', 'security_check_failed'];
+        'order_needs_review', 'session_request_failed', 'security_check_failed', 'card_details_invalid'];
       if (['standard', 'premium'].includes(route) && allowed.includes(category)) event('notarization_issue', {
         booking_route: route, error_type: category
       });

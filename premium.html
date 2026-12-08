@@ -8,25 +8,27 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#00274d">
   <title>On-Demand 24/7 | SafeNotarize</title>
-  <link rel="stylesheet" href="/assets/premium/premium.css?v=5">
+  <link rel="stylesheet" href="/assets/premium/premium.css?v=20261208-choices">
+  <script src="/assets/ga4-tracking.js?v=20261208-form" defer></script>
+  <script src="/assets/order-attribution.js?v=20261203" defer></script>
   <script src="https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/phase-c/config.js" defer></script>
   <script src="/assets/document-handoff-config.js?v=20261107-4" defer></script>
   <script src="/assets/document-handoff.js?v=20261203-journey" defer></script>
-  <script src="/assets/premium/services.js?v=13" defer></script>
+  <script src="/assets/premium/services.js?v=20261208-choices" defer></script>
   <script src="/assets/official-forms/booking-analytics.js?v=2" defer></script>
-  <script src="/assets/ga4-tracking.js?v=20261203-organic" defer></script>
-<script src="/assets/order-attribution.js?v=20261203" defer></script>
-  <script src="/assets/premium/checkout.js?v=20261127-journey" defer></script>
+  <script src="/assets/premium/checkout.js?v=20261208-clarity" defer></script>
 <link rel="stylesheet" href="/assets/phone-support.css?v=20261202">
 <script src="/assets/phone-support.js?v=20261202" defer></script>
 </head>
 <body class="sn-premium-page">
   <main class="sn-premium-panel">
+    <a class="sn-checkout-brand" href="/start.html" aria-label="SafeNotarize service options"><img src="/White-logo-transparent-background.png" alt="" width="30" height="30"><span>SafeNotarize</span></a>
     <a id="premium-back" href="/start.html">Back to service options</a>
     <h1 id="premium-title">On-Demand 24/7</h1>
     <p id="premium-package">$30 includes 1 signer and 1 stamp.</p>
     <p id="premium-document" hidden></p>
     <p id="premium-intro" hidden></p>
+    <p id="premium-next-step" class="sn-checkout-next">Authorize your temporary card hold, then add your document, verify your ID and connect when a network notary is ready.</p>
     <form id="premium-form" hidden>
       <label for="premium-email" id="premium-email-label">Primary signer’s email</label>
       <input id="premium-email" type="email" autocomplete="email" maxlength="254" required>
@@ -46,6 +48,7 @@
           <input id="premium-witnesses" type="number" min="0" step="1" value="0" required>
         </div>
       </fieldset>
+      <dl class="sn-checkout-summary" aria-live="polite"><div><dt id="premium-hold-label">Temporary card hold</dt><dd id="premium-hold-total">$30</dd></div></dl>
       <label class="sn-premium-terms">
         <input type="checkbox" id="premium-terms" required>
         <span id="premium-terms-label">I authorize a $30 hold and agree to the final price based on the services completed.</span>

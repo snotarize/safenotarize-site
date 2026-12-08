@@ -8,7 +8,11 @@ on:
       - start-ht.html
       - florida-start.html
       - assets/start-landing.css
+      - assets/service-choice-links.js
       - assets/premium/services.js
+      - assets/premium/checkout.js
+      - assets/premium/premium.css
+      - premium.html
       - assets/ga4-tracking.js
       - assets/visitor-journey.js
       - assets/visitor-journey.css

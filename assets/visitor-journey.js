@@ -50,7 +50,7 @@
   const failures = new Set(['validation_failed', 'participant_conflict', 'saved_document_missing',
     'intake_request_failed', 'intake_response_incomplete', 'submission_failed', 'checkout_unavailable',
     'card_authorization_failed', 'payment_contract_invalid', 'invalid_quantity', 'document_unavailable',
-    'order_needs_review', 'session_request_failed', 'security_check_failed', 'browser_offline', 'browser_script_error']);
+    'order_needs_review', 'session_request_failed', 'security_check_failed', 'card_details_invalid', 'browser_offline', 'browser_script_error']);
   const reasons = new Set(['price', 'document_not_ready', 'technical_problem', 'need_help', 'another_time', 'other']);
   const allowedSteps = new Set(['page', 'checkout', 'signer_details', 'session_details', 'payment_details',
     'intake_submitted', 'authorizing_card', 'opening_session', 'session_ready']);
@@ -58,6 +58,7 @@
     ['page_visit', 'sn-page-visit'], ['notarization_cta_click', 'sn-booking-link-click'],
     ['notarization_service_selected', 'sn-service-selected'], ['notarization_document_choice', 'sn-document-choice'],
     ['begin_checkout', 'sn-checkout-ready'], ['notarization_booking_step', 'sn-booking-step'],
+    ['notarization_form_started', 'sn-form-started'],
     ['notarization_intake_submitted', 'sn-intake-submitted'], ['notarization_issue', 'sn-recorded-error'],
     ['journey_step', 'sn-booking-progress'], ['page_hidden', 'sn-page-hidden'], ['page_resumed', 'sn-page-resumed'],
     ['visitor_feedback', 'sn-visitor-reported-reason']

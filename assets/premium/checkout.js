@@ -79,6 +79,7 @@
       : `I authorize a ${dollars(base)} hold and agree to the final price based on the services completed.`;
     copy.submit = ht ? `Otorize ${dollars(base)} epi kontinye` : `Authorize ${dollars(base)} and continue`;
     copy.card = ht ? 'Enfòmasyon kat la' : 'Card information';
+    if (el('hold-total')) el('hold-total').textContent = dollars(base);
   }
   for (const [id, key] of Object.entries({
     title: 'title', back: 'back', package: 'package', intro: 'intro', 'email-label': 'email', rates: 'rates',
@@ -86,9 +87,13 @@
   })) el(id).textContent = copy[key];
   el('back').href = service?.backPath || (ht ? '/start-ht.html' : '/start.html');
   if (service?.backToDocumentOptions) {
-    el('back').textContent = ht ? 'Retounen nan opsyon dokiman yo' : 'Back to document options';
+    el('back').textContent = copy.back;
   }
   el('library').href = service?.libraryPath || (ht ? '/documents/library-ht.html' : '/documents/library.html');
+  if (el('next-step')) el('next-step').textContent = ht
+    ? 'Otorize rezèv tanporè sou kat ou, ajoute dokiman ou, verifye idantite ou, epi konekte lè yon notè nan rezo a pare.'
+    : 'Authorize your temporary card hold, add your document, verify your ID, then connect when a network notary is ready.';
+  if (el('hold-label')) el('hold-label').textContent = ht ? 'Rezèv tanporè sou kat la' : 'Temporary card hold';
 
   if (!config) {
     recordIssue('checkout_unavailable');
@@ -137,6 +142,7 @@
     let total;
     try { total = '$' + (estimate().amount / 100); }
     catch { return; }
+    if (el('hold-total')) el('hold-total').textContent = total;
     el('terms-label').textContent = ht
       ? `Mwen otorize yon rezèv ${total}. Apre sesyon an, SafeNotarize ap pran montan final la sou kat sa a si rezèv la kouvri li. Si total la pi wo, m ap konfime peman an sou Stripe.`
       : `I authorize a ${total} hold. After the session, SafeNotarize will charge this card for the final total if the hold covers it. If the total is higher, I’ll confirm payment in Stripe.`;
@@ -302,6 +308,12 @@
       if (estimated) initializeEstimate();
       form.hidden = false;
       card.mount('#premium-card');
+      let cardHadError = false;
+      card.on('change', state => {
+        if (state.empty === false) window.SafeNotarizeAnalytics?.formStarted?.('premium');
+        if (state.error && !cardHadError) recordIssue('card_details_invalid');
+        cardHadError = Boolean(state.error);
+      });
       function clearChallenge() {
         challenge = '';
         submit.disabled = true;

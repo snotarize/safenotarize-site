@@ -14,11 +14,10 @@
 <meta name="twitter:card" content="summary"/>
 <meta name="theme-color" content="#00274d"/>
 <link rel="icon" href="/favicon-32x32.png" type="image/png"/>
-<link rel="stylesheet" href="/assets/premium/premium.css?v=20261127-mobile"/>
-<link rel="stylesheet" href="/assets/start-landing.css?v=20261127-explanation"/>
-<script src="https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/phase-c/config.js" defer></script>
-<script src="/assets/premium/services.js?v=20261127-trust" defer></script>
-<script src="/assets/ga4-tracking.js?v=20261202-phone" defer></script>
+<link rel="stylesheet" href="/assets/premium/premium.css?v=20261208-choices"/>
+<link rel="stylesheet" href="/assets/start-landing.css?v=20261208-choices"/>
+<script src="/assets/service-choice-links.js?v=20261208-direct" defer></script>
+<script src="/assets/ga4-tracking.js?v=20261208-form" defer></script>
 <script src="/assets/order-attribution.js?v=20261203" defer></script>
 </head>
 <body class="sn-start-landing">
@@ -43,17 +42,26 @@
       <section class="sn-booking-panel" id="services" aria-labelledby="sn-choice-title">
         <ul class="sn-trust" aria-label="What your session includes"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M6 16c.7-2 5.3-2 6 0m3-7h3m-3 4h3"/></svg><span>Photo ID verification</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="12" height="14" rx="3"/><path d="m15 10 6-4v12l-6-4"/></svg><span>Live video session</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14h8m-8 4h5"/></svg><span>Notarized PDF</span></li></ul>
         <h2 class="sn-choice-heading" id="sn-choice-title">Choose your service</h2>
-        <p class="sn-choice-intro">Choose a service, then add your document.</p>
-        <div data-sn-service-choice hidden></div>
-        <section class="sn-start-fallback" data-sn-regular aria-labelledby="sn-fallback-question">
-          <h3 id="sn-fallback-question">Have your document ready?</h3>
-          <p class="sn-fallback-price"><strong>$25</strong> · Standard includes 1 signer and 2 stamps.</p>
-          <div class="sn-document-answers">
-            <a class="sn-document-answer" href="/book.html?document_source=own&amp;document_ready=1&amp;service=regular" id="have-btn"><span>Yes, I have my document</span><small>Continue to notarization</small></a>
-            <a class="sn-document-answer" href="/documents/library.html?service=regular" id="need-btn"><span>I need a form or template</span><small>Open Document Library</small></a>
-          </div>
-          <p class="sn-small-note">Check that your document meets the receiving organization’s requirements.</p>
-        </section>
+        <p class="sn-choice-intro">Choose SafeNotarize during service hours or the 24/7 notary network.</p>
+        <div class="sn-service-options sn-direct-services" data-sn-service-choice data-sn-direct-services>
+          <article class="sn-service-card" data-sn-service="regular">
+            <h3>Standard</h3>
+            <p class="sn-service-description">With SafeNotarize. Join when your session is ready, or schedule for later.</p>
+            <div class="sn-service-cost"><p class="sn-service-price">From <strong>$25</strong></p><p class="sn-service-included">1 signer, 2 stamps</p></div>
+            <div class="sn-service-facts"><p>Mon–Fri 9 AM–8 PM; Sat 10 AM–5 PM Eastern.</p><p>English, French and Creole.</p></div>
+            <a class="sn-service-action" id="have-btn" data-sn-choice-service="regular" data-sn-choice-document="own" href="/book.html?service=regular&amp;document_source=own&amp;document_ready=1">Start Standard</a>
+            <a class="sn-service-template" id="need-btn" data-sn-choice-service="regular" data-sn-choice-document="template" href="/documents/library.html?service=regular">Need a form or template?</a>
+          </article>
+          <article class="sn-service-card" data-sn-service="premium">
+            <h3>On-Demand 24/7</h3>
+            <p class="sn-service-description">Choose this for access to a network notary anytime, including after hours.</p>
+            <div class="sn-service-cost"><p class="sn-service-price">From <strong>$30</strong></p><p class="sn-service-included">1 signer, 1 stamp</p></div>
+            <div class="sn-service-facts"><p>For signers in all 50 U.S. states.</p><p>Language options depend on available notaries.</p><p class="sn-service-hold">A temporary $30 card hold is required before connecting.</p></div>
+            <a class="sn-service-action" data-sn-choice-service="premium" data-sn-choice-document="own" href="/premium.html?service=premium&amp;document_source=own">Start On-Demand</a>
+            <a class="sn-service-template" data-sn-choice-service="premium" data-sn-choice-document="template" href="/documents/library.html?service=premium">Need a form or template?</a>
+          </article>
+          <details class="sn-service-add-ons"><summary>See add-on prices</summary><table><thead><tr><th scope="col">Add-on</th><th scope="col">Standard</th><th scope="col">On-Demand 24/7</th></tr></thead><tbody><tr><th scope="row">Extra signer</th><td>$10</td><td>$10</td></tr><tr><th scope="row">Extra stamp</th><td>$5</td><td>$10</td></tr><tr><th scope="row">Witness</th><td>$15</td><td>$15</td></tr></tbody></table><p>The Standard witness fee applies to witnesses SafeNotarize provides.</p></details>
+        </div>
       </section>
       <div class="sn-proof">
         <p class="sn-common"><strong>For your everyday documents</strong> Affidavits · Powers of attorney · Travel consent</p>
@@ -66,7 +74,7 @@
   </section>
   <section class="sn-shell sn-questions" id="faq" aria-labelledby="sn-faq-title">
     <div class="sn-question-intro"><h2 class="sn-section-heading" id="sn-faq-title">Know what to expect</h2><p>Need help before you start?<br/><a href="tel:+14074942083">(407) 494-2083</a></p></div>
-    <div class="sn-faq-list"><details><summary>When is Standard available?</summary><p>Standard support is available Monday–Friday, 9 AM–8 PM, and Saturday, 10 AM–5 PM Eastern. Closed Sundays.</p></details><details><summary>Can I request a notary after hours?</summary><p>Yes. On-Demand requests are available 24/7. Connection time depends on notary availability.</p></details><details><summary>What do I need for the session?</summary><p>Your completed document, valid government-issued photo ID, and a phone or computer with a camera and microphone. Sign when the notary instructs you.</p></details><details><summary>Are there any additional fees?</summary><p>Standard starts at $25 for 1 signer and 2 stamps. On-Demand starts at $30 for 1 signer and 1 stamp. See add-on prices above for extra signers, stamps, or witnesses. International Standard sessions start at $35.</p></details><details><summary>Can I bring my own document?</summary><p>Yes. Use your completed document, or choose a form or template from our document library. Confirm that the receiving organization accepts online notarization.</p></details></div>
+    <div class="sn-faq-list"><details><summary>Which service should I choose?</summary><p>Choose Standard to work with SafeNotarize during our service hours, in English, French or Creole, or to schedule for later. Choose On-Demand for access to an available network notary at any hour, including when SafeNotarize is closed.</p></details><details><summary>Where is On-Demand available, and what about languages?</summary><p>The On-Demand network serves signers in all 50 U.S. states. Multilingual notaries are available, but a particular language or notary state depends on availability and the requirements of your document. If you need a particular language or a notary commissioned in a specific state, <a href="tel:+14074942083">confirm availability with us</a> before authorizing payment. Your receiving organization may have its own document requirements.</p></details><details><summary>When is Standard available?</summary><p>SafeNotarize Standard sessions are available Monday–Friday, 9 AM–8 PM, and Saturday, 10 AM–5 PM Eastern. Closed Sundays. Complete your intake and add your document, then join when your session is ready or schedule for later.</p></details><details><summary>Can I request a notary after hours?</summary><p>Yes. Choose On-Demand for access to the 24/7 notary network. A temporary card hold starts at $30 before you upload your document and connect. Connection time depends on notary availability.</p></details><details><summary>What do I need for the session?</summary><p>Your completed document, valid government-issued photo ID, and a phone or computer with a camera and microphone. Sign when the notary instructs you.</p></details><details><summary>Are there any additional fees?</summary><p>Standard starts at $25 for 1 signer and 2 stamps. On-Demand starts at $30 for 1 signer and 1 stamp. See add-on prices above for extra signers, stamps, or witnesses. International Standard sessions start at $35.</p></details><details><summary>Can I bring my own document?</summary><p>Yes. Use your completed document, or choose a form or template from our document library. Confirm that the receiving organization accepts online notarization.</p></details></div>
   </section>
 </main>
 <footer class="sn-landing-footer">
