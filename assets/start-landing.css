@@ -184,29 +184,25 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .sn-start-landing .sn-direct-services .sn-service-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "name price" "description description" "included included" "facts facts" "action action" "template template";
-  grid-template-rows: auto auto auto 1fr auto auto;
-  gap: 8px 10px;
+  grid-template-areas: "name price" "features features" "rate rate" "action action" "template template";
+  grid-template-rows: auto 1fr auto auto auto;
+  gap: 10px 12px;
 }
-.sn-direct-services .sn-service-card h3 { grid-area: name; align-self: center; }
-.sn-start-landing .sn-direct-services .sn-service-description { grid-area: description; min-height: 0; margin: 0; }
-.sn-start-landing .sn-direct-services .sn-service-cost { display: contents; }
-.sn-direct-services .sn-service-price { grid-area: price; white-space: nowrap; }
+.sn-start-landing .sn-direct-services .sn-service-card h3 { grid-area: name; align-self: center; margin: 0; }
+.sn-direct-services .sn-service-price { grid-area: price; margin: 0; white-space: nowrap; }
 .sn-start-landing .sn-direct-services .sn-service-price strong { font-size: 30px; }
-.sn-direct-services .sn-service-included { grid-area: included; }
-.sn-service-facts { grid-area: facts; font-size: 14px; line-height: 1.4; }
-.sn-service-facts p { margin: 0 0 5px; }
-.sn-service-facts p:last-child { margin-bottom: 0; }
-.sn-service-hold { color: #25485f; }
-.sn-direct-services .sn-service-action { grid-area: action; margin: 4px 0 0; }
+.sn-service-highlights { grid-area: features; display: grid; gap: 8px; margin: 4px 0; padding-left: 19px; color: var(--ink); font-size: 16px; line-height: 1.35; }
+.sn-service-highlights li::marker { color: var(--green); }
+.sn-service-rate { grid-area: rate; margin: 0; font-size: 14px; line-height: 1.35; }
+.sn-direct-services .sn-service-action { grid-area: action; margin: 2px 0 0; }
 .sn-direct-services [data-sn-service="regular"] .sn-service-action { background: var(--green); }
 .sn-service-template { grid-area: template; display: inline-flex; align-items: center; justify-content: center; min-height: 36px; font-size: 14px; line-height: 1.3; text-align: center; text-underline-offset: 3px; }
+.sn-service-hours { grid-column: 1 / -1; margin: 4px 0 0; font-size: 14px; line-height: 1.5; }
+.sn-service-hours strong, .sn-service-hours span { display: block; }
+.sn-service-hours strong { color: var(--ink); font-weight: 600; }
 @media (max-width: 620px) {
-  .sn-start-landing .sn-direct-services .sn-service-card { gap: 4px 8px; }
-  .sn-start-landing .sn-direct-services .sn-service-card h3 { margin: 0; }
+  .sn-start-landing .sn-direct-services .sn-service-card { gap: 8px 10px; padding: 12px; }
   .sn-start-landing .sn-direct-services .sn-service-price strong { font-size: 28px; }
-  .sn-start-landing .sn-direct-services .sn-service-included { margin-top: 0; }
-  .sn-service-facts { line-height: 1.3; }
-  .sn-service-facts p { margin-bottom: 3px; }
+  .sn-service-highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 22px; margin: 2px 0; font-size: 15px; }
   .sn-service-template { min-height: 30px; }
 }
