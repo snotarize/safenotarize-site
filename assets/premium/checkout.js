@@ -94,6 +94,9 @@
     ? 'Otorize rezèv tanporè sou kat ou, ajoute dokiman ou, verifye idantite ou, epi konekte lè yon notè nan rezo a pare.'
     : 'Authorize your temporary card hold, add your document, verify your ID, then connect when a network notary is ready.';
   if (el('hold-label')) el('hold-label').textContent = ht ? 'Rezèv tanporè sou kat la' : 'Temporary card hold';
+  if (el('international')) el('international').textContent = ht
+    ? 'Siyatè Ozetazini ak aletranje yo byenvini. W ap verifye idantite ou sou platfòm notarizasyon an. Pyès idantite ak kondisyon dokiman yo ka varye.'
+    : 'U.S. and international signers welcome. You’ll complete ID verification on the notarization platform. Accepted IDs and document requirements vary.';
 
   if (!config) {
     recordIssue('checkout_unavailable');
