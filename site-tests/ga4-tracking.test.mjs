@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const source = read('assets/ga4-tracking.js');
-function browser(path, { optedOut = false, dnt = false, blocked = false, clientId = '12345678.1795040000',
+function browser(path, { optedOut = false, dnt = false, blocked = false, clientId = '12345678.1795040000', forms = {},
   referrer = 'https://www.google.com/search?q=private-search' } = {}) {
   const commands = [], tags = [], listeners = new Map();
   const window = { gtag(...args) {
@@ -17,7 +17,7 @@ function browser(path, { optedOut = false, dnt = false, blocked = false, clientI
   const context = {
     location: new URL(path, 'https://safenotarize.com'), window,
     document: { referrer, documentElement: { lang: 'en' },
-      querySelector: () => null, createElement: () => ({}), head: { append: tag => tags.push(tag) },
+      querySelector: selector => forms[selector] || null, createElement: () => ({}), head: { append: tag => tags.push(tag) },
       addEventListener: (name, callback) => listeners.set(name, callback) },
     navigator: { globalPrivacyControl: optedOut, doNotTrack: dnt ? '1' : '0' },
     URL, URLSearchParams, Promise, Date, setTimeout: fn => setTimeout(fn, 5), clearTimeout
@@ -65,6 +65,26 @@ test('bookings are checkout steps, and no public page emits purchases', async ()
   assert.equal(commands.filter(args => args[0] === 'event' && args[1] === 'begin_checkout').length, 1);
   assert.equal(commands.some(args => args[1] === 'purchase'), false);
   assert.equal(api.purchase, undefined);
+});
+
+test('first form input and validation failures are counted without reading form or card values', () => {
+  const listeners = new Map();
+  const form = { addEventListener: (name, callback) => listeners.set(name, callback) };
+  const page = browser('/book.html?email=private@example.test', { forms: { '#booking-form': form } });
+  const privateEvent = { get target() { throw Error('must not read a field'); } };
+  listeners.get('input')(privateEvent);
+  listeners.get('input')(privateEvent);
+  listeners.get('invalid')(privateEvent);
+  listeners.get('invalid')(privateEvent);
+  page.api.formStarted('premium');
+  page.api.formStarted('premium');
+  page.api.formStarted('private@example.test');
+  page.api.failure('premium', 'card_details_invalid');
+  const events = page.commands.filter(args => args[0] === 'event');
+  assert.equal(events.filter(args => args[1] === 'notarization_form_started').length, 2);
+  assert.equal(events.filter(args => args[1] === 'notarization_issue' && args[2].error_type === 'validation_failed').length, 1);
+  assert.equal(events.filter(args => args[1] === 'notarization_issue' && args[2].error_type === 'card_details_invalid').length, 1);
+  assert.doesNotMatch(JSON.stringify(page.commands), /private|field|card number|purchase/);
 });
 
 test('blocked tags and invalid identities produce no fabricated Analytics identity', async () => {

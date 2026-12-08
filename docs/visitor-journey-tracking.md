@@ -15,11 +15,16 @@ Private receipts, uploads, document editors, customer documents and embedded fra
 | `notarization_service_selected` | Standard or On-Demand selected | `booking_route` |
 | `notarization_document_choice` | Existing document or template selected | `booking_route`, `document_choice` |
 | `begin_checkout` | Booking/checkout form became available | `booking_route` |
+| `notarization_form_started` | First input in the Standard intake or Premium form, including Stripe's nonempty-state signal | `booking_route`; no field values |
 | `notarization_booking_step` | A booking step was displayed | `booking_route`, `booking_step` |
 | `notarization_intake_submitted` | Booking code accepted an order reference from a successful intake response | `booking_route` |
 | `purchase` | A separate server reporter verified a completed, paid order and final amount | Existing server reporting contract |
 
 Repeated service, CTA, checkout and intake callbacks are deduplicated within each page load. A booking or card authorization is not a paid purchase. No new event was made a Google Ads primary conversion by this release.
+
+The start pages now contain native Standard, On-Demand and document-library links. Both service selection and the chosen document route are recorded on the same direct link click; a document-route event does not mean that a PDF has been uploaded. The links work without JavaScript or the remote Premium configuration. Optional link enhancement carries only validated document category/source and public acquisition fields, never private order capabilities. Preserve this change in interaction when comparing older funnels.
+
+Form validation is recorded once per route per page load. Stripe may report `card_details_invalid` when its public input state changes into an error; raw errors, card values and field names are not forwarded. First-input events do not create leads or submit orders. A browser test does not establish live iPhone/Safari behavior.
 
 ## Generic template progress
 

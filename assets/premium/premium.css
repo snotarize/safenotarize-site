@@ -259,6 +259,25 @@
   color: #fff;
 }
 
+.sn-premium-panel .sn-checkout-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  margin-bottom: 18px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #00274d;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.sn-checkout-brand img { display: block; object-fit: contain; }
+.sn-checkout-next { padding: 12px; border-radius: 8px; background: #edf5fa; font-size: 14px; }
+.sn-checkout-summary { margin: 16px 0 0; padding: 12px; border: 1px solid #dce7f2; border-radius: 8px; }
+.sn-checkout-summary div { display: flex; justify-content: space-between; gap: 14px; }
+.sn-checkout-summary dd { margin: 0; font-weight: 700; }
+
 .sn-premium-panel label {
   display: block;
   margin-top: 14px;

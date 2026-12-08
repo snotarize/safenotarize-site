@@ -179,3 +179,34 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
   .sn-start-landing .sn-service-action { margin-top: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Native links keep both services usable before any remote script responds. */
+.sn-start-landing .sn-direct-services .sn-service-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "name price" "description description" "included included" "facts facts" "action action" "template template";
+  grid-template-rows: auto auto auto 1fr auto auto;
+  gap: 8px 10px;
+}
+.sn-direct-services .sn-service-card h3 { grid-area: name; align-self: center; }
+.sn-start-landing .sn-direct-services .sn-service-description { grid-area: description; min-height: 0; margin: 0; }
+.sn-start-landing .sn-direct-services .sn-service-cost { display: contents; }
+.sn-direct-services .sn-service-price { grid-area: price; white-space: nowrap; }
+.sn-start-landing .sn-direct-services .sn-service-price strong { font-size: 30px; }
+.sn-direct-services .sn-service-included { grid-area: included; }
+.sn-service-facts { grid-area: facts; font-size: 14px; line-height: 1.4; }
+.sn-service-facts p { margin: 0 0 5px; }
+.sn-service-facts p:last-child { margin-bottom: 0; }
+.sn-service-hold { color: #25485f; }
+.sn-direct-services .sn-service-action { grid-area: action; margin: 4px 0 0; }
+.sn-direct-services [data-sn-service="regular"] .sn-service-action { background: var(--green); }
+.sn-service-template { grid-area: template; display: inline-flex; align-items: center; justify-content: center; min-height: 36px; font-size: 14px; line-height: 1.3; text-align: center; text-underline-offset: 3px; }
+@media (max-width: 620px) {
+  .sn-start-landing .sn-direct-services .sn-service-card { gap: 4px 8px; }
+  .sn-start-landing .sn-direct-services .sn-service-card h3 { margin: 0; }
+  .sn-start-landing .sn-direct-services .sn-service-price strong { font-size: 28px; }
+  .sn-start-landing .sn-direct-services .sn-service-included { margin-top: 0; }
+  .sn-service-facts { line-height: 1.3; }
+  .sn-service-facts p { margin-bottom: 3px; }
+  .sn-service-template { min-height: 30px; }
+}
