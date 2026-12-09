@@ -6,19 +6,24 @@
   const links = document.querySelectorAll('[data-sn-choice-service]');
   const params = new URLSearchParams(location.search);
   const ht = document.documentElement.lang === 'ht';
-  const type = params.get('document_type') || '';
+  const pageType = document.body?.getAttribute('data-sn-document-type') || '';
+  const documentPages = new Set(['affidavit', 'power-of-attorney', 'child-travel-consent']);
+  const fixedType = documentPages.has(pageType) ? pageType : '';
+  const type = fixedType || params.get('document_type') || '';
   const validType = /^[a-z0-9-]{1,64}$/.test(type);
-  const source = (params.get('document_source') || '').toLowerCase();
+  const source = fixedType ? 'own' : (params.get('document_source') || '').toLowerCase();
   const saved = validType && ['library', 'generated', 'template'].includes(source);
 
   for (const link of links) {
     const service = link.getAttribute('data-sn-choice-service');
     const choice = link.getAttribute('data-sn-choice-document');
     if (!['regular', 'premium'].includes(service) || !['own', 'template'].includes(choice)) continue;
-    const path = choice === 'template' ? (ht ? '/documents/library-ht.html' : '/documents/library.html')
+    const matchingBuilder = choice === 'template' && ['affidavit', 'child-travel-consent'].includes(fixedType);
+    const path = choice === 'template' ? (matchingBuilder ? '/documents/create.html' : (ht ? '/documents/library-ht.html' : '/documents/library.html'))
       : service === 'premium' ? '/premium.html' : (ht ? '/book-ht.html' : '/book.html');
     const next = new URL(path, location.origin);
     next.searchParams.set('service', service);
+    if (matchingBuilder) next.searchParams.set('type', fixedType);
     if (choice === 'own') {
       next.searchParams.set('document_source', saved ? 'library' : source === 'official' ? 'official' : 'own');
       if (service === 'regular') next.searchParams.set('document_ready', '1');
