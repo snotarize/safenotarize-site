@@ -7,7 +7,7 @@ const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8'
 const source = read('assets/service-choice-links.js');
 const origin = 'https://safenotarize.com';
 
-function render(path, { lang = 'en', blockedMeasurement = false } = {}) {
+function render(path, { lang = 'en', blockedMeasurement = false, pageType = '' } = {}) {
   const observations = [];
   const links = [];
   for (const service of ['regular', 'premium']) for (const choice of ['own', 'template']) {
@@ -23,7 +23,7 @@ function render(path, { lang = 'en', blockedMeasurement = false } = {}) {
   } }, SafeNotarizeAnalytics: { documentChoiceSelected: (...args) => observations.push(['document', ...args]) } };
   runInNewContext(source, {
     window, location: new URL(path, origin), URL, URLSearchParams,
-    document: { documentElement: { lang }, querySelectorAll: () => links }
+    document: { documentElement: { lang }, body: { getAttribute: () => pageType }, querySelectorAll: () => links }
   });
   return { links, observations };
 }
@@ -78,6 +78,35 @@ test('paid-click attribution survives direct navigation while unapproved query f
 test('measurement failure cannot stop a direct service link', () => {
   const { links } = render('/start.html', { blockedMeasurement: true });
   for (const link of links) assert.doesNotThrow(() => link.click());
+});
+
+for (const pageType of ['affidavit', 'child-travel-consent', 'power-of-attorney']) {
+  test(`${pageType} landing choices retain the page intent and paid-click attribution`, () => {
+    const { links } = render('/document-page.html?document_type=ds-3053&document_source=library&gclid=fixture-click-123&utm_content=document_fixture&email=private@example.test&token=secret', { pageType });
+    for (const link of links) {
+      const next = new URL(link.href, origin);
+      assert.equal(next.searchParams.get('gclid'), 'fixture-click-123');
+      assert.equal(next.searchParams.get('utm_content'), 'document_fixture');
+      assert.doesNotMatch(link.href, /private|secret|ds-3053|token|email/);
+      if (link.choice === 'own') {
+        assert.equal(next.searchParams.get('document_type'), pageType);
+        assert.equal(next.searchParams.get('document_source'), 'own');
+      } else if (pageType !== 'power-of-attorney') {
+        assert.equal(next.pathname, '/documents/create.html');
+        assert.equal(next.searchParams.get('type'), pageType);
+        assert.equal(next.searchParams.get('service'), link.service);
+      } else {
+        assert.equal(next.pathname, '/documents/library.html');
+      }
+    }
+  });
+}
+
+test('an unrecognized page type cannot override the existing document route', () => {
+  const { links } = render('/start.html?document_type=affidavit', { pageType: 'constructor' });
+  for (const link of links.filter(link => link.choice === 'own')) {
+    assert.equal(new URL(link.href, origin).searchParams.get('document_type'), 'affidavit');
+  }
 });
 
 test('all service entry pages expose working native choices without remote configuration or an extra gate', () => {

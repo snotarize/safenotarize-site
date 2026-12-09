@@ -7,6 +7,12 @@ on:
       - start.html
       - start-ht.html
       - florida-start.html
+      - florida-affidavit-notary.html
+      - florida-power-of-attorney-notary.html
+      - florida-travel-consent-notary.html
+      - book.html
+      - assets/document-intent.js
+      - assets/document-landing.css
       - assets/start-landing.css
       - assets/service-choice-links.js
       - assets/premium/services.js
