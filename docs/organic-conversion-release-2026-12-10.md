@@ -18,7 +18,9 @@ These definitions apply prospectively. Report organic, referral, direct and paid
 
 ## Order reconciliation boundary
 
-The website already sends proof-bound Standard/Premium order attribution to private collectors, including organic/referral classification and consent-eligible GA4 identity. This change improves the client journey without changing that collector contract. The deployed payment-verification reporter and private attribution datastore are not contained in this public repository. A full historical order/source reconciliation must use those authoritative records; blank Intake Source fields must not be backfilled by guessing. The available private repository contains a November staging candidate and must not be substituted for current production collector source.
+The website already sends proof-bound Standard/Premium order attribution to private collectors, including organic/referral classification and consent-eligible GA4 identity. This change improves the client journey without changing that collector contract. The deployed payment-verification reporter and private attribution datastore are not contained in this public repository. Reconciliation must use those authoritative records; blank Intake Source fields must not be backfilled by guessing. Use the existing private reporting workflows and current production bindings; a staging README does not establish which code is deployed.
+
+On December 10, the established private GitHub Actions connection successfully read the current production attribution and order stores. The follow-up reconciled the November 12-December 9 and November 26-December 9 Eastern-time order cohorts using private order proofs and read-only payment evidence. Source totals, revenue, readiness details and the diagnostic scripts are retained privately. No production orders, payments, sessions, events, settings or Worker deployments were changed by that investigation.
 
 ## Growth materials and evaluation
 
@@ -45,4 +47,4 @@ Run `node --test site-tests/*.test.mjs`, inspect the live native links/Standard 
 | Cumulative Layout Shift | 0.383 | 0.030 |
 | Total Blocking Time | 90 ms | 150 ms |
 
-These are individual lab runs, not field measurements or proof of increased conversions. Real-user field data was unavailable. No customer data was entered or submitted in the live checks. Historical source-to-paid-order reconciliation remains pending access to the current production attribution datastore; Cloudflare displayed its sign-in page.
+These are individual lab runs, not field measurements or proof of increased conversions. Real-user field data was unavailable. No customer data was entered or submitted in the live checks. The subsequent private source-to-paid-order reconciliation used the established GitHub Actions connection to Cloudflare and the order systems.
