@@ -19,10 +19,16 @@ The first live mobile check found a 0.248 layout shift while JavaScript populate
 ## Validation
 
 - All 144 existing Node tests pass, including booking, document handoff, privacy, attribution and verified-purchase checks.
-- Validate sitemap XML, public-page canonical and robots directives, JSON-LD, local internal-link targets, unique titles/descriptions and mobile layout before deployment.
-- After deployment, verify the changed public routes, resubmit the existing sitemap in Google Search Console and Bing Webmaster Tools, and request recrawling of priority documents. Submission acceptance does not mean a page has been indexed or ranked.
+- Validated all 97 public sitemap canonical/robots directives, 95 JSON-LD blocks, unique titles/descriptions and local internal-link targets. Verified the deployed English and Creole libraries contain five official forms and 23 templates each without duplicates; search and Premium selection remain usable.
+- Verified the changed public routes. Google Search Console accepted the sitemap refresh and priority financial-support and residency-affidavit requests. Bing accepted the sitemap refresh; IndexNow returned HTTP 200 for the first 13 public updates. Submission acceptance does not mean a page has been indexed or ranked.
 
 Private account performance, order evidence and customer details are not included in this repository. Existing attribution, payment verification and notary-session creation remain unchanged.
+
+## Live mobile result
+
+The post-deployment library test on December 10 measured Performance 100, Accessibility 100, LCP 0.9 seconds, TBT 40 milliseconds and CLS 0, compared with Performance 84 and CLS 0.248 before the initial-list fix. These are a single mobile lab run, not field conversion evidence.
+
+Report: https://pagespeed.web.dev/analysis/https-safenotarize-com-documents-library-html/fi9ci64cuzlddf4lawk9pm?form_factor=mobile
 
 ## Search guidance
 
