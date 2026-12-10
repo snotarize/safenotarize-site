@@ -16,20 +16,20 @@ jobs:
       - name: Check out the published search release
         uses: actions/checkout@v4
         with:
-          ref: 25584bfc1790d53a51e15a01c11e43073e891d00
+          ref: e570956c23e362492a3daad8f22a60c57bd1e891
           fetch-depth: 0
           persist-credentials: false
       - name: Preview changed public URLs
-        run: python3 .github/scripts/indexnow_submit.py --mode changed --base 636960f4b9a8d0e739f68c7b180acad207126a94 --dry-run
+        run: python3 .github/scripts/indexnow_submit.py --mode changed --base 25584bfc1790d53a51e15a01c11e43073e891d00 --dry-run
       - name: Confirm the updated page is live
         run: |
           python3 - <<'PY'
           from urllib.request import urlopen
           import time
           for attempt in range(12):
-              with urlopen('https://safenotarize.com/documents/letter-of-authorization.html', timeout=20) as r:
+              with urlopen('https://safenotarize.com/documents/library.html', timeout=20) as r:
                   html = r.read().decode()
-              if 'Letter of Authorization: Template &amp; Online Notary' in html:
+              if '/assets/document-library.js?v=20261210-static' in html:
                   print('Published search release verified on canonical host.')
                   break
               if attempt == 11:
@@ -37,4 +37,4 @@ jobs:
               time.sleep(10)
           PY
       - name: Notify IndexNow once for the verified public updates
-        run: python3 .github/scripts/indexnow_submit.py --mode changed --base 636960f4b9a8d0e739f68c7b180acad207126a94
+        run: python3 .github/scripts/indexnow_submit.py --mode changed --base 25584bfc1790d53a51e15a01c11e43073e891d00
