@@ -19,6 +19,10 @@
   }
 
   const stream = 'G-EJKPHSTSNH';
+  const contextKey = 'sn_ga4_journey_context';
+  function clearContext() {
+    try { sessionStorage.removeItem(contextKey); } catch { /* Storage is optional. */ }
+  }
   const params = new URLSearchParams(location.search);
   const hasPaidClick = ['gclid', 'dclid', 'gbraid', 'wbraid', 'msclkid'].some(key => params.has(key));
   const medium = (params.get('utm_medium') || '').trim().toLowerCase();
@@ -29,11 +33,17 @@
   const official = /^\/documents\/(?:ht\/)?official\/(?:ds-3053|ps-1583)\.html$/.test(location.pathname);
   const organicEngine = medium === 'organic' && ['google', 'bing'].includes((params.get('utm_source') || '').trim().toLowerCase());
   const organicReferrer = /^(?:www\.)?(?:google\.(?:com|[a-z]{2}|(?:co|com)\.[a-z]{2})|bing\.com)$/.test(referringHost);
-  if (official && !hasPaidClick && (!medium || medium === 'organic') && (organicEngine || organicReferrer)) return;
+  if (official && !hasPaidClick && (!medium || medium === 'organic') && (organicEngine || organicReferrer)) {
+    clearContext();
+    return;
+  }
   const vehicle = /^\/documents\/(?:ht\/)?vehicle-release-authorization\.html$/.test(location.pathname);
   if (vehicle && !hasPaidClick && params.get('utm_source') === 'ketterle_sons' &&
       params.get('utm_medium') === 'referral' && params.get('utm_campaign') === 'vehicle_release' &&
-      ['counter_qr', 'checklist_pdf', 'website_link'].includes(params.get('utm_content') ?? 'website_link')) return;
+      ['counter_qr', 'checklist_pdf', 'website_link'].includes(params.get('utm_content') ?? 'website_link')) {
+    clearContext();
+    return;
+  }
 
   const page = new URL(location.pathname, location.origin);
   for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']) {
@@ -133,7 +143,12 @@
         : /^\/premium(?:\.html)?$/.test(next.pathname) ? 'premium_booking'
         : /^\/documents\/library(?:-ht)?(?:\.html)?$/.test(next.pathname) ? 'document_library'
         : /^\/documents\/create(?:\/|(?:-ht)?\.html)/.test(next.pathname) ? 'document_editor' : null;
-      if (target) event('notarization_cta_click', { cta_target: target }, 'cta:' + target);
+      if (target) {
+        event('notarization_cta_click', { cta_target: target }, 'cta:' + target);
+        if (['start', 'standard_booking', 'premium_booking'].includes(target)) {
+          event('notarization_booking_clicked', { cta_target: target }, 'booking-click:' + target);
+        }
+      }
     } catch { /* Malformed links do not affect the customer journey. */ }
   }, { capture: true });
 
@@ -148,8 +163,10 @@
       try {
         const [clientId, sessionId] = await Promise.all([get('client_id'), get('session_id')]);
         const session = String(sessionId ?? '');
-        return typeof clientId === 'string' && /^\d{1,20}\.\d{1,20}$/.test(clientId) && /^\d{1,20}$/.test(session)
+        const identity = typeof clientId === 'string' && /^\d{1,20}\.\d{1,20}$/.test(clientId) && /^\d{1,20}$/.test(session)
           ? { clientId, sessionId: session } : null;
+        if (identity) rememberContext(identity);
+        return identity;
       } catch { return null; }
     },
     bookingStarted(route) {
@@ -184,5 +201,24 @@
       }, 'intake:' + route);
     }
   };
+  function rememberContext(identity) {
+    if (!/^\d{1,20}\.\d{1,20}$/.test(identity.clientId || '') || !/^\d{1,20}$/.test(identity.sessionId || '')) return;
+    try {
+      // Same-tab, short-lived identity only. No URL, source query, form data or
+      // document capability is stored or passed to the clean editor frame.
+      sessionStorage.setItem(contextKey, JSON.stringify({
+        clientId: identity.clientId, sessionId: identity.sessionId, capturedAt: Date.now()
+      }));
+    } catch { /* A storage failure cannot interrupt a document or order. */ }
+  }
+  const identity = {};
+  for (const field of ['client_id', 'session_id']) {
+    try {
+      window.gtag('get', stream, field, value => {
+        identity[field === 'client_id' ? 'clientId' : 'sessionId'] = String(value ?? '');
+        if (identity.clientId && identity.sessionId) rememberContext(identity);
+      });
+    } catch { /* Do not fabricate an identity when Analytics is blocked. */ }
+  }
   // Purchases are emitted privately after payment verification; visiting a page never emits a purchase.
 })();

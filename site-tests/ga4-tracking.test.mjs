@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const source = read('assets/ga4-tracking.js');
-function browser(path, { optedOut = false, dnt = false, blocked = false, clientId = '12345678.1795040000', forms = {},
+function browser(path, { optedOut = false, dnt = false, blocked = false, clientId = '12345678.1795040000', forms = {}, storage = new Map(),
   referrer = 'https://www.google.com/search?q=private-search' } = {}) {
   const commands = [], tags = [], listeners = new Map();
   const window = { gtag(...args) {
@@ -20,6 +20,7 @@ function browser(path, { optedOut = false, dnt = false, blocked = false, clientI
       querySelector: selector => forms[selector] || null, createElement: () => ({}), head: { append: tag => tags.push(tag) },
       addEventListener: (name, callback) => listeners.set(name, callback) },
     navigator: { globalPrivacyControl: optedOut, doNotTrack: dnt ? '1' : '0' },
+    sessionStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) },
     URL, URLSearchParams, Promise, Date, setTimeout: fn => setTimeout(fn, 5), clearTimeout
   };
   runInNewContext(source, context);
@@ -90,6 +91,35 @@ test('first form input and validation failures are counted without reading form 
 test('blocked tags and invalid identities produce no fabricated Analytics identity', async () => {
   assert.equal(await browser('/premium.html', { blocked: true }).api.context(), null);
   assert.equal(await browser('/premium.html', { clientId: 'private@example.test' }).api.context(), null);
+});
+
+test('only a valid SDK identity is cached for the same-tab document journey', () => {
+  const key = 'sn_ga4_journey_context';
+  const storage = new Map();
+  browser('/documents/vehicle-release-authorization.html?email=private@example.test&token=private-token', { storage });
+  const value = JSON.parse(storage.get(key));
+  assert.equal(value.clientId, '12345678.1795040000');
+  assert.equal(value.sessionId, '1795040000');
+  assert.ok(Number.isSafeInteger(value.capturedAt));
+  assert.deepEqual(Object.keys(value).sort(), ['capturedAt', 'clientId', 'sessionId']);
+  assert.doesNotMatch(storage.get(key), /private|email|token|page|referrer/);
+  for (const options of [{ blocked: true }, { optedOut: true }, { dnt: true }, { clientId: 'private@example.test' }]) {
+    const empty = new Map();browser('/start.html', { ...options, storage: empty });
+    assert.equal(empty.has(key), false);
+  }
+  // An isolated official-form journey must not inherit an earlier shared identity.
+  browser('/documents/official/ds-3053.html', { storage });
+  assert.equal(storage.has(key), false);
+});
+
+test('a template or library navigation cannot increment the booking-only click event', () => {
+  const page = browser('/documents/vehicle-release-authorization.html');
+  page.click('https://safenotarize.com/documents/create.html?type=vehicle-release');
+  page.click('https://safenotarize.com/documents/library.html');
+  assert.equal(page.commands.filter(row => row[1] === 'notarization_booking_clicked').length, 0);
+  page.click('https://safenotarize.com/book.html?document_type=vehicle-release');
+  page.click('https://safenotarize.com/book.html?document_type=vehicle-release');
+  assert.equal(page.commands.filter(row => row[1] === 'notarization_booking_clicked').length, 1);
 });
 
 test('private receipt pages, uploads, editors and opted-out visitors are excluded', () => {

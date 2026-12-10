@@ -186,6 +186,18 @@ test('Analytics identity is attached only to the existing order proof and does n
   assert.doesNotMatch(JSON.stringify(requests[0].body), /email|phone|clientName|invoiceRecipient/);
 });
 
+test('a document-ready service chooser is not reported as an available Standard intake', () => {
+  for (const [path, expected] of [
+    ['/book.html?document_ready=1&document_source=library&document_type=vehicle-release', []],
+    ['/book-ht.html?document_ready=1&document_source=own', []],
+    ['/book.html?document_ready=1&service=regular', ['standard']]
+  ]) {
+    const routes = [];
+    browser({ path, standardFormOpen: true, analytics: { bookingStarted: route => routes.push(route) } });
+    assert.deepEqual(routes, expected);
+  }
+});
+
 for (const [route, path, order, proof] of [
   ['standard', '/book.html', standardId, requestId],
   ['premium', '/premium.html', premiumId, access]

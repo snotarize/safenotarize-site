@@ -3,6 +3,13 @@
 <html lang="en">
 <head>
 <script src="/assets/google-ads-tag.js?v=20261125-explicit"></script>
+<script id="sn-booking-view">
+// Select the first visible screen before the page paints.
+try { document.documentElement.setAttribute('data-sn-booking-view', new URLSearchParams(location.search).get('service') === 'regular' ? 'intake' : 'choice'); } catch {}
+</script>
+<style id="sn-booking-view-style">
+html:not([data-sn-booking-view="intake"]) [data-sn-regular],html:not([data-sn-booking-view="intake"]) [data-sn-intake-heading],html[data-sn-booking-view="intake"] [data-sn-direct-services],html[data-sn-booking-view="intake"] [data-sn-choice-heading]{display:none!important}
+</style>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Start Your Online Notary Session | SafeNotarize</title>
@@ -100,26 +107,45 @@
 @media(max-width:900px){.sn-desktop-nav{display:none}.sn-menu-btn{display:block}.sn-footer-grid{grid-template-columns:repeat(2,1fr)}.sn-footer-brand{grid-column:1/-1}}
 @media(max-width:620px){.sn-header-inner{padding:10px 14px}.sn-brand img{height:36px}.sn-pro-footer{padding:38px 20px 18px}.sn-footer-grid{grid-template-columns:1fr;gap:25px}.sn-footer-brand{grid-column:auto}.sn-footer-col{border-top:1px solid rgba(255,255,255,.12);padding-top:18px}.sn-footer-bottom{display:block;text-align:center}}
 </style><link rel="stylesheet" href="/assets/document-flow-mobile.css?v=20261107-4"><script src="/assets/document-handoff-config.js?v=20261107-4" defer></script><script src="/assets/document-handoff.js?v=20261203-journey" defer></script>
-<link rel="stylesheet" href="/assets/premium/premium.css?v=20261127-mobile">
-<script src="/assets/ga4-tracking.js?v=20261208-form" defer></script>
-<script src="/assets/order-attribution.js?v=20261203" defer></script>
-<script src="https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/phase-c/config.js" defer></script>
-<script src="/assets/premium/services.js?v=20261208-international" defer></script>
+<script src="/assets/ga4-tracking.js?v=20261210" defer></script>
+<script src="/assets/order-attribution.js?v=20261210" defer></script>
+<script src="/assets/service-choice-links.js?v=20261210" defer></script>
+<script src="/assets/service-hours.js?v=20261210" defer></script>
+<link rel="stylesheet" href="/assets/booking-choice.css?v=20261210">
 <script src="/assets/vehicle-release-metrics.js" defer></script>
 <script src="/assets/official-forms/booking-analytics.js?v=2" defer></script>
 <link rel="stylesheet" href="/assets/phone-support.css?v=20261202">
 <script src="/assets/phone-support.js?v=20261202" defer></script>
-<script src="/assets/document-intent.js?v=20261209" defer></script>
+<script src="/assets/document-intent.js?v=20261210" defer></script>
 </head>
-<body><header class="sn-site-header sn-has-phone"><div class="sn-header-inner"><a class="sn-brand" href="/"><img alt="SafeNotarize" src="https://raw.githubusercontent.com/snotarize/safenotarize-site/8227ada29da0588e3de46c5a838cd7456bd373f8/White-logo-transparent-background.png"/><span>SafeNotarize</span></a><a class="sn-header-phone" href="tel:+14074942083" aria-label="Call SafeNotarize (407) 494-2083"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-3l-5-2-2 3a13 13 0 0 1-7-7l3-2z"/></svg><span><small>Call SafeNotarize</small><strong>(407) 494-2083</strong></span></a><nav class="sn-desktop-nav"><a href="/">Home</a><a href="/online-notary.html">Online Notary</a><a href="/documents/library.html">Document Library</a><a href="/#pricing-block">Pricing</a><a href="/#faq">FAQ</a><a class="sn-start-btn" href="/start.html">Start</a></nav><button aria-expanded="false" aria-label="Open menu" class="sn-menu-btn" onclick="snToggleMenu(this)" type="button">☰</button></div><div class="sn-mobile-panel" id="sn-mobile-panel"><a href="/">Home</a><a href="/online-notary.html">Online Notary</a><a href="/documents/library.html">Document Library</a><a href="/#pricing-block">Pricing</a><a href="/#faq">FAQ</a><a class="sn-mobile-start" href="/start.html">Start</a></div></header>
+<body><header class="sn-site-header sn-has-phone"><div class="sn-header-inner"><a class="sn-brand" href="/"><img alt="SafeNotarize" src="/White-logo-transparent-background.png" width="40" height="40"/><span>SafeNotarize</span></a><a class="sn-header-phone" href="tel:+14074942083" aria-label="Call SafeNotarize (407) 494-2083"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-3l-5-2-2 3a13 13 0 0 1-7-7l3-2z"/></svg><span><small>Call SafeNotarize</small><strong>(407) 494-2083</strong></span></a><nav class="sn-desktop-nav"><a href="/">Home</a><a href="/online-notary.html">Online Notary</a><a href="/documents/library.html">Document Library</a><a href="/#pricing-block">Pricing</a><a href="/#faq">FAQ</a><a class="sn-start-btn" href="/start.html">Start</a></nav><button aria-expanded="false" aria-label="Open menu" class="sn-menu-btn" onclick="snToggleMenu(this)" type="button">☰</button></div><div class="sn-mobile-panel" id="sn-mobile-panel"><a href="/">Home</a><a href="/online-notary.html">Online Notary</a><a href="/documents/library.html">Document Library</a><a href="/#pricing-block">Pricing</a><a href="/#faq">FAQ</a><a class="sn-mobile-start" href="/start.html">Start</a></div></header>
 <main class="page">
 <section class="hero" data-sn-service-intro>
 <span class="pill">Online Notarization</span>
-<h1>Start Your Session</h1>
+<h1 data-sn-intake-heading>Start Your Session</h1>
+<h1 data-sn-choice-heading>Choose your service</h1>
 <p data-sn-document-context hidden></p>
-<p>Starts at $25 for 1 signer and 2 stamps.</p>
+<p data-sn-intake-heading>Starts at $25 for 1 signer and 2 stamps.</p>
 </section>
-<div data-sn-service-choice hidden></div>
+<div class="sn-booking-choices" data-sn-direct-services>
+          <article class="sn-service-card" data-sn-service="regular">
+            <h2>Standard</h2>
+            <p class="sn-service-price">From <strong>$25</strong></p>
+            <ul class="sn-service-highlights"><li>1 signer</li><li>2 stamps</li><li>Service hours</li><li>Join when ready</li><li>Schedule later</li></ul>
+            <p class="sn-service-rate">International from $35</p>
+            <a class="sn-service-action" data-sn-choice-service="regular" data-sn-choice-document="own" href="/book.html?service=regular&amp;document_source=own&amp;document_ready=1">Start Standard</a>
+            <a class="sn-service-template" data-sn-choice-service="regular" data-sn-choice-document="template" href="/documents/library.html?service=regular">Browse templates</a>
+          </article>
+          <article class="sn-service-card" data-sn-service="premium">
+            <h2>On-Demand</h2>
+            <p class="sn-service-price">From <strong>$30</strong></p>
+            <ul class="sn-service-highlights"><li>1 signer</li><li>1 stamp</li><li>24/7 access</li><li>Network notaries</li><li>Card hold required</li></ul>
+            <a class="sn-service-action" data-sn-choice-service="premium" data-sn-choice-document="own" href="/premium.html?service=premium&amp;document_source=own">Start On-Demand</a>
+            <a class="sn-service-template" data-sn-choice-service="premium" data-sn-choice-document="template" href="/documents/library.html?service=premium">Browse templates</a>
+          </article>
+          <p class="sn-service-hours"><strong>Standard hours · U.S. Eastern Time</strong><span>Mon–Fri 9 AM–8 PM · Sat 10 AM–5 PM</span><span data-sn-standard-availability>Standard service hours are shown above.</span></p>
+          <details class="sn-service-add-ons"><summary>See add-on prices</summary><table><thead><tr><th scope="col">Add-on</th><th scope="col">Standard</th><th scope="col">On-Demand 24/7</th></tr></thead><tbody><tr><th scope="row">Extra signer</th><td>$10</td><td>$10</td></tr><tr><th scope="row">Extra stamp</th><td>$5</td><td>$10</td></tr><tr><th scope="row">Witness</th><td>$15</td><td>$15</td></tr></tbody></table><p>The Standard witness fee applies to witnesses SafeNotarize provides.</p></details>
+</div>
 <div class="layout" data-sn-regular>
 <section aria-labelledby="document-gate-title" class="document-gate" id="document-gate">
 <h2 id="document-gate-title">Do you already have the document you need notarized?</h2>
@@ -300,7 +326,7 @@
     }
 
     function goToDocumentLibrary(){
-      window.location.href = "/documents/library.html";
+      window.location.href = "/documents/library.html?service=regular";
     }
 
 
@@ -1185,5 +1211,5 @@
     updateProgress(1);
     updateEstimate();
   </script>
-<footer class="sn-pro-footer"><div class="sn-footer-grid"><div class="sn-footer-brand"><a class="sn-footer-logo" href="/"><img alt="SafeNotarize" src="https://raw.githubusercontent.com/snotarize/safenotarize-site/8227ada29da0588e3de46c5a838cd7456bd373f8/White-logo-transparent-background.png"/><span>SafeNotarize</span></a><p>Secure online notarization from your phone, tablet, or computer.</p><a class="sn-footer-cta" href="/start.html">Start</a></div><div class="sn-footer-col"><h4>Services</h4><ul><li><a href="/online-notary.html">Online Notary</a></li><li><a href="/affidavit-notary.html">Affidavit Notary</a></li><li><a href="/power-of-attorney-notary.html">Power of Attorney Notary</a></li><li><a href="/partner.html">Partner &amp; Referral</a></li></ul></div><div class="sn-footer-col"><h4>Document Resources</h4><ul><li><a href="/documents/library.html">Document Library</a></li><li><a href="/documents/child-travel-consent.html">Child Travel Consent</a></li><li><a href="/documents/proof-of-residency-letter.html">Proof of Residency</a></li><li><a href="/documents/letter-of-authorization.html">Authorization Letters</a></li><li><a href="/documents/official/ds-3053.html">Official Form Guides</a></li></ul></div><div class="sn-footer-col"><h4>Languages</h4><ul><li><a href="/">English</a></li><li><a href="/ht.html">Kreyòl</a></li><li><a href="/fr.html">Français</a></li></ul></div><div class="sn-footer-col"><h4>Company &amp; Support</h4><ul><li><a href="/#services">Services</a></li><li><a href="/#pricing-block">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/legal.html">Privacy &amp; Terms</a></li><li><a href="mailto:supervisor@safenotarize.com">Contact Support</a></li></ul></div></div><div class="sn-footer-bottom" style="justify-content:center;text-align:center"><p>© 2026 SafeNotarize · Geritla Plus LLC</p></div></footer><script>function snToggleMenu(b){const p=document.getElementById('sn-mobile-panel');if(!p)return;const o=p.classList.toggle('show');b.setAttribute('aria-expanded',String(o));document.body.style.overflow=o?'hidden':''}document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('#sn-mobile-panel a').forEach(a=>a.addEventListener('click',()=>{const p=document.getElementById('sn-mobile-panel');if(p)p.classList.remove('show');document.body.style.overflow=''})));</script></body>
+<footer class="sn-pro-footer"><div class="sn-footer-grid"><div class="sn-footer-brand"><a class="sn-footer-logo" href="/"><img alt="SafeNotarize" src="/White-logo-transparent-background.png" width="40" height="40"/><span>SafeNotarize</span></a><p>Secure online notarization from your phone, tablet, or computer.</p><a class="sn-footer-cta" href="/start.html">Start</a></div><div class="sn-footer-col"><h4>Services</h4><ul><li><a href="/online-notary.html">Online Notary</a></li><li><a href="/affidavit-notary.html">Affidavit Notary</a></li><li><a href="/power-of-attorney-notary.html">Power of Attorney Notary</a></li><li><a href="/partner.html">Partner &amp; Referral</a></li></ul></div><div class="sn-footer-col"><h4>Document Resources</h4><ul><li><a href="/documents/library.html">Document Library</a></li><li><a href="/documents/child-travel-consent.html">Child Travel Consent</a></li><li><a href="/documents/proof-of-residency-letter.html">Proof of Residency</a></li><li><a href="/documents/letter-of-authorization.html">Authorization Letters</a></li><li><a href="/documents/official/ds-3053.html">Official Form Guides</a></li></ul></div><div class="sn-footer-col"><h4>Languages</h4><ul><li><a href="/">English</a></li><li><a href="/ht.html">Kreyòl</a></li><li><a href="/fr.html">Français</a></li></ul></div><div class="sn-footer-col"><h4>Company &amp; Support</h4><ul><li><a href="/#services">Services</a></li><li><a href="/#pricing-block">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/legal.html">Privacy &amp; Terms</a></li><li><a href="mailto:supervisor@safenotarize.com">Contact Support</a></li></ul></div></div><div class="sn-footer-bottom" style="justify-content:center;text-align:center"><p>© 2026 SafeNotarize · Geritla Plus LLC</p></div></footer><script>function snToggleMenu(b){const p=document.getElementById('sn-mobile-panel');if(!p)return;const o=p.classList.toggle('show');b.setAttribute('aria-expanded',String(o));document.body.style.overflow=o?'hidden':''}document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('#sn-mobile-panel a').forEach(a=>a.addEventListener('click',()=>{const p=document.getElementById('sn-mobile-panel');if(p)p.classList.remove('show');document.body.style.overflow=''})));</script></body>
 </html>

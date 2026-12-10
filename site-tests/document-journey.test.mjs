@@ -7,7 +7,7 @@ const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8'
 const source = read('assets/document-journey.js');
 const origin = 'https://safenotarize.com';
 
-function editor(path, { optedOut = false, dnt = false, framed = false } = {}) {
+function editor(path, { optedOut = false, dnt = false, framed = false, savedContext } = {}) {
   const appended = [], messages = [], frameEvents = {};
   const window = {};
   window.parent = framed ? {} : window;
@@ -17,7 +17,8 @@ function editor(path, { optedOut = false, dnt = false, framed = false } = {}) {
       addEventListener: (name, callback) => { frameEvents[name] = callback; } })
   };
   runInNewContext(source, { window, document, location: new URL(path, origin),
-    navigator: { globalPrivacyControl: optedOut, doNotTrack: dnt ? '1' : '0' }, URLSearchParams });
+    navigator: { globalPrivacyControl: optedOut, doNotTrack: dnt ? '1' : '0' }, URLSearchParams,
+    sessionStorage: { getItem: () => savedContext === undefined ? null : JSON.stringify(savedContext) } });
   return { window, appended, messages, load: () => frameEvents.load?.() };
 }
 
@@ -40,7 +41,7 @@ test('the editor sends only fixed progress categories through a clean no-referre
   assert.equal(page.appended.length, 1);
   assert.equal(page.appended[0].tag, 'iframe');
   assert.equal(page.appended[0].referrerPolicy, 'no-referrer');
-  assert.equal(page.appended[0].src, origin + '/assets/document-journey.html?v=20261203');
+  assert.equal(page.appended[0].src, origin + '/assets/document-journey.html?v=20261210');
   assert.equal(page.messages.length, 0);
   page.load();
   page.window.SafeNotarizeDocumentJourney.record('document_preview_ready', { filename: 'private.pdf' });
@@ -100,4 +101,38 @@ test('receiver opt-out, standalone loading, and Creole events keep their boundar
   assert.match(page, /content="no-referrer"/);
   assert.match(page, /default-src 'none'/);
   assert.match(page, /noindex,nofollow/);
+});
+
+test('the clean editor frame reuses only a recent eligible Analytics session, without source or document data', () => {
+  const identity = { clientId: '12345678.1795040000', sessionId: '1795040000', capturedAt: Date.now() };
+  const page = editor('/documents/create.html?type=vehicle-release&email=private@example.test', { savedContext: identity });
+  page.load();
+  assert.deepEqual(JSON.parse(JSON.stringify(page.messages[0].data.context)), identity);
+  const frame = receiver(); frame.receive(page.messages[0].data);
+  const config = frame.commands.find(args => args[0] === 'config')[2];
+  const event = frame.commands.find(args => args[0] === 'event')[2];
+  assert.equal(config.client_id, identity.clientId);
+  assert.equal(event.session_id, identity.sessionId);
+  assert.equal(event.journey_linked, 'yes');
+  assert.equal(config.send_page_view, false);
+  assert.doesNotMatch(JSON.stringify(page.messages) + JSON.stringify(frame.commands), /email|private|filename|token/);
+});
+
+test('stale, future and injected identities never create an attributed editor session', () => {
+  const identity = { clientId: '12345678.1795040000', sessionId: '1795040000', capturedAt: Date.now() };
+  for (const savedContext of [{ ...identity, capturedAt: Date.now() - 31 * 60 * 1000 },
+    { ...identity, capturedAt: Date.now() + 60000 }, { ...identity, email: 'private@example.test' },
+    { ...identity, clientId: 'private@example.test' }]) {
+    const page = editor('/documents/create.html?type=vehicle-use', { savedContext });page.load();
+    assert.equal(page.messages[0].data.context, undefined);
+  }
+  const frame = receiver();
+  frame.receive({ channel: 'sn-document-journey-v1', name: 'document_template_opened', type: 'vehicle-use', language: 'en',
+    context: { ...identity, email: 'private@example.test' } });
+  assert.equal(frame.scripts.length, 0);
+  const stale = receiver();
+  stale.receive({ channel: 'sn-document-journey-v1', name: 'document_template_opened', type: 'vehicle-use', language: 'en',
+    context: { ...identity, capturedAt: Date.now() - 31 * 60 * 1000 } });
+  assert.equal(stale.commands.find(args => args[0] === 'config')[2].client_id, undefined);
+  assert.equal(stale.commands.find(args => args[0] === 'event')[2].journey_linked, 'no');
 });
