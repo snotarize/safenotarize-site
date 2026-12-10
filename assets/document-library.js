@@ -153,7 +153,8 @@ for (const [kind, list] of Object.entries(lists)) {
   if (kind === 'template') {
     group.sort((a, b) => templateRank(a) - templateRank(b) || a.title.localeCompare(b.title, language));
   }
-  list.append(...group.map(entry => entry.row));
+  // Replace the initial HTML rows instead of duplicating them during hydration.
+  list.replaceChildren(...group.map(entry => entry.row));
 }
 
 function updateResults() {
