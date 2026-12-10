@@ -78,6 +78,6 @@ test('the POA selection reaches the Standard order through notes without changin
   for (const path of ['book.html', 'premium.html']) {
     const source = read(path);
     assert.match(source, /data-sn-document-context hidden/);
-    assert.match(source, /src="\/assets\/document-intent\.js\?v=20261209" defer/);
+    assert.match(source, /src="\/assets\/document-intent\.js\?v=20261210" defer/);
   }
 });

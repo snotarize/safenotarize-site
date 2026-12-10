@@ -12,6 +12,7 @@ Private receipts, uploads, document editors, customer documents and embedded fra
 | --- | --- | --- |
 | `page_view` | A tracked public page opened | Clean public URL and referrer origin |
 | `notarization_cta_click` | A link to start, booking, library or editor was clicked | `cta_target` fixed category |
+| `notarization_booking_clicked` | A start, Standard booking or Premium booking link was clicked; excludes editor/library links | `cta_target` fixed category |
 | `notarization_service_selected` | Standard or On-Demand selected | `booking_route` |
 | `notarization_document_choice` | Existing document or template selected | `booking_route`, `document_choice` |
 | `begin_checkout` | Booking/checkout form became available | `booking_route` |
@@ -42,6 +43,12 @@ The four English/Creole generic templates `vehicle-release`, `vehicle-use`, `let
 | `document_booking_ready` | A public booking page confirmed that this browser had the staged PDF |
 
 The template events include only `form_type` and `form_language`, which are already registered event-scoped dimensions. Each event is deduplicated within the page load. Opt-outs, blocked scripts and abrupt navigation can leave gaps. The iframe never waits on Analytics before booking. These steps are separate from paid-purchase reporting and do not change Google Ads conversion settings. Anonymous GA4 editor events are not individual tawk.to timelines.
+
+### December 10 organic conversion update
+
+The shared public tracker caches only the actual SDK `client_id`, `session_id` and capture time in same-tab storage. The four supported generic editors can transfer this exact, recent identity into the clean same-origin frame. It expires after 30 minutes; no replacement identity is manufactured. `journey_linked=yes` means a recent context was supplied; `no` means it was unavailable or expired. Opt-outs still prevent collection, and malformed or injected fields are rejected. An isolated official-form/referral arrival clears the shared cache so it cannot inherit a different journey's identity. The frame still receives no form fields, document text, filenames, arbitrary queries, source URLs or private capabilities. Missing identity remains a measurement gap rather than being assigned an invented organic source.
+
+Both English and Creole booking pages now contain native service cards. The initial view is selected before first paint; the service chooser does not wait on remote payment configuration. Premium still validates live configuration, availability and the payment contract at checkout. `begin_checkout` for Standard requires the selected `service=regular` intake route and a revealed form. Viewing the document-ready chooser does not count as checkout.
 
 ## Individual visitor timelines
 

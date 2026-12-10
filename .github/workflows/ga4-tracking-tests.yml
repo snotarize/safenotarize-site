@@ -11,6 +11,11 @@ on:
       - florida-power-of-attorney-notary.html
       - florida-travel-consent-notary.html
       - book.html
+      - book-ht.html
+      - assets/booking-choice.css
+      - assets/service-hours.js
+      - assets/document-journey.js
+      - assets/document-journey.html
       - assets/document-intent.js
       - assets/document-landing.css
       - assets/start-landing.css

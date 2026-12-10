@@ -168,7 +168,10 @@
   try {
     if (!resultPage) captureVisit();
     const standardForm = document.getElementById?.('booking-form');
-    if (standardForm && !standardForm.classList.contains('intake-hidden')) {
+    // A document-ready URL can still be the service chooser. Only the selected
+    // Standard route exposes an intake; a chooser view is not checkout.
+    if (standardForm && new URLSearchParams(location.search).get('service') === 'regular' &&
+        !standardForm.classList.contains('intake-hidden')) {
       trackStage('booking_started', 'standard');
       window.SafeNotarizeAnalytics?.bookingStarted?.('standard');
     }
