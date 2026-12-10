@@ -10,9 +10,9 @@ The audit found only 35 organic sessions in the latest GA4 28-day report. Its mo
 - Separate booking-only clicks from editor/library navigation. Count Standard checkout only on the selected visible intake route. Reuse a real, recent analytics session in the clean document frame, with a 30-minute limit and an explicit linked/unlinked indicator.
 - Link the existing vehicle templates from the notary services guide and expose both vehicle referral destinations in the existing partner kit.
 
-## Reporting definitions to configure in GA4
+## Reporting definitions configured in GA4
 
-Property 545412805 already has event-scoped `booking_route`, `form_type` and `form_language`. Add event-scoped definitions for `cta_target`, `booking_step`, `document_choice`, `error_type` and `journey_linked` if absent. Leave purchase as the completed-paid-service outcome. No template, click, intake or payment hold should become a purchase or a new ad primary conversion.
+Property 545412805 already had event-scoped `booking_route`, `form_type` and `form_language`. On December 10, the live Admin table confirmed five new event-scoped definitions: `cta_target`, `booking_step`, `document_choice`, `error_type` and `journey_linked` (eight total). Purchase remains the completed-paid-service outcome. No template, click, intake or payment hold was made a purchase or a new ad primary conversion.
 
 These definitions apply prospectively. Report organic, referral, direct and paid traffic separately. Use a filtered report for traffic-quality investigation; do not permanently drop whole countries or erase historical rows from the evidence.
 
@@ -31,3 +31,18 @@ After release, compare the same document/device cohorts: qualified entries, book
 ## Verification
 
 Run `node --test site-tests/*.test.mjs`, inspect the live native links/Standard form and rerun the identical mobile PageSpeed URL. The unit suite exercises routing, opt-outs, real/invalid/stale analytics identity, no private query forwarding, no purchase from a page view, and weekends/daylight saving. No new customer order, provider session, card authorization or email is necessary for this release's tests.
+
+### Published results
+
+- [PR 57](https://github.com/snotarize/safenotarize-site/pull/57) merged as `ca3077e156a0df5518c3d50beef3b2493168dd77`; its GitHub Actions check passed. All 144 local Node tests passed, and `git diff --check` passed.
+- Live English and Creole document-ready URLs displayed the native choices, selected document and next Standard hours. Selecting Standard revealed the existing intake and preserved the document type. The vehicle-release editor displayed its specific heading, optional prices and free-copy action.
+- The [post-release mobile PageSpeed report](https://pagespeed.web.dev/analysis/https-safenotarize-com-book-html/28l1d7pmn23i5q4enidx8p?hl=en&form_factor=mobile), captured December 10 at 3:39 AM Eastern, tested the same full document-ready vehicle-release booking URL as the baseline.
+
+| Mobile lab metric | Before | After |
+| --- | ---: | ---: |
+| Performance | 56 | 99 |
+| Largest Contentful Paint | 9.7 s | 1.1 s |
+| Cumulative Layout Shift | 0.383 | 0.030 |
+| Total Blocking Time | 90 ms | 150 ms |
+
+These are individual lab runs, not field measurements or proof of increased conversions. Real-user field data was unavailable. No customer data was entered or submitted in the live checks. Historical source-to-paid-order reconciliation remains pending access to the current production attribution datastore; Cloudflare displayed its sign-in page.
