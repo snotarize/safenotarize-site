@@ -1,6 +1,6 @@
 # Organic conversion improvements - December 10, 2026
 
-The audit found only 35 organic sessions in the latest GA4 28-day report. Its mobile lab run gave the document-ready booking service chooser a 56 performance score, 9.7-second LCP and 0.383 CLS, compared with 100 and 0.9-second LCP on the public vehicle-release page. These are pre-release lab observations, not measured lost revenue.
+The audit found limited organic traffic in the latest GA4 report. Its mobile lab run gave the document-ready booking service chooser a 56 performance score, 9.7-second LCP and 0.383 CLS, compared with 100 and 0.9-second LCP on the public vehicle-release page. These are pre-release lab observations, not measured lost revenue.
 
 ## Website changes
 
