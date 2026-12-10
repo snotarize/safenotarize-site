@@ -12,6 +12,10 @@ Visitors searching for authorization letters, residency statements, financial-su
 - Carry approved residency-affidavit and financial-support document labels through the existing booking-context whitelist. Refresh the shared script version on the booking pages.
 - Update sitemap modification dates only for public pages materially changed on December 10. Keep the existing 97-URL main sitemap, canonical URLs and intentional private-flow exclusions.
 
+## Library stability follow-up
+
+The first live mobile check found a 0.248 layout shift while JavaScript populated the library lists. Include the existing official-form and template links in the initial English/Creole HTML, and replace those rows during hydration so they are not duplicated. Search, service selection and the catalog remain interactive. Use a descriptive English navigation label, “Start notarization.”
+
 ## Validation
 
 - All 144 existing Node tests pass, including booking, document handoff, privacy, attribution and verified-purchase checks.

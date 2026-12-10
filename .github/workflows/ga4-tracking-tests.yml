@@ -29,6 +29,9 @@ on:
       - assets/visitor-journey.css
       - assets/google-ads-tag.js
       - assets/order-attribution.js
+      - assets/document-library.js
+      - documents/library.html
+      - documents/library-ht.html
       - site-tests/**
 permissions:
   contents: read
