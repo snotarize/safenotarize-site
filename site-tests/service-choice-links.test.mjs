@@ -39,7 +39,7 @@ for (const lang of ['en', 'ht']) {
         assert.equal(next.pathname, '/documents/library' + suffix + '.html');
         assert.equal(next.searchParams.has('document_ready'), false);
       } else if (link.service === 'regular') {
-        assert.equal(next.pathname, '/book' + suffix + '.html');
+        assert.equal(next.pathname, '/schedule.html');
         assert.equal(next.searchParams.get('document_ready'), '1');
         assert.equal(next.searchParams.get('document_source'), 'own');
       } else {

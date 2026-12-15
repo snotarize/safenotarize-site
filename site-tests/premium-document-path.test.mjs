@@ -308,13 +308,13 @@ test('the booking chooser opens Premium with a matching saved PDF and otherwise 
   }
 });
 
-test('the Standard fallback remains usable when on-demand is unavailable',()=>{
+test('scheduled booking remains usable when on-demand is unavailable',()=>{
   const selectors=chooser();
   renderServices('/start.html?service=premium',{window:{SN_PREMIUM:{...config,acceptingOrders:false}},selectors});
   assert.equal(selectors['[data-sn-service-choice]'].hidden,true);
   const html=read('start.html');
   const book=new URL(anchorHref(html,'have-btn'),origin);
-  assert.equal(book.pathname,'/book.html');
+  assert.equal(book.pathname,'/schedule.html');
   assert.equal(book.searchParams.get('service'),'regular');
   assert.equal(book.searchParams.get('document_source'),'own');
   assert.equal(anchorHref(html,'need-btn'),'/documents/library.html?service=regular');

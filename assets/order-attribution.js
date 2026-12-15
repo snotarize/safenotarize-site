@@ -137,6 +137,14 @@
   }
 
   window.SafeNotarizeOrderAttribution = {
+    async scheduledContext() {
+      const acquisition = { ...visit() };
+      try {
+        const ga4 = await window.SafeNotarizeAnalytics?.context?.();
+        if (ga4) acquisition.ga4 = ga4;
+      } catch { /* Measurement never prevents an appointment. */ }
+      return acquisition;
+    },
     serviceSelected(service) {
       trackStage('service_selected', service === 'regular' ? 'standard' : 'premium');
       window.SafeNotarizeAnalytics?.serviceSelected?.(service);
@@ -172,8 +180,9 @@
     // Standard route exposes an intake; a chooser view is not checkout.
     if (standardForm && new URLSearchParams(location.search).get('service') === 'regular' &&
         !standardForm.classList.contains('intake-hidden')) {
-      trackStage('booking_started', 'standard');
-      window.SafeNotarizeAnalytics?.bookingStarted?.('standard');
+      const route = new URLSearchParams(location.search).get('flow') === 'scheduled_v1' ? 'scheduled' : 'standard';
+      if (route === 'standard') trackStage('booking_started', route);
+      window.SafeNotarizeAnalytics?.bookingStarted?.(route);
     }
     for (const row of pending()) send(row);
   } catch { /* The site remains usable when attribution is unavailable. */ }

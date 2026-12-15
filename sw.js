@@ -1,4 +1,4 @@
-const CACHE_NAME = 'safenotarize-session-v9';
+const CACHE_NAME = 'safenotarize-session-v10';
 const CACHE_PREFIX = 'safenotarize-session-v';
 const APP_SHELL = [
   '/thank-you.html',
@@ -14,6 +14,8 @@ const PROTECTED_WORKFLOW_PATHS = new Set([
   '/upload.html',
   '/thank-you.html',
   '/scheduled.html',
+  '/schedule.html',
+  '/appointment.html',
   '/pay.html',
   '/premium.html',
   '/premium-complete.html'
@@ -46,7 +48,7 @@ self.addEventListener('fetch', event => {
 
   // Handoff configuration and client code must be fresh, including for installed apps.
   if (url.pathname === '/assets/document-handoff.js' || url.pathname === '/assets/document-handoff-config.js' ||
-      url.pathname.startsWith('/assets/premium/')) {
+      url.pathname.startsWith('/assets/premium/') || url.pathname.startsWith('/assets/scheduled')) {
     event.respondWith(fetch(request, {cache:'no-store'}));
     return;
   }

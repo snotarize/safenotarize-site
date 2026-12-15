@@ -6,7 +6,7 @@
   const origins = new Set(['https://safenotarize.com', 'https://www.safenotarize.com']);
   if (!origins.has(location.origin) ||
       navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' ||
-      /^\/(?:premium-complete|thank-you(?:-ht)?|upload(?:-ht)?)(?:\.html)?$/.test(location.pathname) ||
+      /^\/(?:appointment|premium-complete|thank-you(?:-ht)?|upload(?:-ht)?)(?:\.html)?$/.test(location.pathname) ||
       /^\/documents\/create(?:\/|(?:-ht)?\.html)/.test(location.pathname) ||
       window.SafeNotarizeGoogleAdsTag) return;
 

@@ -20,7 +20,7 @@
     if (!['regular', 'premium'].includes(service) || !['own', 'template'].includes(choice)) continue;
     const matchingBuilder = choice === 'template' && ['affidavit', 'child-travel-consent'].includes(fixedType);
     const path = choice === 'template' ? (matchingBuilder ? '/documents/create.html' : (ht ? '/documents/library-ht.html' : '/documents/library.html'))
-      : service === 'premium' ? '/premium.html' : (ht ? '/book-ht.html' : '/book.html');
+      : service === 'premium' ? '/premium.html' : '/schedule.html';
     const next = new URL(path, location.origin);
     next.searchParams.set('service', service);
     if (matchingBuilder) next.searchParams.set('type', fixedType);
@@ -28,7 +28,7 @@
       next.searchParams.set('document_source', saved ? 'library' : source === 'official' ? 'official' : 'own');
       if (service === 'regular') next.searchParams.set('document_ready', '1');
       if (validType) next.searchParams.set('document_type', type);
-      if (ht && service === 'premium') next.searchParams.set('lang', 'ht');
+      if (ht) next.searchParams.set('lang', 'ht');
     }
     // Do not forward email, order IDs, access capabilities or arbitrary queries.
     for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']) {
