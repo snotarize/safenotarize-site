@@ -31,8 +31,9 @@
           !['https://www.safenotarize.com', 'https://safenotarize.com', premiumHost].includes(location.origin))) return null;
       const pricing = mode === 'live' ? config.pricing : testPricing;
       if (mode === 'live' && (!pricing ||
-          !['base', 'notarization', 'service', 'additionalSigner', 'additionalStamp', 'witness']
+          !['base', 'notarization', 'additionalSigner', 'additionalStamp', 'witness']
             .every(key => Number.isSafeInteger(pricing[key]) && pricing[key] > 0) ||
+          !Number.isSafeInteger(pricing.service) || pricing.service < 0 ||
           pricing.base !== pricing.notarization + pricing.service)) return null;
       return { ...config, mode, pricing, endpoint: endpoint.origin + '/phase-c' };
     } catch {
@@ -109,7 +110,7 @@
     standardDescription: 'Ak SafeNotarize pandan lè sèvis yo, pou siyatè Ozetazini ak aletranje. Sesyon entènasyonal apati $35. Antre lè sesyon ou pare, oswa pran randevou pou pita.',
     standardIncluded: '1 siyatè, 2 so',
     standardAction: isStartLanding ? 'Chwazi Estanda' : 'Chwazi sèvis estanda',
-    onDemand: 'Sou demann',
+    onDemand: 'Notarize kounye a',
     onDemandDescription: 'Rezo notè 24/7 pou siyatè nan tout 50 eta Etazini yo ak aletranje. Verifikasyon idantite ak kondisyon dokiman yo aplike. Lang yo depann de disponiblite. Yon rezèv tanporè sou kat la nesesè.',
     onDemandIncluded: '1 siyatè, 1 so',
     onDemandAction: isStartLanding ? 'Mande yon notè kounye a' : 'Chwazi sèvis sou demann',
@@ -133,7 +134,7 @@
     standardDescription: 'With SafeNotarize during service hours, for U.S. and international signers. International sessions from $35. Join when your session is ready, or schedule for later.',
     standardIncluded: '1 signer, 2 stamps',
     standardAction: 'Choose Standard',
-    onDemand: 'On-Demand',
+    onDemand: 'Notarize now',
     onDemandDescription: '24/7 notary network for signers in all 50 U.S. states and abroad. ID verification and document requirements apply. Language requests depend on availability. A temporary card hold is required.',
     onDemandIncluded: '1 signer, 1 stamp',
     onDemandAction: isStartLanding ? 'Request a notary now' : 'Choose On-Demand',
@@ -175,6 +176,13 @@
     allowance.className = 'sn-service-included';
     allowance.textContent = included;
     cost.append(amount, allowance);
+    if (service === 'premium' && premium.quotedPricing === true) {
+      const hours = document.createElement('p');
+      hours.className = 'sn-service-rate';
+      hours.textContent = ht ? '$25 pandan lè sèvis yo · $30 andeyò lè sa yo'
+        : '$25 during business hours · $30 outside them';
+      cost.append(hours);
+    }
 
     const control = document.createElement(href ? 'a' : 'button');
     control.className = 'sn-service-action';
@@ -263,7 +271,7 @@
     plan({name: copy.standard, description: copy.standardDescription, price: '$25',
       included: copy.standardIncluded, action: copy.standardAction, service: 'regular',
       href: hasDocument ? relative(regular) : null}),
-    plan({name: copy.onDemand + ' 24/7', description: copy.onDemandDescription, price: dollars(rates.base),
+    plan({name: copy.onDemand + ' 24/7', description: copy.onDemandDescription, price: dollars(premium.quotedPricing === true ? 2500 : rates.base),
       included: copy.onDemandIncluded, action: copy.onDemandAction, service: 'premium',
       href: hasDocument ? relative(onDemand) : null})
   );

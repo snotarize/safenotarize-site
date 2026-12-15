@@ -62,12 +62,13 @@
   const live = config?.mode === 'live';
   const estimated = live && config.estimatedAuthorization === true;
   function recordIssue(category) { window.SafeNotarizeAnalytics?.failure?.('premium', category); }
-  if (live) {
+  function updateLivePrices() {
+    if (!live) return;
     const { base, notarization, service: delivery, additionalSigner, additionalStamp, witness } = config.pricing;
     const dollars = cents => '$' + (cents / 100);
     copy.package = ht
-      ? `${dollars(base)} pou 1 siyatè ak 1 so. ${dollars(notarization)} pou notarizasyon an ak ${dollars(delivery)} pou aksè 24/7 ak livrezon PDF an sekirite.`
-      : `${dollars(base)} for 1 signer and 1 stamp. ${dollars(notarization)} for notarization and ${dollars(delivery)} for 24/7 access and secure PDF delivery.`;
+      ? `${dollars(base)} pou 1 siyatè ak 1 so.`
+      : `${dollars(base)} for 1 signer and 1 stamp.`;
     copy.rates = ht
       ? `${dollars(additionalSigner)} pou chak siyatè anplis, ${dollars(additionalStamp)} pou chak so anplis ak ${dollars(witness)} pou chak temwen.`
       : `${dollars(additionalSigner)} per additional signer, ${dollars(additionalStamp)} per additional stamp, and ${dollars(witness)} per witness.`;
@@ -81,6 +82,7 @@
     copy.card = ht ? 'Enfòmasyon kat la' : 'Card information';
     if (el('hold-total')) el('hold-total').textContent = dollars(base);
   }
+  updateLivePrices();
   for (const [id, key] of Object.entries({
     title: 'title', back: 'back', package: 'package', intro: 'intro', 'email-label': 'email', rates: 'rates',
     'terms-label': 'terms', 'card-label': 'card', submit: 'submit', join: 'join', library: 'library'
@@ -113,6 +115,39 @@
   }
 
   const storageKey = 'sn_premium_order_v2';
+  let activePriceQuote = null;
+  function storedOrder() {
+    try { return JSON.parse(sessionStorage.getItem(storageKey) || 'null'); }
+    catch { return null; }
+  }
+  function validQuote(quote) {
+    const rates = quote?.pricing;
+    return quote?.version === 'instant-hours-v1' && typeof quote.token === 'string' &&
+      /^v1\.\d{13}\.(2500|3000)\.[a-f0-9]{64}$/.test(quote.token) &&
+      Number.isSafeInteger(quote.expiresAt) && rates &&
+      [2500, 3000].includes(rates.base) && rates.notarization === 2500 &&
+      rates.service === rates.base - 2500 && rates.additionalSigner === 1000 &&
+      rates.additionalStamp === 1000 && rates.witness === 1500;
+  }
+  async function loadPriceQuote({ refresh = false } = {}) {
+    if (!live || config.quotedPricing !== true) return;
+    const saved = storedOrder();
+    if (saved && !saved.priceQuote && !refresh) return; // Existing $30 order.
+    const quote = !refresh && validQuote(saved?.priceQuote) ? saved.priceQuote : await request('/quote');
+    if (!validQuote(quote)) throw Error('payment_contract_invalid');
+    activePriceQuote = quote;
+    config.pricing = { ...quote.pricing };
+    if (saved && refresh) sessionStorage.setItem(storageKey, JSON.stringify({ ...saved, priceQuote: quote }));
+    updateLivePrices();
+    el('package').textContent = copy.package;
+    el('rates').textContent = copy.rates;
+    if (el('pricing-hours')) el('pricing-hours').textContent = ht
+      ? '$25 pandan lè sèvis yo; $30 andeyò lè sa yo. Lè lès Etazini: lendi–vandredi 9 AM–8 PM, samdi 10 AM–5 PM.'
+      : '$25 during business hours; $30 outside them. Eastern time: Mon–Fri 9 AM–8 PM, Sat 10 AM–5 PM.';
+    el('terms').checked = false;
+    showEstimate();
+  }
+
   const estimateFields = [
     ['extraSigners', 'extra-signers', 'additionalSigner', ht ? 'Siyatè anplis' : 'Additional signers'],
     ['extraStamps', 'extra-stamps', 'additionalStamp', ht ? 'So anplis' : 'Additional stamps'],
@@ -154,7 +189,7 @@
 
   function initializeEstimate() {
     const panel = el('estimate');
-    const saved = JSON.parse(sessionStorage.getItem(storageKey) || 'null')?.estimate;
+    const saved = storedOrder()?.estimate;
     el('estimate-label').textContent = ht ? 'Estimasyon pou sèvis anplis' : 'Estimated extras';
     for (const [key, input, , label] of estimateFields) {
       el(input + '-label').textContent = label;
@@ -198,13 +233,14 @@
   async function orderFor(payload) {
     const encoded = new TextEncoder().encode(JSON.stringify(payload));
     const fingerprint = hex(await crypto.subtle.digest('SHA-256', encoded));
-    const existing = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
+    const existing = storedOrder();
     if (existing) {
       if (existing.fingerprint !== fingerprint) throw Error('order_details_changed');
       return existing;
     }
     const item = { id: crypto.randomUUID(), access: hex(crypto.getRandomValues(new Uint8Array(32))), fingerprint,
-      ...(payload.estimate ? { estimate: payload.estimate } : {}) };
+      ...(payload.estimate ? { estimate: payload.estimate } : {}),
+      ...(activePriceQuote ? { priceQuote: activePriceQuote } : {}) };
     sessionStorage.setItem(storageKey, JSON.stringify(item));
     return item;
   }
@@ -233,6 +269,12 @@
     submit.disabled = true;
     let joined = false;
     try {
+      if (activePriceQuote && !storedOrder() && Date.now() >= activePriceQuote.expiresAt) {
+        await loadPriceQuote({ refresh: true });
+        status.textContent = ht ? 'Pri a mete ajou. Verifye montan an epi bay otorizasyon an ankò.'
+          : 'Your price quote has refreshed. Review the amount and authorize it again.';
+        return;
+      }
       const { amount, details } = estimate();
       const current = service.documentContext().pending;
       if (source === 'library' && current?.id !== pending.id) throw Error('document_access_denied');
@@ -246,7 +288,8 @@
       const documentToken = current?.token;
       status.textContent = copy.authorizing;
       window.SafeNotarizeAnalytics?.bookingStep?.('premium', 'authorizing_card');
-      const payment = await request('/payment', { ...order, id, access, documentToken, turnstile: challenge });
+      const payment = await request('/payment', { ...order, id, access, documentToken, turnstile: challenge,
+        ...(activePriceQuote ? { priceQuote: activePriceQuote.token } : {}) });
       if (payment.orderId !== id || payment.amount !== amount || typeof payment.clientSecret !== 'string') {
         throw Error('payment_contract_invalid');
       }
@@ -271,6 +314,12 @@
       location.assign(link.href);
     } catch (error) {
       const code = error.message;
+      if (code === 'price_quote_expired') {
+        await loadPriceQuote({ refresh: true });
+        status.textContent = ht ? 'Pri a mete ajou. Verifye montan an epi bay otorizasyon an ankò.'
+          : 'Your price quote has refreshed. Review the amount and authorize it again.';
+        return;
+      }
       const observed = {
         card_authorization_failed: 'card_authorization_failed', payment_contract_invalid: 'payment_contract_invalid',
         invalid_quantity: 'invalid_quantity', document_access_denied: 'document_unavailable',
@@ -297,6 +346,7 @@
     try {
       const availability = await request('/availability?billing_flow=post_session_v1&source=' + source);
       if (availability.ready !== true || availability.mode !== config.mode) throw Error('premium_unavailable');
+      await loadPriceQuote();
       await Promise.all([
         loadScript('https://js.stripe.com/v3/'),
         loadScript('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit')
