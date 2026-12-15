@@ -9,13 +9,14 @@
     :root{--navy:#00274d;--green:#28a745;--text:#233445;--muted:#5a6b7b;--border:#dce7f2;--shadow:0 12px 30px rgba(0,39,77,0.08)}
     *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--text);background:linear-gradient(180deg,#f7fbff 0%,#eef6ff 100%)}
     header{background:var(--navy);padding:16px 20px}.header-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:10px;color:white;text-decoration:none;font-weight:800;font-size:18px}.brand img{height:42px}.home-link{color:#fff;text-decoration:none;font-weight:700;border:1px solid rgba(255,255,255,.35);padding:9px 14px;border-radius:999px}
-    .wrap{max-width:1050px;margin:0 auto;padding:38px 18px 60px}.hero{text-align:center;max-width:760px;margin:0 auto 22px}.pill{display:inline-block;background:#e9f7ef;color:#1f7a36;padding:7px 13px;border-radius:999px;font-size:.85rem;font-weight:800;margin-bottom:12px}h1{color:var(--navy);font-size:2.05rem;line-height:1.2;margin:0 0 10px}p{color:var(--muted);line-height:1.55;margin:0 0 10px}.form-card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:var(--shadow)}iframe{width:100%;min-height:820px;border:0;border-radius:12px}.help{text-align:center;margin-top:18px;font-size:.95rem}.help a{color:var(--navy);font-weight:800}
-    @media(max-width:700px){header{padding:14px 16px}.brand{font-size:16px}.brand img{height:36px}.home-link{font-size:.9rem;padding:8px 12px}.wrap{padding:28px 14px 48px}h1{font-size:1.6rem}p{font-size:.95rem;line-height:1.45}.form-card{padding:10px;border-radius:16px}iframe{min-height:900px}}
+    .wrap{max-width:1050px;margin:0 auto;padding:38px 18px 60px}.hero{text-align:center;max-width:760px;margin:0 auto 22px}.pill{display:inline-block;background:#e9f7ef;color:#1f7a36;padding:7px 13px;border-radius:999px;font-size:.85rem;font-weight:800;margin-bottom:12px}h1{color:var(--navy);font-size:2.05rem;line-height:1.2;margin:0 0 10px}p{color:var(--muted);line-height:1.55;margin:0 0 10px}.form-card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:var(--shadow)}iframe{width:100%;min-height:340px;border:0;border-radius:12px}.help{text-align:center;margin-top:18px;font-size:.95rem}.help a{color:var(--navy);font-weight:800}
+    @media(max-width:700px){header{padding:14px 16px}.brand{font-size:16px}.brand img{height:36px}.home-link{font-size:.9rem;padding:8px 12px}.wrap{padding:28px 14px 48px}h1{font-size:1.6rem}p{font-size:.95rem;line-height:1.45}.form-card{padding:10px;border-radius:16px}iframe{min-height:340px}}
   </style>
 <script src="/assets/order-attribution.js?v=20261203" defer></script>
 <script src="/assets/session-journey.js?v=20261203" defer></script>
 <link rel="stylesheet" href="/assets/phone-support.css?v=20261202">
 <script src="/assets/phone-support.js?v=20261202" defer></script>
+<script src="/assets/standard-session-return.js?v=20261214" defer></script>
 </head>
 <body>
   <header>
@@ -32,12 +33,13 @@
     <section class="hero">
       <div class="pill" id="upload-pill">Step 2: Upload your document</div>
       <h1 id="upload-title">Upload Your Completed Document</h1>
-      <p id="upload-text">Please upload a filled-out document that is ready to sign or review.</p>
+      <p id="upload-text">Select your completed document, then press <strong>Continue</strong> in the form below.</p>
+      <p id="upload-next-step"><strong>Next:</strong> Allow camera and microphone access, verify your ID, and join your notary. No account needed.</p>
     </section>
 
-    <aside class="sn-call-support sn-call-support--upload" data-sn-call-support="upload" aria-label="Phone support"><div class="sn-call-copy"><p data-sn-call-copy>Need help uploading your document?</p><small class="sn-call-hours" data-sn-call-hours>Phone support: Mon–Fri 9 AM–8 PM; Sat 10 AM–5 PM Eastern. Closed Sundays.</small></div><a class="sn-call-link safe-action" href="tel:+14074942083" aria-label="Call SafeNotarize (407) 494-2083"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-3l-5-2-2 3a13 13 0 0 1-7-7l3-2z"/></svg><span data-sn-call-label>Call (407) 494-2083</span></a></aside>
+
     <section class="form-card">
-      <iframe id="tally-upload-frame" data-tally-src="https://tally.so/embed/xXyJkd?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1" loading="lazy" title="SafeNotarize Document Upload Form"></iframe>
+      <iframe id="tally-upload-frame" data-tally-src="https://tally.so/embed/xXyJkd?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1" loading="eager" title="SafeNotarize Document Upload Form"></iframe>
 
       <script>
         const THANK_YOU_PAGE_URL = "https://safenotarize.com/thank-you.html";
@@ -68,7 +70,8 @@
           }
           if(uploadPill) uploadPill.textContent = "Etap 2: Telechaje dokiman ou";
           if(uploadTitle) uploadTitle.textContent = "Telechaje Dokiman Ou";
-          if(uploadText) uploadText.textContent = "Tanpri telechaje dokiman an ki deja ranpli epi ki pare pou siyen oswa pou revize.";
+          if(uploadText) uploadText.textContent = "Chwazi dokiman ou fin ranpli a, epi peze Continue nan fòm ki anba a.";
+          document.getElementById("upload-next-step").textContent = "Apre sa: Bay aksè kamera ak mikwo, verifye ID ou, epi antre nan sesyon notè a. Ou pa bezwen kreye kont.";
           if(tallyFrame) tallyFrame.title = "Fòm Telechajman Dokiman SafeNotarize";
           if(helpText){
             helpText.innerHTML = 'Ou bezwen èd pou telechaje dokiman an? Voye imèl bay <a href="mailto:docs@safenotarize.com">docs@safenotarize.com</a>';
@@ -159,6 +162,8 @@
       </script>
     </section>
 
+    <aside class="sn-call-support sn-call-support--upload" data-sn-call-support="upload" aria-label="Phone support"><div class="sn-call-copy"><p data-sn-call-copy>Need help uploading your document?</p><small class="sn-call-hours" data-sn-call-hours>Phone support: Mon–Fri 9 AM–8 PM; Sat 10 AM–5 PM Eastern. Closed Sundays.</small></div><a class="sn-call-link safe-action" href="tel:+14074942083" aria-label="Call SafeNotarize (407) 494-2083"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-3l-5-2-2 3a13 13 0 0 1-7-7l3-2z"/></svg><span data-sn-call-label>Call (407) 494-2083</span></a></aside>
+
     <p class="help" id="help-text">Need help uploading? Email <a href="mailto:docs@safenotarize.com">docs@safenotarize.com</a></p>
   </main>
 
@@ -203,6 +208,8 @@
       if(data.includes("Tally.FormSubmitted")){
         window.SafeNotarizeSessionJourney?.record("document_upload_submitted");
         allowLeaving = true;
+        window.SafeNotarizeStandardReturn?.remember(buildThankYouUrl());
+        document.querySelector(".hero").setAttribute("role", "status");
         setTimeout(function(){
           window.location.href = buildThankYouUrl();
         }, 700);

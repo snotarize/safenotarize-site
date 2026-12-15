@@ -432,13 +432,17 @@
 <style>
     /* Session readiness has no measurable percentage. Show the actual status instead. */
     .progress-wrap,.live-status{display:none}
-    .save-card{margin-top:14px}
+    .save-card{margin-top:14px;display:block;text-align:left}
+    .save-card summary{cursor:pointer;font-size:13px;font-weight:700}
+    .save-card[open] summary{margin-bottom:12px}
+    .save-icon{display:none}
     #join-button-area .small-btn{margin-top:12px;cursor:pointer}
   </style>
 <script src="/assets/order-attribution.js?v=20261203" defer></script>
 <script src="/assets/session-journey.js?v=20261203" defer></script>
 <link rel="stylesheet" href="/assets/phone-support.css?v=20261202">
 <script src="/assets/phone-support.js?v=20261202" defer></script>
+<script src="/assets/standard-session-return.js?v=20261214" defer></script>
 </head>
 
 <body>
@@ -446,8 +450,8 @@
     <img src="https://raw.githubusercontent.com/snotarize/safenotarize-site/8227ada29da0588e3de46c5a838cd7456bd373f8/White-logo-transparent-background.png" alt="SafeNotarize Logo" class="logo" id="logo-img">
 
     <div class="badge" id="top-badge">SafeNotarize session</div>
-    <h1 id="main-title">Your Notary Session</h1>
-    <p id="main-text">Your Join button will appear when your session is ready.</p>
+    <h1 id="main-title">Continue Your Notarization</h1>
+    <p id="main-text">Keep this page open. Your next step is to verify your ID and join the notary.</p>
 
     <div class="status-card">
       <div id="loader" class="loader"></div>
@@ -462,6 +466,8 @@
         <span id="live-status-text">Starting secure connection</span><span class="dots" id="dots"></span>
       </div>
 
+      <div id="join-button-area"></div>
+
       <div id="ready-instructions" class="ready-box hidden">
         <strong id="before-join-title">Before you join:</strong>
         <ul class="ready-list" id="ready-list">
@@ -470,8 +476,6 @@
           <li>Have your valid ID ready.</li>
         </ul>
       </div>
-
-      <div id="join-button-area"></div>
 
       <div class="action-row" id="secondary-actions">
         <a class="small-btn safe-action" id="schedule-time-link" href="https://calendly.com/supervisor-23/online-notarization-safenotarize" target="_blank" rel="noopener">Choose a Later Time</a>
@@ -485,7 +489,8 @@
       <strong>Invite email:</strong> Each signer should use their own SafeNotarize invite when it arrives.
     </div>
 
-    <div class="save-card" id="install-card">
+    <details class="save-card" id="install-card">
+      <summary id="return-options-title">Return later or start a different order</summary>
       <div class="save-icon" aria-hidden="true">↧</div>
       <div>
         <strong id="install-title">Save SafeNotarize</strong>
@@ -493,11 +498,11 @@
         <button type="button" class="install-btn" id="install-btn">📲 Add to Home Screen</button>
         <div class="install-hint" id="install-hint"></div>
       </div>
-    </div>
+    <a href="https://safenotarize.com/book.html" class="home-btn safe-action" id="new-session-btn">Create a New Notary Session</a>
+    </details>
 
     <div class="time-note" id="scheduled-time-card"></div>
 
-    <a href="https://safenotarize.com/book.html" class="home-btn safe-action" id="new-session-btn">Create a New Notary Session</a>
 
     <div class="modal-backdrop hidden" id="leave-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="leave-modal-title">
       <div class="leave-modal">
@@ -570,35 +575,36 @@
       chooseSlot:"Chwazi yon lè",
       needHelp:"Bezwen èd",
       inviteInitial:"<strong>Imèl envitasyon:</strong> Chak siyatè dwe sèvi ak pwòp envitasyon SafeNotarize pa li lè li rive.",
-      newSession:"Kreye yon nouvo sesyon notè",
-      beforeJoin:"Avan ou antre:",
+      newSession:"Kòmanse yon lòt kòmann",
+      beforeJoin:"Men pwochen etap yo:",
       readyItems:[
-        "Pa kreye kont. Sèvi ak imèl envitasyon ou si yo mande w.",
         "Bay aksè kamera ak mikwo.",
-        "Kenbe pyès idantite valab ou pare."
+        "Fini verifikasyon ID ou.",
+        "Antre nan sesyon an dirèk ak notè ou."
       ],
       waitingMessages:["N ap verifye lyen sesyon ou a"],
       scheduledTime:"Lè randevou a:",
       readyBadge:"Sesyon an pare",
-      readyTitle:"Sesyon ou pare",
-      readyText:"Peze bouton ki anba a pou antre. Kenbe pyès idantite valab ou pare epi bay aksè kamera ak mikwofòn.",
-      readyMessage:"<strong>Nou pare lè ou pare.</strong>",
+      readyTitle:"Kontinye pou verifye ID ou",
+      readyText:"Ou bezwen yon sesyon an dirèk pou fini notarizasyon an. Kontinye anba a pou verifye ID ou epi rankontre notè ou.",
+      readyMessage:"<strong>Pwochen etap: ouvri paj verifikasyon ou a.</strong>",
       readySub:"Bay aksè kamera/mikwo epi kenbe ID ou pare.",
       readyStatus:"Lyen sesyon an pare",
-      joinNow:"Antre nan sesyon an kounye a",
-      readyInvite:"<strong>Enpòtan:</strong> Pa kreye kont. Si yo mande w sa, fèmen paj la epi sèvi ak imèl SafeNotarize ou.",
+      joinNow:"Kontinye pou verifye ID ou",
+      readyInvite:"<strong>W ap retounen pita?</strong> Ouvri pwòp imèl envitasyon SafeNotarize ou pou kontinye menm kòmann nan. Si yo mande w kreye kont, rele nou pou jwenn èd.",
       uploadReceived:"Randevou a resevwa",
       bookerTitle:"Chwazi yon lè pou siyatè a",
-      bookerText:"Chwazi yon lè. Chak siyatè ap resevwa pwòp imèl SafeNotarize pa yo.",
-      bookerMessage:"<strong>Pwochen etap: chwazi yon lè.</strong>",
+      bookerText:"Mande siyatè a ouvri pwòp imèl envitasyon SafeNotarize li pou verifye ID li epi antre. Ou ka chwazi yon lè pou pita anba a tou.",
+      bookerMessage:"<strong>Pwochen etap: siyatè a kontinye nan imèl envitasyon li.</strong>",
       bookerSub:"Chak siyatè dwe sèvi ak pwòp imèl pa yo.",
       bookerStatus:"Pare pou chwazi lè",
-      bookerInvite:"<strong>Imèl envitasyon:</strong> Apre ou chwazi yon lè, chak siyatè ap resevwa pwòp imèl pa yo.",
+      bookerInvite:"<strong>Imèl envitasyon:</strong> Chak siyatè dwe sèvi ak pwòp envitasyon SafeNotarize pa li lè li rive. Ou pa bezwen ranpli yon lòt kòmann.",
       preparingTitle:"Lyen Sesyon Ou Poko Pare",
-      preparingText:"Chwazi yon lè oswa kontakte SafeNotarize pou jwenn èd. Ou ka verifye paj sa a ankò tou.",
-      preparingMessage:"<strong>Chwazi pwochen etap ou a.</strong>",
-      preparingSub:"Verifye ankò, chwazi yon lè, oswa mande nou èd.",
+      preparingText:"Kite paj sa a ouvè; n ap kontinye verifye otomatikman. Ou ka ouvri imèl envitasyon SafeNotarize ou tou oswa rele nou pou jwenn èd.",
+      preparingMessage:"<strong>Ou pa bezwen ranpli yon lòt kòmann.</strong>",
+      preparingSub:"Verifye ankò anba a, oswa chwazi yon lè pou pita si ou vle.",
       preparingStatus:"N ap tann lyen sesyon an",
+      pausedText:"Lyen an ap pran plis tan pase nòmal. Peze Verifye ankò, ouvri imèl envitasyon ou, oswa rele nou. Ou pa bezwen ranpli yon lòt kòmann.",
       preparingInvite:"<strong>Imèl envitasyon:</strong> Chak siyatè dwe sèvi ak pwòp envitasyon SafeNotarize pa li lè li rive.",
       installTitle:"Sove paj sa a (si ou vle)",
       installText:"Ajoute yon rakousi pou retounen nan lyen sesyon ou a.",
@@ -614,8 +620,8 @@
       leaveAnyway:"Kite kanmenm"
     } : {
       initialBadge:"SafeNotarize session",
-      initialTitle:"Your Notary Session",
-      initialText:"Your Join button will appear when your session is ready.",
+      initialTitle:"Continue Your Notarization",
+      initialText:"Keep this page open. Your next step is to verify your ID and join the notary.",
       wait:"<strong>Checking for your session link.</strong>",
       subWait:"Keep this page open while we check.",
       checking:"Checking for your session link",
@@ -623,35 +629,36 @@
       chooseSlot:"Choose a Time Slot",
       needHelp:"Need Help",
       inviteInitial:"<strong>Invite email:</strong> Each signer should use their own SafeNotarize invite when it arrives.",
-      newSession:"Create a New Notary Session",
-      beforeJoin:"Before you join:",
+      newSession:"Start a Different Order",
+      beforeJoin:"What happens next:",
       readyItems:[
-        "Do not sign up. Use your invite email if asked.",
         "Allow camera and microphone access.",
-        "Have your valid ID ready."
+        "Complete your ID verification.",
+        "Join your notary for the live session."
       ],
       waitingMessages:["Checking for your session link"],
       scheduledTime:"Scheduled time:",
-      readyBadge:"Session ready",
-      readyTitle:"Your Session Is Ready",
-      readyText:"Use the button below to join. Have your valid ID ready and allow camera and microphone access.",
-      readyMessage:"<strong>Ready when you are.</strong>",
-      readySub:"Allow camera/mic and have your valid ID ready.",
+      readyBadge:"Session link ready",
+      readyTitle:"Continue to ID Verification",
+      readyText:"Your notarization still needs a live session. Continue below to verify your ID and meet your notary.",
+      readyMessage:"<strong>Next: open your secure verification screen.</strong>",
+      readySub:"Have your valid photo ID ready. No account needed.",
       readyStatus:"Session link ready",
-      joinNow:"Join Session Now",
-      readyInvite:"<strong>Important:</strong> Do not sign up. If asked, close that page and use your SafeNotarize invite email.",
+      joinNow:"Continue to ID Verification",
+      readyInvite:"<strong>Returning later?</strong> Reopen your own SafeNotarize invite email to continue this order. If a sign-up screen appears, call us for help.",
       uploadReceived:"Booking received",
       bookerTitle:"Choose a Time for the Signer",
-      bookerText:"Choose a time. Each signer will receive their own SafeNotarize invite email.",
-      bookerMessage:"<strong>Next step: choose a time.</strong>",
+      bookerText:"Ask the signer to open their own SafeNotarize invite email to verify their ID and join. You can also choose a later time below.",
+      bookerMessage:"<strong>Next: the signer continues from their invite email.</strong>",
       bookerSub:"Each signer must use their own invite email.",
       bookerStatus:"Ready to choose time",
-      bookerInvite:"<strong>Invite email:</strong> After you choose a time, each signer gets their own email.",
-      preparingTitle:"Your Session Link Is Not Ready Yet",
-      preparingText:"Choose a time or contact SafeNotarize for help. You can also check this page again.",
-      preparingMessage:"<strong>Choose your next step.</strong>",
-      preparingSub:"Check again, choose a time, or ask us for help.",
+      bookerInvite:"<strong>Invite email:</strong> Each signer should use their own SafeNotarize invite when it arrives. You do not need to make another booking.",
+      preparingTitle:"We’re Still Preparing Your Link",
+      preparingText:"Keep this page open—we’ll keep checking automatically. You can also reopen your SafeNotarize invite email or call us for help.",
+      preparingMessage:"<strong>You do not need to submit another booking.</strong>",
+      preparingSub:"Check again below, or choose a later time if you prefer.",
       preparingStatus:"Waiting for a session link",
+      pausedText:"Your link is taking longer than expected. Use Check again, open your invite email, or call us. You do not need to make another booking.",
       preparingInvite:"<strong>Invite email:</strong> Each signer should use their own SafeNotarize invite when it arrives.",
       installTitle:"Save this page (optional)",
       installText:"Add a shortcut to return to your session link.",
@@ -677,8 +684,15 @@
 
     let attempts = 0;
     const maxAttempts = 20;
+    const maxAutomaticAttempts = 44;
+    let lookupTimer = null;
+    let lookupInFlight = false;
+    let sessionLinkReady = false;
+    let delayedNoticeShown = false;
+    let pageActive = true;
 
     function applyInitialCopy(){
+      document.getElementById("return-options-title").textContent = isKreyol ? "Retounen pita oswa kòmanse yon lòt kòmann" : "Return later or start a different order";
       document.getElementById("top-badge").innerText = copy.initialBadge;
       document.getElementById("main-title").innerText = copy.initialTitle;
       document.getElementById("main-text").innerText = copy.initialText;
@@ -762,6 +776,9 @@
       const button=document.createElement('button');button.type='button';button.className='small-btn';
       button.textContent=copy.checkAgain;
       button.addEventListener('click',()=>{
+        if(lookupInFlight) return;
+        clearTimeout(lookupTimer);
+        delayedNoticeShown=false;
         attempts=0;applyInitialCopy();secondarySchedule(true);
         document.getElementById('join-button-area').replaceChildren();
         document.getElementById('loader').classList.remove('hidden');
@@ -774,6 +791,8 @@
     function showReadyButton(link){
       secondarySchedule(true);
       link=safeSessionLink(link);if(!link){showStillPreparing();return;}
+      sessionLinkReady=true;
+      clearTimeout(lookupTimer);
       document.querySelector('.status-card').setAttribute('aria-busy','false');
       document.getElementById("top-badge").innerText = copy.readyBadge;
       document.getElementById("main-title").innerText = copy.readyTitle;
@@ -813,7 +832,7 @@
 
     function showStillPreparing(){
       if(orderId||uuid) window.SafeNotarizeSessionJourney?.record("session_link_delayed");
-      secondarySchedule(false);
+      secondarySchedule(true);
       document.querySelector('.status-card').setAttribute('aria-busy','false');
       document.getElementById("top-badge").innerText = (orderId||uuid)?copy.uploadReceived:copy.initialBadge;
       document.getElementById("main-title").innerText = copy.preparingTitle;
@@ -825,13 +844,27 @@
       document.getElementById("live-status-text").innerText = copy.preparingStatus;
       document.getElementById("dots").classList.add("hidden");
       document.getElementById("ready-instructions").classList.add("hidden");
-      document.getElementById("join-button-area").innerHTML = `<a class="join-btn safe-action" href="${buildScheduleUrl()}" target="_blank" rel="noopener">${copy.chooseSlot}</a>`;
+      document.getElementById("join-button-area").replaceChildren();
       document.getElementById("invite-note").innerHTML = copy.preparingInvite;
       updateScheduleLink(copy.chooseLater);
       checkAgainButton();
+      document.querySelector('#join-button-area button').className='join-btn safe-action';
+    }
+
+    function scheduleSessionLookup(){
+      clearTimeout(lookupTimer);
+      if(!pageActive || document.visibilityState === 'hidden' || sessionLinkReady || isBookerFlow || (!orderId && !uuid)) return;
+      if(attempts >= maxAutomaticAttempts){
+        document.getElementById('main-text').innerText=copy.pausedText;
+        return;
+      }
+      // A slow session should recover without making the customer book again.
+      lookupTimer=setTimeout(checkSessionLink, attempts >= maxAttempts ? 20000 : 6000);
     }
 
     async function checkSessionLink(){
+      if(lookupInFlight || sessionLinkReady || !pageActive || document.visibilityState === 'hidden') return;
+      clearTimeout(lookupTimer);
       attempts++;
       updateWaitingVisuals();
 
@@ -847,12 +880,15 @@
         return;
       }
 
+      lookupInFlight=true;
+      const controller=typeof AbortController === 'function' ? new AbortController() : null;
+      const timeout=controller ? setTimeout(()=>controller.abort(),15000) : null;
       try{
         const url = `${makeWebhookUrl}?order_id=${encodeURIComponent(orderId)}&uuid=${encodeURIComponent(uuid)}&signer=${encodeURIComponent(signerToCheck)}`;
-        const response = await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(15000)});
+        const response = await fetch(url,{cache:"no-store",...(controller ? {signal:controller.signal} : {})});
         const data = await response.json();
 
-        if(data.ready === true && safeSessionLink(data.link)){
+        if(response.ok && data.ready === true && safeSessionLink(data.link)){
           showReadyButton(data.link);
           if(response.ok && orderId){
             const confirm = () => window.SafeNotarizeFormAnalytics?.confirmStandardBooking(orderId);
@@ -862,22 +898,29 @@
           return;
         }
 
-        if(attempts >= maxAttempts){
+        if(attempts >= maxAttempts && !delayedNoticeShown){
+          delayedNoticeShown=true;
           showStillPreparing();
-          return;
         }
-
-        setTimeout(checkSessionLink, 6000);
       }catch(error){
-        if(attempts >= maxAttempts){
+        if(attempts >= maxAttempts && !delayedNoticeShown){
+          delayedNoticeShown=true;
           showStillPreparing();
-          return;
         }
-
-        setTimeout(checkSessionLink, 6000);
+      }finally{
+        clearTimeout(timeout);
+        lookupInFlight=false;
+        document.querySelector('.status-card').setAttribute('aria-busy','false');
+        scheduleSessionLookup();
       }
     }
 
+    document.addEventListener('visibilitychange',()=>{
+      if(document.visibilityState === 'hidden') clearTimeout(lookupTimer);
+      else void checkSessionLink();
+    });
+    window.addEventListener('pagehide',()=>{pageActive=false;clearTimeout(lookupTimer);});
+    window.addEventListener('pageshow',()=>{pageActive=true;void checkSessionLink();});
 
 
     let allowLeave = false;
