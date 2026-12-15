@@ -1,0 +1,6 @@
+[data-sn-standard-return]{max-width:820px;margin:12px auto 18px;padding:14px 16px;border:1px solid #b8d7c4;border-radius:12px;background:#effaf3;color:#00274d;text-align:center}
+[data-sn-standard-return][hidden]{display:none}
+[data-sn-standard-return] strong{font-size:16px}
+[data-sn-standard-return] p{margin:6px 0 10px;font-size:14px;line-height:1.4}
+[data-sn-standard-return] button{min-height:44px;padding:10px 20px;border:0;border-radius:8px;background:#1f7a36;color:#fff;font:700 15px Arial,sans-serif;cursor:pointer}
+[data-sn-standard-return] button:focus-visible{outline:3px solid #003366;outline-offset:3px}
