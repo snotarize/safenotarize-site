@@ -3,7 +3,7 @@
   const params = new URLSearchParams(location.search), config = window.SN_SCHEDULED;
   const locale = document.documentElement.lang === 'ht' || params.get('lang') === 'ht' ? 'ht' : params.get('lang') === 'fr' ? 'fr' : 'en';
   const copy = locale === 'ht' ? {
-    title: 'Pran randevou ak notè ou', upload: 'Ajoute dokiman ou', later: 'M ap voye dokiman an pita',
+    title: 'Pran randevou ak notè ou', upload: 'Ajoute dokiman ou', addFiles: 'Ajoute fichye', removeFile: 'Retire', later: 'M ap voye dokiman an pita',
     files: 'PDF, Word, JPG oswa PNG. Jiska 5 fichye; 5 MB pou chak.', submit: 'Konfime randevou a',
     timezone: 'Zòn lè ou', day: 'Dat', previous: 'Semèn anvan', next: 'Semèn apre',
     loading: 'N ap chèche lè ki disponib…', unavailable: 'Randevou sou entènèt pa disponib pou kounye a. Rele (407) 494-2083.',
@@ -11,10 +11,10 @@
     change: 'Chanje lè a', pay: 'Peye kounye a', payLater: 'Peye pita', join: 'Antre nan sesyon an',
     lost: 'Yon lòt moun pran lè sa a. Chwazi yon lòt; enfòmasyon ak dokiman ou yo rete sou paj la.',
     quote: 'Nenpòt peman davans ap retire nan total final la. Ou ka peye pandan oswa apre sesyon an.',
-    instructions: 'Nou prepare sesyon ou anvan randevou a. Lè envitasyon an pare, antre anviwon 10 minit bonè pou verifye idantite ou. Chak siyatè itilize pwòp envitasyon li.',
+    instructions: 'Antre 10 minit bonè ak pyès idantite ou. Chak siyatè itilize pwòp lyen pa li.',
     empty: 'Pa gen lè ki disponib nan semèn sa a.', error: 'Nou pa t kapab fini. Enfòmasyon ou yo rete la. Eseye ankò oswa rele nou.'
   } : locale === 'fr' ? {
-    title: 'Planifiez votre rendez-vous', upload: 'Ajoutez votre document', later: 'Je téléverserai le document plus tard',
+    title: 'Planifiez votre rendez-vous', upload: 'Ajoutez vos documents', addFiles: 'Ajouter des fichiers', removeFile: 'Retirer', later: 'Je téléverserai les documents plus tard',
     files: 'PDF, Word, JPG ou PNG. Jusqu’à 5 fichiers, 5 Mo chacun.', submit: 'Confirmer le rendez-vous',
     timezone: 'Votre fuseau horaire', day: 'Date', previous: 'Semaine précédente', next: 'Semaine suivante',
     loading: 'Recherche des disponibilités…', unavailable: 'La réservation en ligne est temporairement indisponible. Appelez le (407) 494-2083.',
@@ -22,10 +22,10 @@
     change: 'Changer l’heure', pay: 'Payer maintenant', payLater: 'Payer plus tard', join: 'Rejoindre la séance',
     lost: 'Ce créneau a été pris. Choisissez-en un autre; vos renseignements et fichiers restent sur cette page.',
     quote: 'Tout paiement anticipé sera déduit du total final. Vous pouvez payer pendant ou après la séance.',
-    instructions: 'Nous préparons votre séance avant le rendez-vous. Dès que votre invitation est prête, rejoignez la séance environ 10 minutes à l’avance pour vérifier votre identité. Chaque signataire utilise sa propre invitation.',
+    instructions: 'Rejoignez la séance 10 minutes à l’avance avec votre pièce d’identité. Chaque signataire utilise son propre lien.',
     empty: 'Aucun créneau disponible cette semaine.', error: 'Impossible de terminer. Vos renseignements sont conservés sur cette page. Réessayez ou appelez-nous.'
   } : {
-    title: 'Schedule your notary', upload: 'Upload your document', later: 'I will upload my document later',
+    title: 'Schedule your notary', upload: 'Upload your documents', addFiles: 'Add files', removeFile: 'Remove', later: 'I will upload my documents later',
     files: 'PDF, Word, JPG or PNG. Up to 5 files, 5 MB each.', submit: 'Confirm appointment',
     timezone: 'Your time zone', day: 'Date', previous: 'Previous week', next: 'Next week',
     loading: 'Loading available times…', unavailable: 'Online scheduling is temporarily unavailable. Call (407) 494-2083.',
@@ -33,7 +33,7 @@
     change: 'Change time', pay: 'Pay now', payLater: 'Pay later', join: 'Join your session',
     lost: 'That time was just taken. Choose another time; your details and files remain on this page.',
     quote: 'Any prepayment is credited toward your final total. You can pay during or after the session.',
-    instructions: 'We prepare your session before the appointment. Once your invitation is ready, join about 10 minutes early for ID verification. Each signer must use their own invitation.',
+    instructions: 'Join 10 minutes early with your photo ID. Each signer uses their own link.',
     empty: 'No available times this week.', error: 'We couldn’t finish. Your details remain on this page. Try again or call us.'
   };
   const draftKey = 'sn_scheduled_v1_draft', accessKey = id => 'sn_scheduled_access_' + id;
@@ -127,6 +127,9 @@
   }
 
   let upload, later, uploadStatus, summary, pickerPanel, busy = false;
+  // File objects stay in this queue when a picker is reopened or booking type changes.
+  // They remain private in memory until the customer submits the booking.
+  let selectedFiles = [];
   function uploadControls() {
     const section = node('section', '', 'schedule-upload');
     section.append(node('h2', copy.upload), node('p', copy.files, 'schedule-note'));
@@ -135,11 +138,37 @@
         : locale === 'fr' ? 'Votre PDF préparé sera inclus automatiquement. Ajoutez un autre fichier seulement si nécessaire.'
         : 'Your saved PDF will be included automatically. Add another file only if needed.', 'schedule-summary'));
     }
-    upload = node('input'); upload.type = 'file'; upload.multiple = true; upload.accept = '.pdf,.doc,.docx,.jpg,.jpeg,.png'; upload.setAttribute('aria-label', copy.upload);
+    upload = node('input'); upload.type = 'file'; upload.multiple = true; upload.accept = '.pdf,.doc,.docx,.jpg,.jpeg,.png'; upload.setAttribute('aria-label', copy.addFiles);
+    upload.className = 'schedule-file-input';
+    const add = node('button', copy.addFiles, 'schedule-button'); add.type = 'button'; add.addEventListener('click', () => upload.click());
+    const list = node('ul', '', 'schedule-files'); list.setAttribute('aria-label', copy.upload);
     const label = node('label'); later = node('input'); later.type = 'checkbox'; label.append(later, ' ' + copy.later);
-    uploadStatus = node('p'); uploadStatus.setAttribute('role', 'status'); section.append(upload, label, uploadStatus);
-    upload.addEventListener('change', () => { later.checked = false; measurement('document_selected'); });
-    later.addEventListener('change', () => { upload.disabled = later.checked; });
+    uploadStatus = node('p'); uploadStatus.setAttribute('role', 'status'); section.append(upload, add, list, label, uploadStatus);
+    const fileKey = file => [file.name, file.size, file.lastModified || 0].join('|');
+    const savedCount = () => ['library', 'generated', 'template'].includes(params.get('document_source')) && window.SafeNotarizeDocumentHandoff?.pending?.() ? 1 : 0;
+    function renderFiles() {
+      list.replaceChildren();
+      for (const file of selectedFiles) {
+        const item = node('li'), name = node('span', file.name), remove = node('button', copy.removeFile, 'schedule-file-remove');
+        remove.type = 'button'; remove.setAttribute('aria-label', copy.removeFile + ' ' + file.name);
+        remove.addEventListener('click', () => { selectedFiles = selectedFiles.filter(value => value !== file); renderFiles(); });
+        item.append(name, remove); list.append(item);
+      }
+      list.hidden = selectedFiles.length === 0;
+      add.disabled = later.checked; upload.disabled = later.checked;
+    }
+    upload.addEventListener('change', () => {
+      const next = new Map(selectedFiles.map(file => [fileKey(file), file]));
+      for (const file of upload.files) next.set(fileKey(file), file);
+      const files = [...next.values()];
+      if (files.length + savedCount() > 5 || files.some(file => file.size > 5000000 || !/\.(pdf|docx?|jpe?g|png)$/i.test(file.name))) {
+        uploadStatus.textContent = copy.files; upload.value = ''; return;
+      }
+      selectedFiles = files; later.checked = false; upload.value = ''; uploadStatus.textContent = '';
+      renderFiles(); measurement('document_selected');
+    });
+    later.addEventListener('change', renderFiles);
+    renderFiles();
     return section;
   }
   async function securityToken() {
@@ -162,8 +191,11 @@
     const library = ['library', 'generated', 'template'].includes(source);
     const pending = library ? window.SafeNotarizeDocumentHandoff?.pending?.() : null;
     if (library && !pending) throw Error('saved_document_missing');
-    const files = [...upload.files];
-    if (files.length > 5 || files.some(file => file.size > 5000000 || !/\.(pdf|docx?|jpe?g|png)$/i.test(file.name))) throw Error('unsupported_document');
+    const files = later.checked ? [] : [...selectedFiles];
+    if (files.length + Number(!!pending) > 5 || files.some(file => file.size > 5000000 || !/\.(pdf|docx?|jpe?g|png)$/i.test(file.name))) throw Error('unsupported_document');
+    if (!pending && !files.length && !later.checked) throw Error('document_required');
+    // Retrying a draft must not submit a previously removed or replaced original.
+    await request('/documents/reset', auth);
     if (pending) await request('/library', { ...auth, documentId: pending.id, documentToken: pending.token });
     for (const file of files) { const form = new FormData(); form.append('id', auth.id); form.append('access', auth.access); form.append('file', file); await request('/documents', form); }
     if (!pending && !files.length) {
@@ -177,13 +209,26 @@
     window.synchronizeActiveFields?.();
     if (!form.checkValidity()) { form.reportValidity(); return; }
     if (window.validateCoordinatorSignerConflicts?.({ focusFirst: true, strict: true }) === false || window.validateUniqueSessionPeople?.() === false) return;
+    const smsRequested = config.signerSmsEnabled === true && document.getElementById('primary-sms-opt-in')?.checked === true;
+    const mobile = document.getElementById('primary_phone'), rawPhone = String(mobile?.value || '').trim(), digits = rawPhone.replace(/\D/g, '');
+    if (smsRequested && (!/^[+\d\s().-]+$/.test(rawPhone) || !(rawPhone.startsWith('+') ? /^[1-9]\d{7,14}$/.test(digits) : /^\d{10}$|^1\d{10}$/.test(digits)))) {
+      window.showStatus?.('error', 'Check the signer’s mobile number. Include the country code outside the U.S.'); mobile?.focus(); return;
+    }
     const auth = capability();
     if (!auth.startTime || !auth.timeZone) { window.showStatus?.('error', copy.lost); pickerPanel.hidden = false; return; }
     busy = true; const button = document.getElementById('continue-btn'); button.disabled = true; button.textContent = copy.pending;
     try {
       if (!auth.created) { await request('/draft', { id: auth.id, access: auth.access, turnstile: await securityToken() }); auth.created = true; save(draftKey, auth); }
+      // A timed-out booking POST may already have reserved the appointment. Recover it
+      // before replacing any draft documents or attempting the booking again.
+      if (auth.submitted) {
+        const current = await request('/status', { id: auth.id, access: auth.access });
+        if (current.state !== 'draft') { location.assign('/appointment.html?booking=' + auth.id); return; }
+        auth.submitted = false; save(draftKey, auth);
+      }
       await uploadDocuments({ id: auth.id, access: auth.access });
       const payload = window.getFormPayload(auth.id); payload.language = locale;
+      payload.primary_sms_opt_in = smsRequested;
       const attribution = await window.SafeNotarizeOrderAttribution?.scheduledContext?.();
       if (attribution) payload.attribution = attribution;
       auth.submitted = true; save(draftKey, auth); save(accessKey(auth.id), auth.access);
@@ -194,6 +239,7 @@
       const message = error.message === 'slot_unavailable' ? copy.lost
         : error.message === 'document_required' ? copy.upload
         : error.message === 'unsupported_document' ? copy.files
+        : error.message === 'sms_phone_required' ? 'Check the signer’s mobile number. Include the country code outside the U.S.'
         : error.message === 'saved_document_missing' ? 'Your saved PDF is unavailable. Return to your document and save it again.' : copy.error;
       window.showStatus?.('error', message);
       if (error.message === 'slot_unavailable') { auth.submitted = false; save(draftKey, auth); pickerPanel.hidden = false; pickerPanel.scrollIntoView({ behavior: 'smooth' }); }
@@ -223,6 +269,13 @@
   }
   if (active) {
     const form = document.getElementById('booking-form');
+    if (config?.signerSmsEnabled === true) {
+      const phone = document.getElementById('primary_phone'), label = node('label', '', 'schedule-sms-choice'), consent = node('input');
+      consent.type = 'checkbox'; consent.id = 'primary-sms-opt-in';
+      label.append(consent, locale === 'ht' ? ' Voye mesaj tèks sou randevou a bay siyatè a' : locale === 'fr' ? ' Envoyer les rappels par SMS au signataire' : ' Text appointment updates to the signer');
+      const note = node('p', locale === 'ht' ? 'Opsyonèl. Siyatyè a ka bezwen konfime pa tèks.' : locale === 'fr' ? 'Facultatif. Le destinataire pourra devoir confirmer par SMS.' : 'Optional. The recipient may need to confirm by text.', 'schedule-note');
+      phone.after(label); label.after(note);
+    }
     document.getElementById('document-gate')?.setAttribute('hidden', ''); form.classList.remove('intake-hidden');
     const padding = form.querySelector('.panel-pad');
     summary = node('div', '', 'schedule-summary'); pickerPanel = node('section'); pickerPanel.hidden = true;
