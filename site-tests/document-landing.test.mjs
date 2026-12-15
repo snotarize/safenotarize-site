@@ -22,7 +22,7 @@ for (const [path, type] of pages) {
     assert.equal(own.length, 2);
     for (const [, service, href] of own) {
       const next = new URL(href.replaceAll('&amp;', '&'), 'https://safenotarize.com');
-      assert.equal(next.pathname, service === 'regular' ? '/book.html' : '/premium.html');
+      assert.equal(next.pathname, service === 'regular' ? '/schedule.html' : '/premium.html');
       assert.equal(next.searchParams.get('document_type'), type);
       assert.equal(next.searchParams.get('document_source'), 'own');
     }

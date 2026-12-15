@@ -48,8 +48,9 @@
     if (className) element.className = className; return element;
   };
   const money = cents => '$' + (cents / 100).toFixed(2);
+  const validZone = value => { try { new Intl.DateTimeFormat('en', { timeZone: value }).format(); return typeof value === 'string' && value ? value : 'America/New_York'; } catch { return 'America/New_York'; } };
   const format = (time, zone) => new Intl.DateTimeFormat(locale === 'fr' ? 'fr-CA' : 'en-US', {
-    timeZone: zone, dateStyle: 'full', timeStyle: 'short' }).format(new Date(time));
+    timeZone: validZone(zone), dateStyle: 'full', timeStyle: 'short' }).format(new Date(time));
   function enabled() {
     return config?.enabled === true && config.endpoint === 'https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/scheduled/v1';
   }
@@ -76,7 +77,7 @@
   function localZone() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York'; } catch { return 'America/New_York'; } }
   function capability() {
     const existing = read(draftKey);
-    if (existing?.id && /^[a-f0-9]{64}$/.test(existing.access || '')) return existing;
+    if (/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(existing?.id || '') && /^[a-f0-9]{64}$/.test(existing.access || '')) return { ...existing, timeZone: validZone(existing.timeZone) };
     return { id: crypto.randomUUID(), access: [...crypto.getRandomValues(new Uint8Array(32))].map(byte => byte.toString(16).padStart(2, '0')).join('') };
   }
   function measurement(stage) { try { window.SafeNotarizeAnalytics?.bookingStep?.('scheduled', stage); } catch {} }
@@ -85,7 +86,7 @@
     holder.hidden = false;
     const fields = node('div', '', 'schedule-picker-fields'), timeLabel = node('label', copy.timezone);
     const zone = node('select'); zone.setAttribute('aria-label', copy.timezone);
-    const zones = [...new Set([read(draftKey)?.timeZone || localZone(), 'America/New_York', ...(Intl.supportedValuesOf?.('timeZone') || [])])];
+    const zones = [...new Set([validZone(read(draftKey)?.timeZone || localZone()), 'America/New_York', ...(Intl.supportedValuesOf?.('timeZone') || [])])];
     for (const value of zones) { const option = node('option', value.replaceAll('_', ' ')); option.value = value; zone.append(option); }
     timeLabel.append(zone);
     const dayLabel = node('label', copy.day), day = node('select'); day.setAttribute('aria-label', copy.day); dayLabel.append(day);
@@ -129,6 +130,11 @@
   function uploadControls() {
     const section = node('section', '', 'schedule-upload');
     section.append(node('h2', copy.upload), node('p', copy.files, 'schedule-note'));
+    if (['library', 'generated', 'template'].includes(params.get('document_source')) && window.SafeNotarizeDocumentHandoff?.pending?.()) {
+      section.append(node('p', locale === 'ht' ? 'PDF ou te prepare a ap ajoute otomatikman. Ajoute yon lòt fichye sèlman si ou bezwen sa.'
+        : locale === 'fr' ? 'Votre PDF préparé sera inclus automatiquement. Ajoutez un autre fichier seulement si nécessaire.'
+        : 'Your saved PDF will be included automatically. Add another file only if needed.', 'schedule-summary'));
+    }
     upload = node('input'); upload.type = 'file'; upload.multiple = true; upload.accept = '.pdf,.doc,.docx,.jpg,.jpeg,.png'; upload.setAttribute('aria-label', copy.upload);
     const label = node('label'); later = node('input'); later.type = 'checkbox'; label.append(later, ' ' + copy.later);
     uploadStatus = node('p'); uploadStatus.setAttribute('role', 'status'); section.append(upload, label, uploadStatus);
@@ -178,7 +184,7 @@
       if (!auth.created) { await request('/draft', { id: auth.id, access: auth.access, turnstile: await securityToken() }); auth.created = true; save(draftKey, auth); }
       await uploadDocuments({ id: auth.id, access: auth.access });
       const payload = window.getFormPayload(auth.id); payload.language = locale;
-      const attribution = window.SafeNotarizeOrderAttribution?.scheduledContext?.();
+      const attribution = await window.SafeNotarizeOrderAttribution?.scheduledContext?.();
       if (attribution) payload.attribution = attribution;
       auth.submitted = true; save(draftKey, auth); save(accessKey(auth.id), auth.access);
       const result = await request('/book', { id: auth.id, access: auth.access, startTime: auth.startTime, timeZone: auth.timeZone, payload });
@@ -195,7 +201,7 @@
   }
   window.SafeNotarizeScheduled = { active: () => active, submit };
 
-  if (isBooking && !active && enabled() && !params.has('order_id')) {
+  if (isBooking && !active && !params.has('order_id') && params.get('service') !== 'premium') {
     location.replace(contextUrl('/schedule.html').href); return;
   }
   if (isPicker) {
@@ -224,7 +230,10 @@
     padding.prepend(summary, pickerPanel, uploadControls()); update();
     picker(pickerPanel, (startTime, timeZone) => { const auth = capability(); if (auth.submitted) { window.showStatus?.('error', copy.pending); return; }
       save(draftKey, { ...auth, startTime, timeZone }); pickerPanel.hidden = true; update(); }); pickerPanel.hidden = true;
-    const intro = form.querySelector('.section-head p'); if (intro) intro.textContent = copy.title;
+    const intro = form.querySelector('.section-head p'); if (intro) intro.textContent = locale === 'ht' ? 'Ajoute dokiman ou pi wo a, ranpli enfòmasyon yo epi konfime randevou a.'
+      : locale === 'fr' ? 'Ajoutez votre document ci-dessus, remplissez les renseignements puis confirmez le rendez-vous.'
+      : 'Add your document above, complete your details, and confirm your appointment.';
+    const badge = document.getElementById('step-badge'); if (badge) badge.textContent = locale === 'ht' ? 'Detay randevou' : locale === 'fr' ? 'Détails du rendez-vous' : 'Appointment details';
     document.getElementById('continue-btn').textContent = copy.submit;
     if (!enabled()) window.showStatus?.('error', copy.unavailable);
   }

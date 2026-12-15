@@ -137,7 +137,14 @@
   }
 
   window.SafeNotarizeOrderAttribution = {
-    scheduledContext() { return { ...visit() }; },
+    async scheduledContext() {
+      const acquisition = { ...visit() };
+      try {
+        const ga4 = await window.SafeNotarizeAnalytics?.context?.();
+        if (ga4) acquisition.ga4 = ga4;
+      } catch { /* Measurement never prevents an appointment. */ }
+      return acquisition;
+    },
     serviceSelected(service) {
       trackStage('service_selected', service === 'regular' ? 'standard' : 'premium');
       window.SafeNotarizeAnalytics?.serviceSelected?.(service);

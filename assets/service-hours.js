@@ -17,8 +17,8 @@
     const ht = document.documentElement.lang === 'ht';
     let text;
     if (open) {
-      text = ht ? 'Lè sèvis Estanda yo ap dewoule. Antre lè sesyon ou pare, oswa pran randevou pou pita.'
-        : 'During Standard service hours. Join when your session is ready, or schedule for later.';
+      text = ht ? 'Chwazi yon lè ki disponib pandan lè sèvis nou yo. Notarize kounye a disponib 24/7.'
+        : 'Choose an available appointment during our service hours. Notarize now is available 24/7.';
     } else {
       let next = day;
       if (openAt(day) === null || minutes >= closeAt) do { next = (next + 1) % 7; } while (openAt(next) === null);

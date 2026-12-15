@@ -108,10 +108,10 @@ html:not([data-sn-booking-view="intake"]) [data-sn-regular],html:not([data-sn-bo
 @media(max-width:620px){.sn-header-inner{padding:10px 14px}.sn-brand img{height:36px}.sn-pro-footer{padding:38px 20px 18px}.sn-footer-grid{grid-template-columns:1fr;gap:25px}.sn-footer-brand{grid-column:auto}.sn-footer-col{border-top:1px solid rgba(255,255,255,.12);padding-top:18px}.sn-footer-bottom{display:block;text-align:center}}
 </style><link rel="stylesheet" href="/assets/document-flow-mobile.css?v=20261107-4"><script src="/assets/document-handoff-config.js?v=20261107-4" defer></script><script src="https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/scheduled/v1/config.js" defer></script>
 <script src="/assets/document-handoff.js?v=20261203-journey" defer></script>
-<script src="/assets/ga4-tracking.js?v=20261210" defer></script>
-<script src="/assets/order-attribution.js?v=20261210" defer></script>
-<script src="/assets/service-choice-links.js?v=20261210" defer></script>
-<script src="/assets/service-hours.js?v=20261210" defer></script>
+<script src="/assets/ga4-tracking.js?v=2026121501" defer></script>
+<script src="/assets/order-attribution.js?v=2026121501" defer></script>
+<script src="/assets/service-choice-links.js?v=2026121501" defer></script>
+<script src="/assets/service-hours.js?v=2026121501" defer></script>
 <link rel="stylesheet" href="/assets/booking-choice.css?v=20261210">
 <script src="/assets/vehicle-release-metrics.js" defer></script>
 <script src="/assets/official-forms/booking-analytics.js?v=2" defer></script>
@@ -130,11 +130,11 @@ html:not([data-sn-booking-view="intake"]) [data-sn-regular],html:not([data-sn-bo
 <section class="hero" data-sn-service-intro><span class="pill">Notarizasyon Online</span><h1 data-sn-intake-heading>Kòmanse Sesyon Ou</h1><h1 data-sn-choice-heading>Chwazi sèvis ou</h1><p data-sn-document-context hidden></p><p data-sn-intake-heading>Pri a kòmanse a $25 pou 1 siyatè ak 2 so notè.</p></section>
 <div class="sn-booking-choices" data-sn-direct-services>
           <article class="sn-service-card" data-sn-service="regular">
-            <h2>Estanda</h2>
+            <h2>Pran randevou ak notè ou</h2>
             <p class="sn-service-price">Apati <strong>$25</strong></p>
-            <ul class="sn-service-highlights"><li>1 siyatè</li><li>2 so</li><li>Lè sèvis</li><li>Antre lè pare</li><li>Pran randevou</li></ul>
+            <ul class="sn-service-highlights"><li>1 siyatè</li><li>2 so</li><li>Lè sèvis</li><li>Chwazi yon lè</li><li>Peye kounye a oswa pita</li></ul>
             <p class="sn-service-rate">Entènasyonal apati $35</p>
-            <a class="sn-service-action" data-sn-choice-service="regular" data-sn-choice-document="own" href="/book-ht.html?service=regular&amp;document_source=own&amp;document_ready=1">Kòmanse Estanda</a>
+            <a class="sn-service-action" data-sn-choice-service="regular" data-sn-choice-document="own" href="/schedule.html?service=regular&amp;document_source=own&amp;document_ready=1&amp;lang=ht">Pran randevou ak notè ou</a>
             <a class="sn-service-template" data-sn-choice-service="regular" data-sn-choice-document="template" href="/documents/library-ht.html?service=regular">Gade modèl yo</a>
           </article>
           <article class="sn-service-card" data-sn-service="premium">
@@ -1118,46 +1118,7 @@ html:not([data-sn-booking-view="intake"]) [data-sn-regular],html:not([data-sn-bo
     document.getElementById("booking-form").addEventListener("submit",async function(e){
       e.preventDefault();
       if(window.SafeNotarizeScheduled?.active()){ await window.SafeNotarizeScheduled.submit(e.currentTarget); return; }
-      if(submissionInProgress) return;
-      clearStatus();
-      synchronizeActiveFields();
-      const form = e.currentTarget;
-      if(!form.checkValidity()){ form.reportValidity(); return; }
-      if(!validateCoordinatorSignerConflicts({focusFirst:true,strict:true})){ window.SafeNotarizeAnalytics?.failure?.('standard','participant_conflict'); return; }
-      if(!validateUniqueSessionPeople()) return;
-
-      submissionInProgress = true;
-      const btn = document.getElementById("continue-btn");
-      btn.disabled = true;
-      btn.textContent = "Ap sove...";
-
-      try{
-        const bookingRequestId = getOrCreateBookingRequestId();
-        const payload = getFormPayload(bookingRequestId);
-        const orderId = await submitIntake(payload);
-        await window.SafeNotarizeOrderAttribution?.standard(orderId, bookingRequestId, payload.document_source);
-        const transferConfirmed=window.SafeNotarizeDocumentHandoff?.result()?.attached===true;
-        showStatus("success",transferConfirmed ? "PDF ou a atache nan randevou a an sekirite." : "Enfòmasyon yo sove. N ap voye w telechaje dokiman ou...");
-        const uploadUrl = new URL(transferConfirmed ? "/thank-you.html" : UPLOAD_PAGE_URL,location.origin);
-        uploadUrl.searchParams.set("lang","ht");
-        uploadUrl.searchParams.set("order_id",orderId);
-        uploadUrl.searchParams.set("utm_content",orderId);
-        if(payload.booking_type) uploadUrl.searchParams.set("booking_type",payload.booking_type);
-        if(payload.booking_type === "other") uploadUrl.searchParams.set("role","booker");
-        try{sessionStorage.setItem('sn_standard_booking_receipt',JSON.stringify({order_id:orderId,attached:transferConfirmed,saved_at:Date.now()}));}catch{}
-        window.SafeNotarizeFormAnalytics?.rememberStandardBooking(payload.document_type, orderId);
-        window.SafeNotarizeStandardReturn?.remember(uploadUrl.toString());
-        window.location.href = uploadUrl.toString();
-        if(transferConfirmed)window.SafeNotarizeDocumentHandoff?.clearPending();
-        clearPendingBookingRequestId();
-      }catch(error){
-        window.SafeNotarizeAnalytics?.failure?.('standard', error.snJourneyCategory || 'submission_failed');
-        submissionInProgress = false;
-        showStatus("error",error.message || "Gen yon bagay ki pa mache. Tanpri eseye ankò.");
-        btn.disabled = false;
-        btn.textContent = CONTINUE_BUTTON_TEXT;
-        window.SafeNotarizeDocumentHandoff?.refreshBookingUI?.();
-      }
+      showStatus("error",'Fòm randevou a pa disponib. Rechaje paj la oswa rele nou nan (407) 494-2083.');
     });
     document.getElementById("mode-switch-cancel").addEventListener("click",function(){ closeModeSwitchModal(true); });
     document.getElementById("mode-switch-confirm").addEventListener("click",function(){

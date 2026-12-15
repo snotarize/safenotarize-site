@@ -43,8 +43,8 @@ for(const path of [...booking,...creators]){
   for(let i=0;i<scripts.length;i++)new Script(scripts[i],{filename:path+':script-'+i});
   if(booking.includes(path)){
    assert.match(html,/SafeNotarizeDocumentHandoff\.book\(payload\)/);
-   assert.match(html,/transferConfirmed/);
-   assert.match(html,/fetch\(MAKE_BOOKING_WEBHOOK_URL/);
+   assert.match(html,/SafeNotarizeScheduled\.submit\(e\.currentTarget\)/);
+   assert.match(html,/\/assets\/scheduled\.js/);
   }else{
    assert.match(html,/SafeNotarizeDocumentHandoff\.stage\(/);
    assert.match(html,/snDocRevision/);

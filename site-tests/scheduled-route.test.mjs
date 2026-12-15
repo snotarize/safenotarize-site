@@ -41,10 +41,36 @@ test('an explicitly scheduled intake fails closed when calendar configuration is
   assert.equal(page.requests.some(request => request.url.includes('make.com')), false);
 });
 
-test('legacy intake stays available while the scheduled route is disabled', async () => {
-  const page = await render('/book.html?service=regular&document_ready=1');
+test('an existing legacy order is not redirected or recreated while scheduling is disabled', async () => {
+  const page = await render('/book.html?service=regular&document_ready=1&order_id=rec12345678901234');
   assert.equal(page.window.SafeNotarizeScheduled.active(), false);
   assert.equal(page.assigned(), undefined); assert.equal(page.requests.length, 0);
+});
+
+test('new Standard visitors still go to scheduling when its server is unavailable', async () => {
+  const page = await render('/book.html?service=regular&document_ready=1');
+  assert.equal(new URL(page.assigned()).pathname, '/schedule.html');
+  assert.equal(page.requests.length, 0);
+});
+
+test('a missing scheduling client never submits a new form to the old automation', async () => {
+  for (const path of ['book.html', 'book-ht.html']) {
+    const html = readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+    const body = html.slice(html.indexOf('    document.getElementById("booking-form").addEventListener("submit",async function(e){'),
+      html.indexOf('    document.getElementById("mode-switch-cancel")'));
+    let callback, posted = 0; const messages = [];
+    runInNewContext(body, { window: {}, document: { getElementById: () => ({ addEventListener: (_event, fn) => { callback = fn; } }) },
+      showStatus: (...args) => messages.push(args), submitIntake: () => posted++ });
+    await callback({ preventDefault() {}, currentTarget: {} });
+    assert.equal(posted, 0); assert.equal(messages[0][0], 'error');
+  }
+});
+
+test('enabling scheduling preserves the existing instant route for a saved document', async () => {
+  const page = await render('/book.html?service=premium&document_source=library&document_type=child-travel-consent', { enabled: true });
+  assert.equal(page.window.SafeNotarizeScheduled.active(), false);
+  assert.equal(page.assigned(), undefined);
+  assert.equal(page.requests.length, 0);
 });
 
 test('enabled scheduling sends a new Standard entry through the picker while preserving the saved-document context', async () => {

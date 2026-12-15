@@ -94,7 +94,7 @@
   function bookingStep(route, step) {
     const valid = route === 'standard' ? ['signer_details', 'session_details']
       : route === 'premium' ? ['payment_details', 'authorizing_card', 'opening_session', 'session_ready']
-      : route === 'scheduled' ? ['time_selected', 'document_selected', 'booking_confirmed'] : [];
+      : route === 'scheduled' ? ['signer_details', 'time_selected', 'document_selected', 'booking_confirmed'] : [];
     if (valid.includes(step)) event('notarization_booking_step', {
       booking_route: route, booking_step: step
     }, 'step:' + route + ':' + step);
@@ -173,7 +173,7 @@
     bookingStarted(route) {
       if (!['standard', 'premium', 'scheduled'].includes(route)) return;
       event('begin_checkout', { booking_route: route }, 'checkout:' + route);
-      bookingStep(route, route === 'standard' ? 'signer_details' : 'payment_details');
+      bookingStep(route, route === 'premium' ? 'payment_details' : 'signer_details');
     },
     serviceSelected(service) {
       const route = routeFor(service);

@@ -168,12 +168,22 @@ test('the supported booking pages load attribution before notifying it of a real
     assert.match(read(file), /<script src="\/assets\/order-attribution\.js\?v=\d+" defer><\/script>/);
   }
   for (const file of ['book.html', 'book-ht.html']) {
-    assert.match(read(file), /const orderId = await submitIntake\(payload\);\s+await window\.SafeNotarizeOrderAttribution\?\.standard\(orderId, bookingRequestId, payload\.document_source\)/);
+    assert.match(read(file), /SafeNotarizeScheduled\.submit\(e\.currentTarget\)/);
   }
+  assert.match(read('assets/scheduled.js'), /await window\.SafeNotarizeOrderAttribution\?\.scheduledContext\?\.\(\)/);
   assert.match(read('assets/premium/checkout.js'), /payment_contract_invalid'\);\s+}\s+if \(live\) await window\.SafeNotarizeOrderAttribution\?\.premium\(id, access, source\);/);
   assert.match(read('assets/premium/checkout.js'), /form\.addEventListener\('submit', continueToNotary\);\s+status\.textContent = '';\s+window\.SafeNotarizeOrderAttribution\?\.bookingStarted\?\.\('premium'\);/);
   assert.match(read('assets/premium/services.js'), /addEventListener\('click', \(\) => window\.SafeNotarizeOrderAttribution\?\.serviceSelected\?\.\(service\)\)/);
   assert.match(read('premium.html'), /id="premium-status" role="status">Loading secure checkout…</);
+});
+
+test('scheduled attribution carries only the acquisition and Analytics identity and creates no legacy order event', async () => {
+  const requests = [], identity = { clientId: '123.456', sessionId: '1797436000' };
+  const api = browser({ path: '/schedule.html?utm_source=google&utm_medium=cpc&utm_campaign=online_notary_7872348986&gclid=fixture-click-123', requests,
+    analytics: { context: async () => identity } });
+  const context = await api.scheduledContext();
+  assert.equal(context.source, 'google_ads'); assert.equal(context.clickId, 'fixture-click-123');
+  assert.deepEqual(context.ga4, identity); assert.equal(requests.length, 0);
 });
 
 test('Analytics identity is attached only to the existing order proof and does not send customer fields', async () => {
