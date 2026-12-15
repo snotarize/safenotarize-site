@@ -91,6 +91,7 @@ test('picking a displayed slot preserves its exact UTC value without creating an
   assert.equal(draft.startTime, time);
   const next = new URL(page.assigned()); assert.equal(next.pathname, '/book.html');
   assert.equal(next.searchParams.get('flow'), 'scheduled_v1');
+  assert.equal(next.searchParams.get('service'), 'regular');
   assert.equal(next.searchParams.get('document_type'), 'child-travel-consent');
   assert.ok(page.requests.every(request => request.method === 'GET'));
 });

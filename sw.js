@@ -1,4 +1,4 @@
-const CACHE_NAME = 'safenotarize-session-v10';
+const CACHE_NAME = 'safenotarize-session-v11';
 const CACHE_PREFIX = 'safenotarize-session-v';
 const APP_SHELL = [
   '/thank-you.html',
