@@ -18,7 +18,7 @@ async function render(path, { enabled = false, slots = [] } = {}) {
   const location = new URL(path, root), nodes = new Map(), storage = new Map(), requests = [], messages = [];
   const el = id => { if (!nodes.has(id)) nodes.set(id, new Element()); return nodes.get(id); };
   const form = el('booking-form'); form.slots = { '.panel-pad': new Element(), '.section-head p': new Element() };
-  const window = { SN_SCHEDULED: { enabled, endpoint: 'https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/scheduled/v1' },
+  const window = { requestBookingType: type => { el('booking_type').value = type; }, SN_SCHEDULED: { enabled, endpoint: 'https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/scheduled/v1' },
     showStatus: (...args) => messages.push(args) };
   let assigned;
   runInNewContext(source, { window, location: { pathname: location.pathname, search: location.search, hash: '', origin: root,
@@ -39,6 +39,17 @@ test('an explicitly scheduled intake fails closed when calendar configuration is
   assert.match(page.messages.at(-1)[1], /scheduling is temporarily unavailable/);
   assert.ok(page.requests.every(request => request.method === 'GET'));
   assert.equal(page.requests.some(request => request.url.includes('make.com')), false);
+});
+
+test('booking for another signer survives choosing a time and opens the arranging-contact fields', async () => {
+  const page = await render('/schedule.html?booking_type=other&lang=ht', { enabled: true,
+    slots: [{ start_time: '2026-12-16T16:10:00.000000Z', status: 'available' }] });
+  page.el('schedule-picker').children.at(-1).children[0].listeners.get('click')();
+  const next = new URL(page.assigned()); assert.equal(next.searchParams.get('booking_type'), 'other');
+  const intake = await render(next.pathname + next.search, { enabled: true });
+  assert.equal(intake.el('booking_type').value, 'other');
+  const self = await render('/book.html?flow=scheduled_v1&document_source=own', { enabled: true });
+  assert.notEqual(self.el('booking_type').value, 'other');
 });
 
 test('multiple picker selections accumulate, duplicate selection is harmless, and removal retains the other original', async () => {

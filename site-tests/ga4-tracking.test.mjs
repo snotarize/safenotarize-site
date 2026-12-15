@@ -123,7 +123,7 @@ test('a template or library navigation cannot increment the booking-only click e
 });
 
 test('private receipt pages, uploads, editors and opted-out visitors are excluded', () => {
-  for (const path of ['/premium-complete.html?order=private', '/thank-you.html', '/upload.html', '/documents/create/ds-3053.html']) {
+  for (const path of ['/appointment.html?booking=private#resume=private', '/join.html#key=private', '/scheduled.html', '/pay.html?id=private', '/premium-complete.html?order=private', '/thank-you.html', '/upload.html', '/documents/create/ds-3053.html']) {
     const page = browser(path);
     assert.equal(page.api, undefined, path);
     assert.equal(page.commands.length, 0, path);
