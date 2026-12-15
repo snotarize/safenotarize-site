@@ -1,0 +1,14 @@
+.sn-site-header.sn-customer-header{background:#00274d;color:#fff;position:relative;z-index:20;width:100%;margin:0;padding:0;border:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.sn-customer-header .sn-header-inner{box-sizing:border-box;max-width:1200px;width:100%;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.sn-customer-header .sn-brand{display:flex;align-items:center;gap:10px;color:#fff!important;text-decoration:none;font-size:21px;font-weight:800;line-height:1.2;min-height:44px;white-space:nowrap}
+.sn-customer-header .sn-brand img{display:block;object-fit:contain;width:40px;height:40px}
+.sn-customer-header .sn-header-phone{display:flex;align-items:center;gap:8px;color:#fff!important;text-decoration:none;min-height:44px;line-height:1.25;white-space:nowrap}
+.sn-customer-header .sn-header-phone svg{width:21px;height:21px;flex-shrink:0}
+.sn-customer-header .sn-header-phone small{display:block;font-size:11px;font-weight:500;opacity:.85}
+.sn-customer-header .sn-header-phone strong{font-size:15px;font-weight:750}
+.sn-customer-header a:focus-visible{outline:2px solid #a8e6cf;outline-offset:4px;border-radius:4px}
+body.sn-customer-page{display:block!important;margin:0!important;padding:0!important;max-width:none!important;width:auto!important;min-height:100vh}
+body.sn-customer-page>main,body.sn-customer-page>.container{box-sizing:border-box;width:calc(100% - 28px);margin:24px auto}
+body.sn-customer-page .sn-checkout-brand,body.sn-customer-page>.card>.brand{display:none}
+@media(max-width:520px){.sn-customer-header .sn-header-inner{padding:10px 14px;gap:8px}.sn-customer-header .sn-brand{gap:7px;font-size:18px}.sn-customer-header .sn-brand img{height:34px;width:34px}.sn-customer-header .sn-header-phone{gap:5px}.sn-customer-header .sn-header-phone strong{font-size:13px}.sn-customer-header .sn-header-phone small{font-size:10px}.sn-customer-header .sn-header-phone svg{width:17px;height:17px}body.sn-customer-page>main,body.sn-customer-page>.container{margin:16px auto}}
+@media(max-width:350px){.sn-customer-header .sn-brand{font-size:16px}.sn-customer-header .sn-header-phone svg{display:none}}

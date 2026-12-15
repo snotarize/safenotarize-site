@@ -17,6 +17,14 @@ body:has(.schedule-shell){margin:0;background:#f5f8fa;color:#15314c;font:16px/1.
 .schedule-button:disabled,.schedule-picker-nav button:disabled{opacity:.55;cursor:wait}
 .schedule-upload{margin:16px 0 24px;padding:18px;border:1px solid #b5d9cb;border-radius:12px;background:#f5fbf8}
 .schedule-upload h2{margin:0 0 10px;font-size:21px}.schedule-upload label{display:block;margin:10px 0}
+.schedule-upload .schedule-file-input{position:absolute;opacity:0;width:1px;height:1px;padding:0;overflow:hidden}
+.schedule-files{padding:0;list-style:none;margin:12px 0}
+.schedule-files li{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid #dce4ea;border-radius:8px;padding:8px 12px;margin:6px 0}
+.schedule-files li span{min-width:0;overflow-wrap:anywhere;font-size:14px}
+.schedule-file-remove{flex-shrink:0;background:transparent;border:0;color:#005fae;text-decoration:underline;font:inherit;min-height:44px;cursor:pointer}
+.schedule-file-remove:focus-visible{outline:2px solid #087f5b;outline-offset:2px}
+.schedule-sms-choice{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.4;margin-top:8px}
+.schedule-sms-choice input{width:18px;height:18px;flex-shrink:0;margin:1px 0 0}
 .schedule-summary{padding:16px;border-left:4px solid #087f5b;background:#f1f7fc;margin:16px 0}
 .schedule-shell section{margin:20px 0}.schedule-shell button{min-height:44px}
 .schedule-shell [hidden],.schedule-upload[hidden]{display:none!important}

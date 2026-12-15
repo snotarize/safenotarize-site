@@ -6,11 +6,11 @@ const source = readFileSync(new URL('../assets/scheduled.js', import.meta.url), 
 const root = 'https://safenotarize.com';
 class Element {
   constructor(tag = 'div') { this.tag = tag; this.children = []; this.hidden = false; this.value = ''; this.files = [];
-    this.listeners = new Map(); this.classList = { remove() {} }; this.textContent = ''; }
+    this.listeners = new Map(); this.classList = { remove() {}, toggle() {} }; this.textContent = ''; this.attributes = {}; }
   append(...children) { this.children.push(...children); if (this.tag === 'select' && !this.value) this.value = this.children[0]?.value || ''; }
   prepend(...children) { this.children.unshift(...children); }
   replaceChildren(...children) { this.children = []; this.value = ''; this.append(...children); }
-  setAttribute() {} addEventListener(event, callback) { this.listeners.set(event, callback); }
+  setAttribute(name, value) { this.attributes[name] = value; } addEventListener(event, callback) { this.listeners.set(event, callback); }
   querySelector(selector) { return this.slots?.[selector] || null; }
   after() {} remove() {} scrollIntoView() {}
 }
@@ -39,6 +39,49 @@ test('an explicitly scheduled intake fails closed when calendar configuration is
   assert.match(page.messages.at(-1)[1], /scheduling is temporarily unavailable/);
   assert.ok(page.requests.every(request => request.method === 'GET'));
   assert.equal(page.requests.some(request => request.url.includes('make.com')), false);
+});
+
+test('multiple picker selections accumulate, duplicate selection is harmless, and removal retains the other original', async () => {
+  const page = await render('/book.html?flow=scheduled_v1&document_source=own', { enabled: true });
+  const section = page.el('booking-form').slots['.panel-pad'].children.find(el => el.className === 'schedule-upload');
+  const input = section.children.find(el => el.type === 'file'), list = section.children.find(el => el.tag === 'ul');
+  const a = { name: 'first.pdf', size: 1200, lastModified: 1 }, b = { name: 'second.pdf', size: 1400, lastModified: 2 };
+  input.files = [a]; input.listeners.get('change')();
+  input.files = [b, a]; input.listeners.get('change')();
+  assert.deepEqual(Array.from(list.children, item => item.children[0].textContent), ['first.pdf', 'second.pdf']);
+  const switchSource = readFileSync(new URL('../book.html', import.meta.url), 'utf8');
+  const changeType = switchSource.slice(switchSource.indexOf('    function requestBookingType('), switchSource.indexOf('    function handleModeSwitchModalKeydown('));
+  runInNewContext(changeType + "requestBookingType('other'); requestBookingType('self');", {
+    document: { getElementById: page.el }, setBookingType: type => { page.el('booking_type').value = type; },
+    clearCoordinatorConflictErrors() {}, toggleInvoiceOther() {}, toggleDocumentOther() {}, updateEstimate() {}
+  });
+  assert.equal(list.children.length, 2); assert.equal(page.el('booking_type').value, 'self');
+  list.children[0].children[1].listeners.get('click')();
+  assert.deepEqual(Array.from(list.children, item => item.children[0].textContent), ['second.pdf']);
+});
+
+test('a rejected file selection leaves the earlier valid originals intact', async () => {
+  const page = await render('/book.html?flow=scheduled_v1&document_source=own', { enabled: true });
+  const section = page.el('booking-form').slots['.panel-pad'].children.find(el => el.className === 'schedule-upload');
+  const input = section.children.find(el => el.type === 'file'), list = section.children.find(el => el.tag === 'ul');
+  input.files = [{ name: 'original.pdf', size: 1200 }]; input.listeners.get('change')();
+  for (const rejected of [[{ name: 'too-big.pdf', size: 5000001 }], [{ name: 'program.exe', size: 1 }],
+    Array.from({ length: 5 }, (_, n) => ({ name: 'extra' + n + '.pdf', size: 1 }))]) {
+    input.files = rejected; input.listeners.get('change')();
+    assert.deepEqual(Array.from(list.children, item => item.children[0].textContent), ['original.pdf']);
+  }
+});
+
+test('changing booking type keeps entered booker details but disables them while the signer books for themself', () => {
+  for (const path of ['book.html', 'book-ht.html']) {
+    const html = readFileSync(new URL('../' + path, import.meta.url), 'utf8'), fields = new Map();
+    const el = id => { if (!fields.has(id)) { const e = new Element(); e.setCustomValidity = () => {}; fields.set(id, e); } return fields.get(id); };
+    el('booker_name').value = 'Synthetic Booker'; el('booker_email').value = 'booker@example.test';
+    const code = html.slice(html.indexOf('    function setBookingType('), html.indexOf('    function hasMeaningfulBookingData('));
+    runInNewContext(code + "setBookingType('self'); setBookingType('other');", { document: { getElementById: el }, clearCoordinatorConflictErrors() {} });
+    assert.equal(el('booker_name').value, 'Synthetic Booker'); assert.equal(el('booker_email').value, 'booker@example.test');
+    assert.equal(el('booker_email').disabled, false); assert.equal(el('booker_email').required, true);
+  }
 });
 
 test('an existing legacy order is not redirected or recreated while scheduling is disabled', async () => {
