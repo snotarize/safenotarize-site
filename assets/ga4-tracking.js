@@ -93,20 +93,21 @@
     ? 'standard' : service === 'premium' ? 'premium' : null;
   function bookingStep(route, step) {
     const valid = route === 'standard' ? ['signer_details', 'session_details']
-      : route === 'premium' ? ['payment_details', 'authorizing_card', 'opening_session', 'session_ready'] : [];
+      : route === 'premium' ? ['payment_details', 'authorizing_card', 'opening_session', 'session_ready']
+      : route === 'scheduled' ? ['time_selected', 'document_selected', 'booking_confirmed'] : [];
     if (valid.includes(step)) event('notarization_booking_step', {
       booking_route: route, booking_step: step
     }, 'step:' + route + ':' + step);
   }
   function formStarted(route) {
-    if (['standard', 'premium'].includes(route)) event('notarization_form_started', {
+    if (['standard', 'premium', 'scheduled'].includes(route)) event('notarization_form_started', {
       booking_route: route
     }, 'form-started:' + route);
   }
   event('page_view');
 
   // Observe interaction and validation, never names, email, card input or other values.
-  for (const [selector, route] of [['#booking-form', 'standard'], ['#premium-form', 'premium']]) {
+  for (const [selector, route] of [['#booking-form', params.get('flow') === 'scheduled_v1' ? 'scheduled' : 'standard'], ['#premium-form', 'premium']]) {
     const form = document.querySelector(selector);
     form?.addEventListener('input', () => formStarted(route), { once: true });
     form?.addEventListener('invalid', () => event('notarization_issue', {
@@ -170,7 +171,7 @@
       } catch { return null; }
     },
     bookingStarted(route) {
-      if (!['standard', 'premium'].includes(route)) return;
+      if (!['standard', 'premium', 'scheduled'].includes(route)) return;
       event('begin_checkout', { booking_route: route }, 'checkout:' + route);
       bookingStep(route, route === 'standard' ? 'signer_details' : 'payment_details');
     },
@@ -191,12 +192,12 @@
         'intake_request_failed', 'intake_response_incomplete', 'submission_failed', 'checkout_unavailable',
         'card_authorization_failed', 'payment_contract_invalid', 'invalid_quantity', 'document_unavailable',
         'order_needs_review', 'session_request_failed', 'security_check_failed', 'card_details_invalid'];
-      if (['standard', 'premium'].includes(route) && allowed.includes(category)) event('notarization_issue', {
+      if (['standard', 'premium', 'scheduled'].includes(route) && allowed.includes(category)) event('notarization_issue', {
         booking_route: route, error_type: category
       });
     },
     intakeSubmitted(route) {
-      if (['standard', 'premium'].includes(route)) event('notarization_intake_submitted', {
+      if (['standard', 'premium', 'scheduled'].includes(route)) event('notarization_intake_submitted', {
         booking_route: route
       }, 'intake:' + route);
     }
