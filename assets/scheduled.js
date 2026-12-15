@@ -139,7 +139,7 @@
         : 'Your saved PDF will be included automatically. Add another file only if needed.', 'schedule-summary'));
     }
     upload = node('input'); upload.type = 'file'; upload.multiple = true; upload.accept = '.pdf,.doc,.docx,.jpg,.jpeg,.png'; upload.setAttribute('aria-label', copy.addFiles);
-    upload.className = 'schedule-file-input';
+    upload.className = 'schedule-file-input'; upload.tabIndex = -1; upload.setAttribute('aria-hidden', 'true');
     const add = node('button', copy.addFiles, 'schedule-button'); add.type = 'button'; add.addEventListener('click', () => upload.click());
     const list = node('ul', '', 'schedule-files'); list.setAttribute('aria-label', copy.upload);
     const label = node('label'); later = node('input'); later.type = 'checkbox'; label.append(later, ' ' + copy.later);
@@ -273,7 +273,7 @@
       const phone = document.getElementById('primary_phone'), label = node('label', '', 'schedule-sms-choice'), consent = node('input');
       consent.type = 'checkbox'; consent.id = 'primary-sms-opt-in';
       label.append(consent, locale === 'ht' ? ' Voye mesaj tèks sou randevou a bay siyatè a' : locale === 'fr' ? ' Envoyer les rappels par SMS au signataire' : ' Text appointment updates to the signer');
-      const note = node('p', locale === 'ht' ? 'Opsyonèl. Siyatyè a ka bezwen konfime pa tèks.' : locale === 'fr' ? 'Facultatif. Le destinataire pourra devoir confirmer par SMS.' : 'Optional. The recipient may need to confirm by text.', 'schedule-note');
+      const note = node('p', locale === 'ht' ? 'Sèlman avèk pèmisyon li. Li ka bezwen konfime pa tèks.' : locale === 'fr' ? 'Avec son accord. Le destinataire pourra devoir confirmer par SMS.' : 'Only with their permission. They may need to confirm by text.', 'schedule-note');
       phone.after(label); label.after(note);
     }
     document.getElementById('document-gate')?.setAttribute('hidden', ''); form.classList.remove('intake-hidden');
