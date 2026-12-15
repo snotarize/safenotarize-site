@@ -280,7 +280,7 @@
         }
         const docs = document.getElementById('appointment-documents'); docs.hidden = false; docs.replaceChildren(node('h2', 'Documents'));
         docs.append(node('p', result.documentStatus === 'received' ? 'Your document has been received.' : 'Your document is still needed. Upload it before your appointment.'));
-        if (['booker', 'primary'].includes(role)) {
+        if (['booker', 'primary'].includes(role) && !result.serviceCompleted) {
           const file = node('input'); file.type = 'file'; file.multiple = true; file.accept = '.pdf,.doc,.docx,.jpg,.jpeg,.png'; file.setAttribute('aria-label', copy.upload);
           const button = node('button', copy.upload, 'schedule-button secondary');
           button.addEventListener('click', async () => { button.disabled = true; uploadBusy = true; try { for (const selected of file.files) {
