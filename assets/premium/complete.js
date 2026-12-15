@@ -6,7 +6,7 @@
   const text = ht ? {
     title: 'Dokiman notarye ou',
     waiting: 'N ap tann OneNotary konfime sesyon an fini.',
-    payment: 'Konfime pri final la sou Stripe. N ap retire rezèv $30 la apre peman an.',
+    payment: 'Konfime pri final la sou Stripe. N ap retire premye rezèv sou kat la apre peman an.',
     paid: 'Peman an konfime. Dokiman notarye ou pare.',
     review: 'SafeNotarize ap verifye sesyon an oswa peman an.',
     resume: 'Retounen sou paj sa a depi nan sesyon OneNotary ou.',
@@ -26,7 +26,7 @@
   } : {
     title: 'Your notarized document',
     waiting: 'We’re waiting for OneNotary to confirm your session is complete.',
-    payment: 'Confirm your final total on Stripe. We’ll release the $30 hold after payment.',
+    payment: 'Confirm your final total on Stripe. We’ll release the original card hold after payment.',
     paid: 'Payment confirmed. Your notarized document is ready.',
     review: 'SafeNotarize is reviewing the session or payment.',
     resume: 'Open this page from your OneNotary session to continue.',

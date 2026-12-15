@@ -141,7 +141,7 @@ for(const lang of ['en','ht']){
     assert.equal(new URL(answers.children[0].href).pathname,'/book'+suffix+'.html');
     premiumButton.click();
     assert.deepEqual(holder.children.slice(0,3),[standard,onDemand,options]);
-    assert.equal(label.textContent,ht?'Sèvis ou chwazi: Sou demann 24/7':'Selected service: On-Demand 24/7');
+    assert.equal(label.textContent,ht?'Sèvis ou chwazi: Notarize kounye a 24/7':'Selected service: Notarize now 24/7');
     assert.equal(new URL(answers.children[0].href).pathname,'/premium.html');
     assert.equal(new URL(answers.children[0].href).searchParams.get('lang'),ht?'ht':null);
     standardButton.click();
@@ -222,7 +222,7 @@ for(const lang of ['en','ht']){
   test('all '+lang+' library creators carry the selected service through the shared PDF handoff',async()=>{
     const path='/documents/library'+suffix+'.html';
     const html=read(path.slice(1));
-    assert.match(html,/<script src="\/assets\/premium\/services\.js\?v=13" defer><\/script>/);
+    assert.match(html,/<script src="\/assets\/premium\/services\.js\?v=20261215-clock-v1" defer><\/script>/);
     const ownPanel=html.match(/<section[^>]+id="notarize-panel"[^>]*>[\s\S]*?<\/section>/)[0];
     assert.equal(anchorHref(ownPanel,'create-own-document'),'/documents/create'+suffix+'.html?type=custom');
     assert.equal(html.match(/type=custom/g).length,1);
@@ -318,4 +318,12 @@ test('the Standard fallback remains usable when on-demand is unavailable',()=>{
   assert.equal(book.searchParams.get('service'),'regular');
   assert.equal(book.searchParams.get('document_source'),'own');
   assert.equal(anchorHref(html,'need-btn'),'/documents/library.html?service=regular');
+});
+
+test('daytime checkout configuration accepts a zero surcharge while rejecting negative or inconsistent prices', () => {
+  const daytime = { ...config, pricing: { ...config.pricing, base: 2500, service: 0 } };
+  assert.equal(renderServices('/premium.html', { window: { SN_PREMIUM: daytime } }).settings().pricing.base, 2500);
+  for (const pricing of [{ ...daytime.pricing, service: -500 }, { ...daytime.pricing, base: 3000 }]) {
+    assert.equal(renderServices('/premium.html', { window: { SN_PREMIUM: { ...daytime, pricing } } }).settings(), null);
+  }
 });

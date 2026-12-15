@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 
 const source = readFileSync(new URL('../assets/premium/checkout.js', import.meta.url), 'utf8');
 
-async function checkout({ configAvailable = true, ready = true } = {}) {
+async function checkout({ configAvailable = true, ready = true, quotedPricing = false, quoteBase = 2500, stored = null } = {}) {
   const nodes = new Map(), observations = [], requests = [];
   const el = id => {
     if (!nodes.has(id)) nodes.set(id, { hidden: true, disabled: false, valueAsNumber: 0,
@@ -15,7 +15,7 @@ async function checkout({ configAvailable = true, ready = true } = {}) {
   };
   let cardChange;
   const config = { mode: 'live', endpoint: 'https://example.test/phase-c',
-    estimatedAuthorization: true, stripePublishableKey: 'pk_live_fixture', turnstileSiteKey: 'fixture',
+    quotedPricing, estimatedAuthorization: true, stripePublishableKey: 'pk_live_fixture', turnstileSiteKey: 'fixture',
     pricing: { base: 3000, notarization: 2500, service: 500, additionalSigner: 1000, additionalStamp: 1000, witness: 1500 } };
   const window = {
     SafeNotarizePremium: { settings: () => configAvailable ? config : null,
@@ -30,11 +30,16 @@ async function checkout({ configAvailable = true, ready = true } = {}) {
   };
   runInNewContext(source, { window, location: new URL('https://safenotarize.com/premium.html'),
     URL, URLSearchParams, AbortSignal: { timeout: () => ({}) },
-    sessionStorage: { getItem: () => null },
+    sessionStorage: { getItem: () => stored ? JSON.stringify(stored) : null },
     document: { documentElement: {}, getElementById: el, createElement: () => ({}),
       head: { append: script => script.onload() } },
     fetch: async (url, options) => {
       requests.push({ url, method: options.method });
+      if (url.endsWith('/quote')) return { ok: true, json: async () => ({
+        version: 'instant-hours-v1', token: 'v1.1797314340000.' + quoteBase + '.' + 'a'.repeat(64),
+        expiresAt: Date.now() + 900000, pricing: { base: quoteBase, notarization: 2500,
+          service: quoteBase - 2500, additionalSigner: 1000, additionalStamp: 1000, witness: 1500 }
+      }) };
       assert.match(url, /\/availability\?/);
       assert.equal(options.method, 'GET');
       return { ok: true, json: async () => ({ ready, mode: 'live' }) };
@@ -80,4 +85,21 @@ test('native entry links do not bypass unavailable checkout configuration or ser
   assert.equal(unavailable.el('form').hidden, true);
   assert.equal(unavailable.cardChange, undefined);
   assert.deepEqual(unavailable.observations, [['issue', 'premium', 'checkout_unavailable']]);
+});
+
+for (const base of [2500, 3000]) test(`server quote displays and requests consent for $${base / 100}`, async () => {
+  const page = await checkout({ quotedPricing: true, quoteBase: base });
+  assert.equal(page.el('form').hidden, false);
+  assert.equal(page.el('hold-total').textContent, '$' + base / 100);
+  assert.equal(page.el('package').textContent, `$${base / 100} for 1 signer and 1 stamp.`);
+  assert.match(page.el('terms-label').textContent, new RegExp('I authorize a \\$' + base / 100 + ' hold'));
+  assert.match(page.el('pricing-hours').textContent, /\$25 during business hours; \$30 outside them/);
+  assert.equal(page.requests.filter(request => request.url.endsWith('/quote')).length, 1);
+  assert.ok(page.requests.every(request => request.method === 'GET'));
+});
+
+test('an existing legacy browser order keeps its original $30 price without requesting a new quote', async () => {
+  const page = await checkout({ quotedPricing: true, stored: { id: 'existing-order' } });
+  assert.equal(page.el('hold-total').textContent, '$30');
+  assert.equal(page.requests.some(request => request.url.endsWith('/quote')), false);
 });
