@@ -16,7 +16,7 @@
       if (!target.searchParams.has('order_id') && !target.searchParams.has('uuid')) return '';
       for (const name of ['signer', 'role', 'booking_type']) {
         const item = url.searchParams.get(name) || (name === 'role' ? url.searchParams.get('viewer') : '');
-        const allowed = name === 'role' ? /^(booker|signer)$/ : name === 'booking_type' ? /^(self|other)$/ : /^(primary|booker|signer[123]|additional_?[12]|additional_signer_?[12])$/;
+        const allowed = name === 'role' ? /^(booker|signer)$/ : name === 'booking_type' ? /^(self|other)$/ : /^(primary|booker|s[123]|signer[123]|additional_?[12]|additional_signer_?[12])$/;
         if (item && allowed.test(item)) target.searchParams.set(name, item);
       }
       if (url.searchParams.get('lang') === 'ht' || url.pathname.endsWith('-ht.html')) target.searchParams.set('lang', 'ht');

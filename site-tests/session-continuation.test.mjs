@@ -128,3 +128,12 @@ test('malformed, expired and cross-origin recovery values are ignored; blocked s
   const page = recovery('/book.html', new Map(), true);
   assert.doesNotThrow(() => page.api.remember('/upload.html?order_id=rec00000000000001'));
 });
+
+test('each existing Make additional-signer selector survives a return to the order', () => {
+  for (const signer of ['primary', 's1', 's2', 's3']) {
+    const page = recovery('/thank-you.html?order_id=rec00000000000001&signer=' + signer);
+    const booking = recovery('/book.html', page.values);
+    booking.card.children[2].click();
+    assert.equal(new URL(booking.actions[0], 'https://safenotarize.com').searchParams.get('signer'), signer);
+  }
+});
