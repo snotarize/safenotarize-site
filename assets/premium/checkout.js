@@ -4,11 +4,11 @@
   const params = new URLSearchParams(location.search);
   const ht = params.get('lang') === 'ht';
   const copy = ht ? {
-    title: 'Notarizasyon sou demann 24/7',
+    title: 'Notarize kounye a',
     back: 'Retounen nan opsyon sèvis yo',
-    package: '$30 gen ladan 1 siyatè ak 1 so.',
+    package: '1 siyatè · 1 so',
     saved: 'PDF ou te sove a ap disponib nan sesyon an.',
-    upload: 'W ap voye dokiman ou lè ou antre nan sesyon an.',
+    upload: 'Voye dokiman ou nan pwochen etap la.',
     intro: 'Peman tès. Sèvi ak yon kat tès Stripe pou otorize $30.',
     email: 'Imèl siyatè prensipal la',
     rates: 'Chak siyatè oswa so anplis koute $10. Chak temwen koute $15.',
@@ -17,6 +17,10 @@
     submit: 'Otorize $30 epi kontinye',
     join: 'Antre nan sesyon ou',
     library: 'Ou bezwen yon dokiman? Gade bibliyotèk la',
+    badge: 'Disponib 24/7',
+    extras: 'Ajoute siyatè, so oswa temwen',
+    details: 'Kijan sa mache ak pri yo',
+    secure: 'Peman an sekirite ak Stripe',
     loading: 'N ap prepare peman an…',
     unavailable: 'Peman pou sèvis sou demann lan pa disponib kounye a.',
     missing: 'PDF ou a pa disponib. Retounen nan dokiman ou a epi sove li ankò.',
@@ -27,11 +31,11 @@
     retry: 'Nou pa t kapab kontinye. Eseye ankò sou menm paj sa a.',
     review: 'Nou bezwen verifye demann sa a. Kontakte SafeNotarize anvan ou kòmanse yon lòt.'
   } : {
-    title: 'On-Demand 24/7',
+    title: 'Notarize now',
     back: 'Back to service options',
-    package: '$30 includes 1 signer and 1 stamp.',
+    package: '1 signer · 1 stamp',
     saved: 'Your saved PDF will be ready in your session.',
-    upload: 'You’ll upload your document when you enter the session.',
+    upload: 'Upload your document in the next step.',
     intro: 'Test checkout. Use a Stripe test card for the $30 hold.',
     email: 'Primary signer’s email',
     rates: 'Each additional signer or stamp is $10. Each witness is $15.',
@@ -40,6 +44,10 @@
     submit: 'Authorize $30 and continue',
     join: 'Join your session',
     library: 'Need a document? Browse the library',
+    badge: 'Available 24/7',
+    extras: 'Add signers, stamps or witnesses',
+    details: 'How it works & pricing',
+    secure: 'Secure payment by Stripe',
     loading: 'Loading secure checkout…',
     unavailable: 'On-demand checkout is currently unavailable.',
     missing: 'Your saved PDF is unavailable. Return to your document and save it again.',
@@ -66,40 +74,48 @@
     if (!live) return;
     const { base, notarization, service: delivery, additionalSigner, additionalStamp, witness } = config.pricing;
     const dollars = cents => '$' + (cents / 100);
-    copy.package = ht
-      ? `${dollars(base)} pou 1 siyatè ak 1 so.`
-      : `${dollars(base)} for 1 signer and 1 stamp.`;
+    copy.package = el('base-price')
+      ? (ht ? '1 siyatè · 1 so' : '1 signer · 1 stamp')
+      : (ht ? `${dollars(base)} pou 1 siyatè ak 1 so.` : `${dollars(base)} for 1 signer and 1 stamp.`);
+    if (el('base-price')) el('base-price').textContent = dollars(base);
     copy.rates = ht
-      ? `${dollars(additionalSigner)} pou chak siyatè anplis, ${dollars(additionalStamp)} pou chak so anplis ak ${dollars(witness)} pou chak temwen.`
-      : `${dollars(additionalSigner)} per additional signer, ${dollars(additionalStamp)} per additional stamp, and ${dollars(witness)} per witness.`;
+      ? `Siyatè anplis ${dollars(additionalSigner)} · So anplis ${dollars(additionalStamp)} · Temwen ${dollars(witness)}`
+      : `Extra signer ${dollars(additionalSigner)} · Extra stamp ${dollars(additionalStamp)} · Witness ${dollars(witness)}`;
     copy.intro = ht
-      ? 'N ap mete yon rezèv tanporè sou kat ou. W ap peye montan final la apre sesyon an.'
-      : 'We’ll place a temporary hold on your card. You’ll pay the final total after your session.';
+      ? 'Si montan final la depase rezèv la, w ap konfime peman anplis la.'
+      : 'If the final total exceeds this hold, you’ll confirm the extra payment.';
     copy.terms = ht
-      ? `Mwen otorize yon rezèv ${dollars(base)} epi mwen dakò ak pri final la selon sèvis ki fèt yo.`
-      : `I authorize a ${dollars(base)} hold and agree to the final price based on the services completed.`;
+      ? `Mwen otorize yon rezèv ${dollars(base)} ak peman final SafeNotarize pou sèvis ki fèt yo apre sesyon mwen an.`
+      : `I authorize a ${dollars(base)} hold and SafeNotarize’s final charge for services completed after my session.`;
     copy.submit = ht ? `Otorize ${dollars(base)} epi kontinye` : `Authorize ${dollars(base)} and continue`;
     copy.card = ht ? 'Enfòmasyon kat la' : 'Card information';
     if (el('hold-total')) el('hold-total').textContent = dollars(base);
   }
   updateLivePrices();
-  if (live && config.quotedPricing === true) copy.package = ht ? 'N ap verifye pri aktyèl ou…' : 'Checking your current price…';
+  if (live && config.quotedPricing === true) {
+    copy.package = ht ? 'N ap verifye pri aktyèl ou…' : 'Checking your current price…';
+    if (el('base-price')) el('base-price').textContent = '…';
+  } else if (config && !live && el('base-price')) el('base-price').textContent = '$30';
   for (const [id, key] of Object.entries({
     title: 'title', back: 'back', package: 'package', intro: 'intro', 'email-label': 'email', rates: 'rates',
-    'terms-label': 'terms', 'card-label': 'card', submit: 'submit', join: 'join', library: 'library'
-  })) el(id).textContent = copy[key];
+    'terms-label': 'terms', 'card-label': 'card', submit: 'submit', join: 'join', library: 'library',
+    badge: 'badge', 'extras-label': 'extras', 'details-label': 'details', 'secure-label': 'secure'
+  })) if (el(id)) el(id).textContent = copy[key];
   el('back').href = service?.backPath || (ht ? '/start-ht.html' : '/start.html');
   if (service?.backToDocumentOptions) {
     el('back').textContent = copy.back;
   }
   el('library').href = service?.libraryPath || (ht ? '/documents/library-ht.html' : '/documents/library.html');
   if (el('next-step')) el('next-step').textContent = ht
-    ? 'Otorize rezèv tanporè sou kat ou, ajoute dokiman ou, verifye idantite ou, epi konekte lè yon notè nan rezo a pare.'
-    : 'Authorize your temporary card hold, add your document, verify your ID, then connect when a network notary is ready.';
+    ? 'Apre sa: voye dokiman ou, verifye idantite ou, epi konekte lè yon notè pare.'
+    : 'Next: upload your document, verify your ID, and connect when a notary is ready.';
   if (el('hold-label')) el('hold-label').textContent = ht ? 'Rezèv tanporè sou kat la' : 'Temporary card hold';
   if (el('international')) el('international').textContent = ht
-    ? 'Siyatè Ozetazini ak aletranje yo byenvini. W ap verifye idantite ou sou platfòm notarizasyon an. Pyès idantite ak kondisyon dokiman yo ka varye.'
-    : 'U.S. and international signers welcome. You’ll complete ID verification on the notarization platform. Accepted IDs and document requirements vary.';
+    ? 'Siyatè Ozetazini ak aletranje yo byenvini. Kondisyon pou pyès idantite ak dokiman yo aplike.'
+    : 'U.S. and international signers welcome. ID and document requirements apply.';
+  if (el('phone-hours')) el('phone-hours').textContent = ht
+    ? 'Sèvis telefòn swiv lè sèvis yo. Fèmen dimanch.'
+    : 'Phone support follows business hours. Closed Sundays.';
 
   if (!config) {
     recordIssue('checkout_unavailable');
@@ -142,9 +158,6 @@
     updateLivePrices();
     el('package').textContent = copy.package;
     el('rates').textContent = copy.rates;
-    if (el('pricing-hours')) el('pricing-hours').textContent = ht
-      ? '$25 pandan lè sèvis yo; $30 andeyò lè sa yo. Lè lès Etazini: lendi–vandredi 9 AM–8 PM, samdi 10 AM–5 PM.'
-      : '$25 during business hours; $30 outside them. Eastern time: Mon–Fri 9 AM–8 PM, Sat 10 AM–5 PM.';
     el('terms').checked = false;
     showEstimate();
   }
@@ -183,9 +196,13 @@
     catch { return; }
     if (el('hold-total')) el('hold-total').textContent = total;
     el('terms-label').textContent = ht
-      ? `Mwen otorize yon rezèv ${total}. Apre sesyon an, SafeNotarize ap pran montan final la sou kat sa a si rezèv la kouvri li. Si total la pi wo, m ap konfime peman an sou Stripe.`
-      : `I authorize a ${total} hold. After the session, SafeNotarize will charge this card for the final total if the hold covers it. If the total is higher, I’ll confirm payment in Stripe.`;
+      ? `Mwen otorize yon rezèv ${total} ak peman final SafeNotarize pou sèvis ki fèt yo apre sesyon mwen an.`
+      : `I authorize a ${total} hold and SafeNotarize’s final charge for services completed after my session.`;
     submit.textContent = ht ? `Otorize ${total} epi kontinye` : `Authorize ${total} and continue`;
+    const quantity = Object.values(estimate().details).reduce((sum, count) => sum + count, 0);
+    if (el('extras-count')) el('extras-count').textContent = quantity
+      ? (ht ? `${quantity} anplis` : `${quantity} added`)
+      : (ht ? 'Opsyonèl' : 'Optional');
   }
 
   function initializeEstimate() {
@@ -198,6 +215,13 @@
     }
     panel.hidden = false;
     panel.disabled = Boolean(saved);
+    const extras = el('extras');
+    if (extras) {
+      extras.hidden = false;
+      extras.open = estimateFields.some(([key]) => saved?.[key] > 0);
+      // A collapsed optional section must not hide a field that needs correction.
+      panel.addEventListener('invalid', () => { extras.open = true; }, true);
+    }
     panel.addEventListener('input', () => {
       el('terms').checked = false;
       showEstimate();
@@ -351,6 +375,9 @@
       // Display the quoted amount, or the original amount for a resumed legacy order.
       updateLivePrices();
       el('package').textContent = copy.package;
+      if (el('pricing-hours')) el('pricing-hours').textContent = ht
+        ? '$25 pandan lè sèvis yo; $30 andeyò lè sa yo. Lendi–vandredi 9 AM–8 PM, samdi 10 AM–5 PM, lè lès Etazini.'
+        : '$25 during business hours; $30 outside them. Mon–Fri 9 AM–8 PM, Sat 10 AM–5 PM Eastern.';
       await Promise.all([
         loadScript('https://js.stripe.com/v3/'),
         loadScript('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit')

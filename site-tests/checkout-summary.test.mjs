@@ -9,6 +9,7 @@ async function checkout({ configAvailable = true, ready = true, quotedPricing = 
   const nodes = new Map(), observations = [], requests = [];
   const el = id => {
     if (!nodes.has(id)) nodes.set(id, { hidden: true, disabled: false, valueAsNumber: 0,
+      set value(value) { this.valueAsNumber = Number(value); },
       checked: false, clientWidth: 360, listeners: new Map(),
       addEventListener(name, callback) { this.listeners.set(name, callback); } });
     return nodes.get(id);
@@ -53,12 +54,14 @@ test('the visible hold follows the existing price estimate and changing extras c
   const page = await checkout();
   assert.equal(page.el('form').hidden, false);
   assert.equal(page.el('hold-total').textContent, '$30');
+  assert.equal(page.el('extras').open, false);
   page.el('extra-signers').valueAsNumber = 1;
   page.el('extra-stamps').valueAsNumber = 2;
   page.el('witnesses').valueAsNumber = 1;
   page.el('terms').checked = true;
   page.el('estimate').listeners.get('input')();
   assert.equal(page.el('hold-total').textContent, '$75');
+  assert.equal(page.el('extras-count').textContent, '4 added');
   assert.equal(page.el('submit').textContent, 'Authorize $75 and continue');
   assert.match(page.el('terms-label').textContent, /I authorize a \$75 hold/);
   assert.equal(page.el('terms').checked, false);
@@ -91,8 +94,11 @@ for (const base of [2500, 3000]) test(`server quote displays and requests consen
   const page = await checkout({ quotedPricing: true, quoteBase: base });
   assert.equal(page.el('form').hidden, false);
   assert.equal(page.el('hold-total').textContent, '$' + base / 100);
-  assert.equal(page.el('package').textContent, `$${base / 100} for 1 signer and 1 stamp.`);
+  assert.equal(page.el('base-price').textContent, '$' + base / 100);
+  assert.equal(page.el('package').textContent, '1 signer · 1 stamp');
   assert.match(page.el('terms-label').textContent, new RegExp('I authorize a \\$' + base / 100 + ' hold'));
+  assert.match(page.el('terms-label').textContent, /final charge for services completed after my session/);
+  assert.match(page.el('intro').textContent, /exceeds this hold.*confirm the extra payment/);
   assert.match(page.el('pricing-hours').textContent, /\$25 during business hours; \$30 outside them/);
   assert.equal(page.requests.filter(request => request.url.endsWith('/quote')).length, 1);
   assert.ok(page.requests.every(request => request.method === 'GET'));
@@ -101,5 +107,23 @@ for (const base of [2500, 3000]) test(`server quote displays and requests consen
 test('an existing legacy browser order keeps its original $30 price without requesting a new quote', async () => {
   const page = await checkout({ quotedPricing: true, stored: { id: 'existing-order' } });
   assert.equal(page.el('hold-total').textContent, '$30');
+  assert.equal(page.el('base-price').textContent, '$30');
   assert.equal(page.requests.some(request => request.url.endsWith('/quote')), false);
+});
+
+test('resumed authorizations show their saved extras and keep the estimate locked', async () => {
+  const page = await checkout({ quotedPricing: true, stored: { id: 'existing-order',
+    estimate: { extraSigners: 1, extraStamps: 2, witnesses: 1 } } });
+  assert.equal(page.el('extras').open, true);
+  assert.equal(page.el('estimate').disabled, true);
+  assert.equal(page.el('hold-total').textContent, '$75');
+  assert.equal(page.el('extras-count').textContent, '4 added');
+  assert.ok(page.requests.every(request => request.method === 'GET'));
+});
+
+test('invalid optional quantities reopen the extras so the signer can correct them', async () => {
+  const page = await checkout();
+  assert.equal(page.el('extras').open, false);
+  page.el('estimate').listeners.get('invalid')();
+  assert.equal(page.el('extras').open, true);
 });

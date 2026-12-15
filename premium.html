@@ -16,30 +16,30 @@
   <script src="/assets/document-handoff.js?v=20261203-journey" defer></script>
   <script src="/assets/premium/services.js?v=20261215-clock-v2" defer></script>
   <script src="/assets/official-forms/booking-analytics.js?v=2" defer></script>
-  <script src="/assets/premium/checkout.js?v=20261215-clock-v2" defer></script>
-<link rel="stylesheet" href="/assets/phone-support.css?v=20261202">
-<script src="/assets/phone-support.js?v=20261202" defer></script>
+  <script src="/assets/premium/checkout.js?v=20261215-compact-v1" defer></script>
 <script src="/assets/document-intent.js?v=20261210-search" defer></script>
 <link rel="stylesheet" href="/assets/customer-header.css?v=20261215-1">
+<link rel="stylesheet" href="/assets/premium/checkout.css?v=20261215-compact-v1">
 </head>
 <body class="sn-premium-page sn-customer-page"><header class="sn-site-header sn-customer-header"><div class="sn-header-inner"><a class="sn-brand" href="/" aria-label="SafeNotarize home"><img src="/White-logo-transparent-background.png" alt="" width="40" height="40"><span>SafeNotarize</span></a><a class="sn-header-phone" href="tel:+14074942083" aria-label="Call SafeNotarize (407) 494-2083"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-3l-5-2-2 3a13 13 0 0 1-7-7l3-2z"/></svg><span><small>Questions? Call us</small><strong>(407) 494-2083</strong></span></a></div></header>
-  <main class="sn-premium-panel">
-    <a class="sn-checkout-brand" href="/start.html" aria-label="SafeNotarize service options"><img src="/White-logo-transparent-background.png" alt="" width="30" height="30"><span>SafeNotarize</span></a>
-    <a id="premium-back" href="/start.html">Back to service options</a>
-    <h1 id="premium-title">On-Demand 24/7</h1>
-    <p data-sn-document-context hidden></p>
-    <p id="premium-pricing-hours" class="premium-muted"></p>
-<p id="premium-package">From $25 during business hours; $30 outside them. Includes 1 signer and 1 stamp.</p>
-    <p id="premium-document" hidden></p>
-    <p id="premium-intro" hidden></p>
-    <p id="premium-next-step" class="sn-checkout-next">Authorize your temporary card hold, then add your document, verify your ID and connect when a network notary is ready.</p>
-    <p id="premium-international">U.S. and international signers welcome. You’ll complete ID verification on the notarization platform. Accepted IDs and document requirements vary.</p>
+  <main class="sn-premium-panel sn-instant-checkout">
+    <section class="sn-checkout-overview" aria-labelledby="premium-title">
+      <a id="premium-back" href="/start.html">Back to service options</a>
+      <span id="premium-badge" class="sn-checkout-badge">Available 24/7</span>
+      <h1 id="premium-title">Notarize now</h1>
+      <p data-sn-document-context hidden></p>
+      <div class="sn-checkout-price"><span id="premium-base-price">…</span><p id="premium-package">Checking your current price…</p></div>
+      <p id="premium-document" hidden></p>
+    </section>
+    <div class="sn-checkout-payment">
     <form id="premium-form" hidden>
       <label for="premium-email" id="premium-email-label">Primary signer’s email</label>
       <input id="premium-email" type="email" autocomplete="email" maxlength="254" required>
-      <p id="premium-rates">Each additional signer or stamp is $10. Each witness is $15.</p>
+      <details id="premium-extras" class="sn-checkout-extras" hidden>
+        <summary><span id="premium-extras-label">Add signers, stamps or witnesses</span><span id="premium-extras-count">Optional</span></summary>
+        <p id="premium-rates">Extra signer $10 · Extra stamp $10 · Witness $15</p>
       <fieldset id="premium-estimate" class="sn-premium-estimate" hidden disabled>
-        <legend id="premium-estimate-label">Estimated extras</legend>
+        <legend id="premium-estimate-label" class="sn-checkout-sr-only">Estimated extras</legend>
         <div>
           <label for="premium-extra-signers" id="premium-extra-signers-label">Additional signers</label>
           <input id="premium-extra-signers" type="number" min="0" step="1" value="0" required>
@@ -53,20 +53,32 @@
           <input id="premium-witnesses" type="number" min="0" step="1" value="0" required>
         </div>
       </fieldset>
+      </details>
+      <label id="premium-card-label">Card information</label>
+      <div id="premium-card" role="group" aria-labelledby="premium-card-label"></div>
       <dl class="sn-checkout-summary" aria-live="polite"><div><dt id="premium-hold-label">Temporary card hold</dt><dd id="premium-hold-total">$30</dd></div></dl>
+      <p id="premium-intro" class="sn-checkout-charge-note" hidden></p>
       <label class="sn-premium-terms">
         <input type="checkbox" id="premium-terms" required>
-        <span id="premium-terms-label">I authorize a $30 hold and agree to the final price based on the services completed.</span>
+        <span id="premium-terms-label">I authorize the card hold and SafeNotarize’s final charge after my session.</span>
       </label>
-      <label id="premium-card-label">Card information</label>
-      <div id="premium-card"></div>
       <div id="premium-security"></div>
       <button class="sn-service-action" id="premium-submit" type="submit" disabled>Authorize $30 and continue</button>
+      <p class="sn-checkout-secure"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M6.5 8V5a3.5 3.5 0 0 1 7 0v3"/></svg><span id="premium-secure-label">Secure payment by Stripe</span></p>
     </form>
     <p id="premium-status" role="status">Loading secure checkout…</p>
     <a id="premium-join" class="sn-service-action" rel="noopener noreferrer" hidden>Join your session</a>
-    <p><a id="premium-library" href="/documents/library.html" hidden>Need a document? Browse the library</a></p>
-    <aside class="sn-call-support" data-sn-call-support="checkout" aria-label="Phone support"><div class="sn-call-copy"><p data-sn-call-copy>Need help with your session or document?</p><small class="sn-call-hours" data-sn-call-hours>Phone support: Mon–Fri 9 AM–8 PM; Sat 10 AM–5 PM Eastern. Closed Sundays.</small></div><a class="sn-call-link safe-action" href="tel:+14074942083" aria-label="Call SafeNotarize (407) 494-2083"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-3l-5-2-2 3a13 13 0 0 1-7-7l3-2z"/></svg><span data-sn-call-label>Call (407) 494-2083</span></a></aside>
+    <a id="premium-library" class="sn-checkout-library" href="/documents/library.html" hidden>Need a document? Browse the library</a>
+    </div>
+    <details class="sn-checkout-details">
+      <summary id="premium-details-label">How it works &amp; pricing</summary>
+      <div class="sn-checkout-details-copy">
+        <p id="premium-next-step">Next: upload your document, verify your ID, and connect when a notary is ready.</p>
+        <p id="premium-pricing-hours">$25 during business hours; $30 outside them. Mon–Fri 9 AM–8 PM, Sat 10 AM–5 PM Eastern.</p>
+        <p id="premium-international">U.S. and international signers welcome. ID and document requirements apply.</p>
+        <p id="premium-phone-hours">Phone support follows business hours. Closed Sundays.</p>
+      </div>
+    </details>
   </main>
 </body>
 </html>
