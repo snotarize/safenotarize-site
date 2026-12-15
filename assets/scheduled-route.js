@@ -2,7 +2,7 @@
   'use strict';
   const ht = document.documentElement.lang === 'ht';
   const title = ht ? 'Pran randevou ak notè ou' : 'Schedule your notary';
-  const allowed = ['document_source', 'document_type', 'service', 'lang', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'gclid', 'gbraid', 'wbraid'];
+  const allowed = ['document_source', 'document_type', 'service', 'lang', 'booking_type', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'gclid', 'gbraid', 'wbraid'];
   function routeLinks() {
     for (const link of document.querySelectorAll('a[href]')) {
       let url; try { url = new URL(link.href, location.origin); } catch { continue; }

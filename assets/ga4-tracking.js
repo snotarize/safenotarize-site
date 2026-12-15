@@ -5,7 +5,7 @@
   // Private receipts, uploads, document editors and Worker-hosted documents are deliberately excluded.
   if (!origins.has(location.origin) || window.parent !== window ||
       navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' ||
-      /^\/(?:premium-complete|thank-you(?:-ht)?|upload(?:-ht)?)(?:\.html)?$/.test(location.pathname) ||
+      /^\/(?:appointment|join|scheduled|pay|premium-complete|thank-you(?:-ht)?|upload(?:-ht)?)(?:\.html)?$/.test(location.pathname) ||
       /^\/documents\/create(?:\/|(?:-ht)?\.html)/.test(location.pathname)) return;
   if (window.SafeNotarizeAnalytics) return;
 

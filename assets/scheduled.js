@@ -68,7 +68,7 @@
   }
   function contextUrl(path) {
     const url = new URL(path, location.origin);
-    for (const key of ['document_source', 'document_type', 'service', 'lang', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'gclid', 'gbraid', 'wbraid']) {
+    for (const key of ['document_source', 'document_type', 'service', 'lang', 'booking_type', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'gclid', 'gbraid', 'wbraid']) {
       const value = params.get(key); if (value && /^[a-zA-Z0-9_.-]{1,256}$/.test(value)) url.searchParams.set(key, value);
     }
     if (locale !== 'en') url.searchParams.set('lang', locale);
@@ -269,6 +269,7 @@
   }
   if (active) {
     const form = document.getElementById('booking-form');
+    if (params.get('booking_type') === 'other') window.requestBookingType?.('other');
     if (config?.signerSmsEnabled === true) {
       const phone = document.getElementById('primary_phone'), label = node('label', '', 'schedule-sms-choice'), consent = node('input');
       consent.type = 'checkbox'; consent.id = 'primary-sms-opt-in';

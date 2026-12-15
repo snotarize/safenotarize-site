@@ -83,6 +83,7 @@
     if (el('hold-total')) el('hold-total').textContent = dollars(base);
   }
   updateLivePrices();
+  if (live && config.quotedPricing === true) copy.package = ht ? 'N ap verifye pri aktyèl ou…' : 'Checking your current price…';
   for (const [id, key] of Object.entries({
     title: 'title', back: 'back', package: 'package', intro: 'intro', 'email-label': 'email', rates: 'rates',
     'terms-label': 'terms', 'card-label': 'card', submit: 'submit', join: 'join', library: 'library'
@@ -347,6 +348,9 @@
       const availability = await request('/availability?billing_flow=post_session_v1&source=' + source);
       if (availability.ready !== true || availability.mode !== config.mode) throw Error('premium_unavailable');
       await loadPriceQuote();
+      // Display the quoted amount, or the original amount for a resumed legacy order.
+      updateLivePrices();
+      el('package').textContent = copy.package;
       await Promise.all([
         loadScript('https://js.stripe.com/v3/'),
         loadScript('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit')

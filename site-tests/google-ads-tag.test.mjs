@@ -42,7 +42,7 @@ test('new account base tag loads once without issuing a sale or a legacy convers
 
 test('private URLs, documents, receipts and visitor opt-outs never load Ads', () => {
   for (const path of ['/book.html?email=private%40example.test', '/premium.html?access=private-token',
-    '/start.html#resume=private-token', '/premium-complete.html', '/thank-you.html', '/thank-you-ht.html',
+    '/start.html#resume=private-token', '/appointment.html?booking=private#resume=private', '/join.html#key=private', '/pay.html?id=private', '/scheduled.html', '/premium-complete.html', '/thank-you.html', '/thank-you-ht.html',
     '/upload.html', '/documents/create.html', '/documents/create/ds-3053.html',
     'https://preview.example.test/start.html']) {
     const page = browser(path);

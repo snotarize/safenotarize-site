@@ -187,7 +187,7 @@ for(const lang of ['en','ht']){
     assert.equal(question.focused,true);
     assert.equal(standardButton.getAttribute('aria-pressed'),'true');
     assert.equal(standardButton.getAttribute('aria-expanded'),'true');
-    assert.equal(selectedLabel.textContent,ht?'Sèvis ou chwazi: Estanda':'Selected service: Standard');
+    assert.equal(selectedLabel.textContent,ht?'Sèvis ou chwazi: Pran randevou ak notè ou':'Selected service: Schedule your notary');
     assert.ok(standard.classes.has('sn-service-selected'));
     assert.equal(selectedUrl,start+'?service=regular');
     const standardUrl=new URL(ready.href);
@@ -222,7 +222,7 @@ for(const lang of ['en','ht']){
   test('all '+lang+' library creators carry the selected service through the shared PDF handoff',async()=>{
     const path='/documents/library'+suffix+'.html';
     const html=read(path.slice(1));
-    assert.match(html,/<script src="\/assets\/premium\/services\.js\?v=20261215-clock-v1" defer><\/script>/);
+    assert.match(html,/<script src="\/assets\/premium\/services\.js\?v=20261215-clock-v2" defer><\/script>/);
     const ownPanel=html.match(/<section[^>]+id="notarize-panel"[^>]*>[\s\S]*?<\/section>/)[0];
     assert.equal(anchorHref(ownPanel,'create-own-document'),'/documents/create'+suffix+'.html?type=custom');
     assert.equal(html.match(/type=custom/g).length,1);
