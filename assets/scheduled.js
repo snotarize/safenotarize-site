@@ -246,8 +246,10 @@
     const auth = { id, access }, status = document.getElementById('schedule-status');
     if (!/^[a-f0-9-]{36}$/.test(id || '') || typeof access !== 'string') { status.textContent = 'Open the secure booking link in your confirmation email.'; return; }
     const role = access.length === 64 ? 'booker' : access.split('.')[1];
-    let attempts = 0;
+    let attempts = 0, refreshing = false, paymentBusy = false, uploadBusy = false;
     async function refresh() {
+      if (refreshing || paymentBusy || uploadBusy) return;
+      refreshing = true;
       try {
         const result = await request('/status', auth);
         const details = document.getElementById('appointment-details'); details.hidden = false;
@@ -262,14 +264,17 @@
         for (const [name, url] of [['Reschedule', result.rescheduleUrl], ['Cancel appointment', result.cancelUrl]]) if (url) { const link = node('a', name, 'schedule-button secondary'); link.href = url; details.append(link); }
         const payment = document.getElementById('appointment-payment'); payment.hidden = false;
         payment.replaceChildren(node('h2', 'Payment'), node('p', `Total: ${money(result.totalCents)} · Received: ${money(result.paidCents - result.refundedCents)} · Balance: ${money(result.balanceCents)}`), node('p', copy.quote, 'schedule-note'));
+        if (result.paymentState === 'invoice_pending' && result.balanceCents > 0)
+          payment.append(node('p', 'Your final price is confirmed. SafeNotarize will send an invoice for the remaining balance.', 'schedule-note'));
         if (['booker', 'primary'].includes(role) && result.balanceCents > 0) {
           for (const [choice, label] of [['pay_now', copy.pay], ['pay_later', copy.payLater]]) {
             const button = node('button', label, 'schedule-button' + (choice === 'pay_later' ? ' secondary' : ''));
             button.disabled = choice === 'pay_now' && !result.canPay;
-            button.addEventListener('click', async () => { button.disabled = true; try { const response = await request('/payment', { ...auth, choice });
-              if (response.checkoutUrl) { const url = new URL(response.checkoutUrl); if (url.origin !== 'https://checkout.stripe.com') throw Error('unsafe_checkout'); location.assign(url.href); }
-              else { status.textContent = copy.payLater; refresh(); }
-            } catch { status.textContent = 'Your appointment is still confirmed. Payment was not completed. You can pay later.'; button.disabled = false; } }); payment.append(button);
+            button.addEventListener('click', async () => { button.disabled = true; paymentBusy = true; try { const response = await request('/payment', { ...auth, choice });
+              if (response.checkoutUrl) { const url = new URL(response.checkoutUrl); if (!['https://checkout.stripe.com', 'https://invoice.stripe.com'].includes(url.origin) || url.username || url.password) throw Error('unsafe_checkout'); location.assign(url.href); }
+              else { status.textContent = copy.payLater; paymentBusy = false; refresh(); }
+            } catch { status.textContent = 'Your appointment is still confirmed. Payment was not completed. You can pay later.'; button.disabled = false; }
+            finally { paymentBusy = false; } }); payment.append(button);
           }
           payment.append(node('p', 'Unused prepayments are reviewed for refund if the appointment is canceled. No new cancellation fee applies.', 'schedule-note'));
         }
@@ -278,9 +283,10 @@
         if (['booker', 'primary'].includes(role)) {
           const file = node('input'); file.type = 'file'; file.multiple = true; file.accept = '.pdf,.doc,.docx,.jpg,.jpeg,.png'; file.setAttribute('aria-label', copy.upload);
           const button = node('button', copy.upload, 'schedule-button secondary');
-          button.addEventListener('click', async () => { button.disabled = true; try { for (const selected of file.files) {
+          button.addEventListener('click', async () => { button.disabled = true; uploadBusy = true; try { for (const selected of file.files) {
             if (selected.size > 5000000) throw Error('unsupported_document'); const form = new FormData(); form.append('id', id); form.append('access', access); form.append('file', selected); await request('/documents', form);
-          } refresh(); } catch { status.textContent = copy.error; button.disabled = false; } }); docs.append(file, button);
+          } uploadBusy = false; refresh(); } catch { status.textContent = copy.error; button.disabled = false; }
+          finally { uploadBusy = false; } }); docs.append(file, button);
         }
         if (result.canDownload) {
           const files = (await request('/delivery/list', auth)).documents;
@@ -292,7 +298,12 @@
         }
         if (!read('sn_scheduled_measured_' + id)) { measurement('booking_confirmed'); save('sn_scheduled_measured_' + id, true); }
       } catch { status.textContent = copy.error; }
+      finally { refreshing = false; }
     }
     refresh();
+    setInterval(() => {
+      const choosingFile = [...document.querySelectorAll('#appointment-documents input[type="file"]')].some(input => input.files.length > 0);
+      if (document.visibilityState === 'visible' && !choosingFile) refresh();
+    }, 60000);
   }
 })();
