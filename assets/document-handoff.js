@@ -204,7 +204,7 @@
     if(!['library','generated','template'].includes(source))return;
     const ht=isHt(),type=(params.get('document_type')||'').trim().toLowerCase();
     const valid=canBook({document_source:'library',document_type:type});
-    button.textContent=ht?'Kontinye pou notarye':'Continue to notarization';
+    button.textContent=params.get('flow')==='scheduled_v1'?(ht?'Konfime randevou a':'Confirm appointment'):(ht?'Kontinye pou notarye':'Continue to notarization');
     button.disabled=!valid;
     const instruction=document.querySelector('.section-head p');
     if(instruction){

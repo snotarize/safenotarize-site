@@ -215,6 +215,7 @@
       if (auth.submitted) { status.textContent = copy.pending; const link = node('a', 'Open your booking'); link.href = '/appointment.html?booking=' + auth.id; status.append(' ', link); return; }
       save(draftKey, { ...auth, startTime, timeZone }); save(accessKey(auth.id), auth.access); measurement('time_selected');
       const url = contextUrl(locale === 'ht' ? '/book-ht.html' : '/book.html');
+      url.searchParams.set('service', 'regular');
       url.searchParams.set('flow', 'scheduled_v1'); url.searchParams.set('document_ready', '1');
       if (!url.searchParams.has('document_source')) url.searchParams.set('document_source', 'own');
       location.assign(url.href);
