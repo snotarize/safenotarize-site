@@ -11,7 +11,9 @@
     change: 'Chanje lè a', pay: 'Peye kounye a', payLater: 'Peye pita', join: 'Antre nan sesyon an',
     lost: 'Yon lòt moun pran lè sa a. Chwazi yon lòt; enfòmasyon ak dokiman ou yo rete sou paj la.',
     quote: 'Nenpòt peman davans ap retire nan total final la. Ou ka peye pandan oswa apre sesyon an.',
-    instructions: 'Antre 10 minit bonè ak pyès idantite ou. Chak siyatè itilize pwòp lyen pa li.',
+    instructions: 'Antre 10 minit bonè depi imèl konfimasyon ou. Chak siyatè itilize pwòp lyen ak pyès idantite pa li.',
+    joinWaiting: 'Konsève paj sa a oswa imèl konfimasyon ou pou antre nan lè randevou a.',
+    joinLate: 'Ou pa kapab antre? Rele nou pou nou ede w oswa chanje randevou a.', call: 'Rele SafeNotarize',
     empty: 'Pa gen lè ki disponib nan semèn sa a.', error: 'Nou pa t kapab fini. Enfòmasyon ou yo rete la. Eseye ankò oswa rele nou.'
   } : locale === 'fr' ? {
     title: 'Planifiez votre rendez-vous', upload: 'Ajoutez vos documents', addFiles: 'Ajouter des fichiers', removeFile: 'Retirer', later: 'Je téléverserai les documents plus tard',
@@ -22,7 +24,9 @@
     change: 'Changer l’heure', pay: 'Payer maintenant', payLater: 'Payer plus tard', join: 'Rejoindre la séance',
     lost: 'Ce créneau a été pris. Choisissez-en un autre; vos renseignements et fichiers restent sur cette page.',
     quote: 'Tout paiement anticipé sera déduit du total final. Vous pouvez payer pendant ou après la séance.',
-    instructions: 'Rejoignez la séance 10 minutes à l’avance avec votre pièce d’identité. Chaque signataire utilise son propre lien.',
+    instructions: 'Rejoignez la séance 10 minutes à l’avance depuis votre courriel de confirmation. Chaque signataire utilise son propre lien et sa pièce d’identité.',
+    joinWaiting: 'Conservez cette page ou votre courriel de confirmation pour rejoindre la séance à l’heure prévue.',
+    joinLate: 'Impossible de rejoindre la séance? Appelez-nous pour obtenir de l’aide ou reporter le rendez-vous.', call: 'Appeler SafeNotarize',
     empty: 'Aucun créneau disponible cette semaine.', error: 'Impossible de terminer. Vos renseignements sont conservés sur cette page. Réessayez ou appelez-nous.'
   } : {
     title: 'Schedule your notary', upload: 'Upload your documents', addFiles: 'Add files', removeFile: 'Remove', later: 'I will upload my documents later',
@@ -33,7 +37,9 @@
     change: 'Change time', pay: 'Pay now', payLater: 'Pay later', join: 'Join your session',
     lost: 'That time was just taken. Choose another time; your details and files remain on this page.',
     quote: 'Any prepayment is credited toward your final total. You can pay during or after the session.',
-    instructions: 'Join 10 minutes early with your photo ID. Each signer uses their own link.',
+    instructions: 'Join 10 minutes early from your confirmation email. Each signer uses their own link and photo ID.',
+    joinWaiting: 'Keep this page or your confirmation email to join at your scheduled time.',
+    joinLate: 'Having trouble joining? Call us for help or to reschedule.', call: 'Call SafeNotarize',
     empty: 'No available times this week.', error: 'We couldn’t finish. Your details remain on this page. Try again or call us.'
   };
   const draftKey = 'sn_scheduled_v1_draft', accessKey = id => 'sn_scheduled_access_' + id;
@@ -81,6 +87,27 @@
     return { id: crypto.randomUUID(), access: [...crypto.getRandomValues(new Uint8Array(32))].map(byte => byte.toString(16).padStart(2, '0')).join('') };
   }
   function measurement(stage) { try { window.SafeNotarizeAnalytics?.bookingStep?.('scheduled', stage); } catch {} }
+  function measureConfirmation(auth, result) {
+    // Only an acknowledged booking can count. Keep the deduplication key local;
+    // neither the booking ID nor its access capability belongs in Analytics.
+    if (result?.confirmed !== true || result.id !== auth.id) return;
+    const analytics = window.SafeNotarizeAnalytics;
+    const key = 'sn_scheduled_confirmation_measured_' + auth.id;
+    if (!analytics?.bookingConfirmed || read(key) === true) return;
+    try {
+      analytics.intakeSubmitted?.('scheduled');
+      measurement('booking_confirmed');
+      analytics.bookingConfirmed('scheduled');
+      try { save(key, true); } catch { /* Optional measurement cannot prevent booking. */ }
+    } catch { /* Optional measurement cannot prevent booking. */ }
+  }
+  function safeSessionLink(value) {
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' && url.hostname === 'app.bluenotary.us' &&
+        !url.username && !url.password && !url.port ? url.href : null;
+    } catch { return null; }
+  }
 
   async function picker(holder, choose) {
     holder.hidden = false;
@@ -223,7 +250,7 @@
       // before replacing any draft documents or attempting the booking again.
       if (auth.submitted) {
         const current = await request('/status', { id: auth.id, access: auth.access });
-        if (current.state !== 'draft') { location.assign('/appointment.html?booking=' + auth.id); return; }
+        if (current.state !== 'draft') { measureConfirmation(auth, current); location.assign('/appointment.html?booking=' + auth.id); return; }
         auth.submitted = false; save(draftKey, auth);
       }
       await uploadDocuments({ id: auth.id, access: auth.access });
@@ -233,6 +260,7 @@
       if (attribution) payload.attribution = attribution;
       auth.submitted = true; save(draftKey, auth); save(accessKey(auth.id), auth.access);
       const result = await request('/book', { id: auth.id, access: auth.access, startTime: auth.startTime, timeZone: auth.timeZone, payload });
+      measureConfirmation(auth, result);
       if (result.confirmed) window.SafeNotarizeDocumentHandoff?.clearPending?.();
       location.assign('/appointment.html?booking=' + auth.id + (locale !== 'en' ? '&lang=' + locale : ''));
     } catch (error) {
@@ -313,8 +341,15 @@
         if (!result.confirmed) { if (!['canceled', 'draft'].includes(result.state) && attempts++ < 12) setTimeout(refresh, 10000); return; }
         const draft = read(draftKey); if (draft?.id === id) sessionStorage.removeItem(draftKey);
         if (!result.serviceCompleted) details.append(node('p', copy.instructions));
-        if (result.joinUrl) { const join = node('a', copy.join, 'schedule-button'); join.href = result.joinUrl; join.rel = 'noopener'; details.append(join); }
-        else if (!result.serviceCompleted) details.append(node('p', result.sessionPrepared ? 'Your join button opens close to your appointment time.' : 'Your secure session invitation is being prepared.', 'schedule-note'));
+        const sessionLink = safeSessionLink(result.joinUrl);
+        if (sessionLink && !result.serviceCompleted) {
+          const join = node('a', copy.join, 'schedule-button'); join.href = sessionLink;
+          join.rel = 'noopener noreferrer'; join.referrerPolicy = 'no-referrer'; details.append(join);
+        } else if (!result.serviceCompleted) {
+          const late = Number.isFinite(Date.parse(result.startTime)) && Date.now() >= Date.parse(result.startTime);
+          details.append(node('p', late ? copy.joinLate : copy.joinWaiting, 'schedule-note'));
+          if (late) { const call = node('a', copy.call, 'schedule-button'); call.href = 'tel:+14074942083'; details.append(call); }
+        }
         for (const [name, url] of [['Reschedule', result.rescheduleUrl], ['Cancel appointment', result.cancelUrl]]) if (url) { const link = node('a', name, 'schedule-button secondary'); link.href = url; details.append(link); }
         const payment = document.getElementById('appointment-payment'); payment.hidden = false;
         payment.replaceChildren(node('h2', 'Payment'), node('p', `Total: ${money(result.totalCents)} · Received: ${money(result.paidCents - result.refundedCents)} · Balance: ${money(result.balanceCents)}`), node('p', copy.quote, 'schedule-note'));
@@ -350,7 +385,6 @@
             } catch { status.textContent = copy.error; } finally { button.disabled = false; }
           }); docs.append(button); }
         }
-        if (!read('sn_scheduled_measured_' + id)) { measurement('booking_confirmed'); save('sn_scheduled_measured_' + id, true); }
       } catch { status.textContent = copy.error; }
       finally { refreshing = false; }
     }

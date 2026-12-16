@@ -204,6 +204,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 @media (max-width: 620px) {
   .sn-start-landing .sn-direct-services .sn-service-card { gap: 8px 10px; padding: 12px; }
   .sn-start-landing .sn-direct-services .sn-service-price strong { font-size: 28px; }
-  .sn-service-highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 22px; margin: 2px 0; font-size: 15px; }
+  .sn-service-highlights { grid-template-columns: 1fr; gap: 5px; margin: 2px 0; font-size: 15px; }
   .sn-service-template { min-height: 30px; }
 }

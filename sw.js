@@ -1,4 +1,4 @@
-const CACHE_NAME = 'safenotarize-session-v16';
+const CACHE_NAME = 'safenotarize-session-v17';
 const CACHE_PREFIX = 'safenotarize-session-v';
 const APP_SHELL = [
   '/thank-you.html',
@@ -49,7 +49,8 @@ self.addEventListener('fetch', event => {
 
   // Handoff configuration and client code must be fresh, including for installed apps.
   if (url.pathname === '/assets/document-handoff.js' || url.pathname === '/assets/document-handoff-config.js' ||
-      url.pathname.startsWith('/assets/premium/') || url.pathname.startsWith('/assets/scheduled') || url.pathname === '/assets/calendar-join.js') {
+      url.pathname.startsWith('/assets/premium/') || url.pathname.startsWith('/assets/scheduled') || url.pathname === '/assets/calendar-join.js' ||
+      url.pathname === '/assets/ga4-tracking.js' || url.pathname === '/assets/visitor-journey.js') {
     event.respondWith(fetch(request, {cache:'no-store'}));
     return;
   }

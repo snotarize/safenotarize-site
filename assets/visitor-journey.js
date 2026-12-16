@@ -3,24 +3,25 @@
 
   const origins = new Set(['https://safenotarize.com', 'https://www.safenotarize.com']);
   const path = location.pathname;
-  const privatePage = /^\/(?:premium-complete|thank-you(?:-ht)?|upload(?:-ht)?)(?:\.html)?$/.test(path) ||
-    /^\/documents\/create(?:\/|(?:-ht)?\.html)/.test(path);
+  const privatePath = /^\/(?:appointment|join|scheduled|pay|premium-complete|thank-you(?:-ht)?|upload(?:-ht)?)(?:\.html)?$|^\/documents\/create(?:\/|(?:-ht)?\.html)/;
+  const privatePage = privatePath.test(path);
   if (!origins.has(location.origin) || window.parent !== window || privatePage ||
       navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' ||
       window.SafeNotarizeJourney) return;
 
   // The widget reads its own page URL. Do not initialize it on private resume links.
   const publicKeys = new Set(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'gclid', 'gbraid', 'wbraid',
-    'lang', 'service', 'document_ready', 'document_source', 'document_type', 'source', 'from', 'mode']);
+    'lang', 'service', 'document_ready', 'document_source', 'document_type', 'source', 'from', 'mode', 'flow', 'booking_type']);
   function publicURL(url) {
-    return [...url.searchParams].every(([key, value]) => publicKeys.has(key) && /^[a-zA-Z0-9_.-]{0,256}$/.test(value)) &&
+    return [...url.searchParams].every(([key, value]) => publicKeys.has(key) && /^[a-zA-Z0-9_.-]{0,256}$/.test(value) &&
+      (key !== 'flow' || value === 'scheduled_v1') && (key !== 'booking_type' || ['self', 'other'].includes(value))) &&
       (!url.hash || ['#top', '#services', '#pricing-block', '#faq', '#contact', '#privacy', '#terms', '#how-it-works'].includes(url.hash));
   }
   if (!publicURL(new URL(location.href))) return;
   try {
     const previous = document.referrer && new URL(document.referrer);
     if (previous && origins.has(previous.origin) && (!publicURL(previous) ||
-        /^\/(?:premium-complete|thank-you|upload|documents\/create)/.test(previous.pathname))) return;
+        privatePath.test(previous.pathname))) return;
   } catch { return; }
 
   const key = 'sn_visitor_journey_v1';
@@ -38,7 +39,9 @@
   if (!Array.isArray(state.pending)) state.pending = [];
   state.pending = state.pending.slice(-maxQueue);
   state.sequence = Number.isSafeInteger(state.sequence) && state.sequence >= 0 ? state.sequence : 0;
-  let route = /^\/book(?:-ht)?\.html$/.test(path) ? 'standard' : path === '/premium.html' ? 'premium' : 'public';
+  let route = /^\/schedule(?:\.html)?$/.test(path) ||
+    (/^\/book(?:-ht)?(?:\.html)?$/.test(path) && new URLSearchParams(location.search).get('flow') === 'scheduled_v1')
+    ? 'scheduled' : /^\/book(?:-ht)?\.html$/.test(path) ? 'standard' : path === '/premium.html' ? 'premium' : 'public';
   let step = 'page';
   let ready = false;
   let draining = false;
@@ -53,13 +56,14 @@
     'order_needs_review', 'session_request_failed', 'security_check_failed', 'card_details_invalid', 'browser_offline', 'browser_script_error']);
   const reasons = new Set(['price', 'document_not_ready', 'technical_problem', 'need_help', 'another_time', 'other']);
   const allowedSteps = new Set(['page', 'checkout', 'signer_details', 'session_details', 'payment_details',
-    'intake_submitted', 'authorizing_card', 'opening_session', 'session_ready']);
+    'intake_submitted', 'time_selected', 'document_selected', 'booking_confirmed', 'authorizing_card', 'opening_session', 'session_ready']);
   const eventNames = new Map([
     ['page_visit', 'sn-page-visit'], ['notarization_cta_click', 'sn-booking-link-click'],
     ['notarization_service_selected', 'sn-service-selected'], ['notarization_document_choice', 'sn-document-choice'],
     ['begin_checkout', 'sn-checkout-ready'], ['notarization_booking_step', 'sn-booking-step'],
     ['notarization_form_started', 'sn-form-started'],
     ['notarization_intake_submitted', 'sn-intake-submitted'], ['notarization_issue', 'sn-recorded-error'],
+    ['notarization_booking_confirmed', 'sn-booking-confirmed'],
     ['journey_step', 'sn-booking-progress'], ['page_hidden', 'sn-page-hidden'], ['page_resumed', 'sn-page-resumed'],
     ['visitor_feedback', 'sn-visitor-reported-reason']
   ]);
@@ -72,14 +76,14 @@
     return permittedNames.has(item?.name) && meta && Object.keys(meta).every(x => permittedMetadata.has(x)) &&
       meta.visit === state.id && new RegExp('^' + state.id + '-[0-9]{1,10}$').test(meta['event-id'] || '') &&
       /^\/[a-zA-Z0-9\/-]*(?:\.html)?$/.test(meta.page || '') &&
-      !/^\/(?:premium-complete|thank-you|upload|documents\/create)/.test(meta.page) &&
-      ['public', 'standard', 'premium'].includes(meta.route) && allowedSteps.has(meta.step) &&
+      !privatePath.test(meta.page) &&
+      ['public', 'standard', 'premium', 'scheduled'].includes(meta.route) && allowedSteps.has(meta.step) &&
       /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(meta.at || '') &&
       /^\d{1,5}$/.test(meta['visible-seconds'] || '') &&
       (!meta.category || failures.has(meta.category)) && (!meta.reason || reasons.has(meta.reason)) &&
       ['activity-only', 'technical-observation', 'visitor-reported'].includes(meta.evidence) &&
       (!meta['document-choice'] || ['own', 'template'].includes(meta['document-choice'])) &&
-      (!meta.target || ['start', 'standard_booking', 'premium_booking', 'document_library', 'document_editor'].includes(meta.target));
+      (!meta.target || ['start', 'scheduled_booking', 'standard_booking', 'premium_booking', 'document_library', 'document_editor'].includes(meta.target));
   });
   function save() {
     state.updated = Date.now();
@@ -118,9 +122,10 @@
     const eventName = eventNames.get(name);
     if (!eventName) return false;
     const details = {};
-    if (['standard', 'premium'].includes(values.booking_route)) route = values.booking_route;
+    if (['standard', 'premium', 'scheduled'].includes(values.booking_route)) route = values.booking_route;
     if (name === 'begin_checkout') step = 'checkout';
     if (name === 'notarization_intake_submitted') step = 'intake_submitted';
+    if (name === 'notarization_booking_confirmed') step = 'booking_confirmed';
     if (allowedSteps.has(values.booking_step)) step = values.booking_step;
     if (name === 'notarization_issue') {
       if (!failures.has(values.error_type)) return false;
@@ -132,7 +137,7 @@
       details.evidence = 'visitor-reported';
     } else details.evidence = 'activity-only';
     if (['own', 'template'].includes(values.document_choice)) details['document-choice'] = values.document_choice;
-    if (['start', 'standard_booking', 'premium_booking', 'document_library', 'document_editor'].includes(values.cta_target)) {
+    if (['start', 'scheduled_booking', 'standard_booking', 'premium_booking', 'document_library', 'document_editor'].includes(values.cta_target)) {
       details.target = values.cta_target;
     }
     const signature = JSON.stringify([name, route, step, details]);

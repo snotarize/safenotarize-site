@@ -217,6 +217,25 @@ test('navigation measurement never transmits destination queries, private conten
   assert.doesNotMatch(JSON.stringify(commands), /private|example\.test|document contents|access=/);
 });
 
+test('scheduled CTA clicks and confirmed bookings are separate from purchases and carry no booking identity', () => {
+  const page = browser('/florida-start.html');
+  page.click('https://safenotarize.com/schedule.html?booking=private-booking&access=private-access');
+  page.click('https://safenotarize.com/schedule.html?document_source=own');
+  page.api.serviceSelected('regular');
+  page.api.documentChoiceSelected('regular', 'own');
+  page.api.bookingConfirmed('scheduled');
+  page.api.bookingConfirmed('scheduled');
+  page.api.bookingConfirmed('standard');
+  page.api.bookingConfirmed('private@example.test');
+  assert.equal(page.commands.filter(row => row[1] === 'notarization_cta_click' && row[2].cta_target === 'scheduled_booking').length, 1);
+  assert.equal(page.commands.filter(row => row[1] === 'notarization_booking_clicked').length, 1);
+  assert.equal(page.commands.filter(row => row[1] === 'notarization_booking_confirmed').length, 1);
+  assert.equal(page.commands.find(row => row[1] === 'notarization_service_selected')[2].booking_route, 'scheduled');
+  assert.equal(page.commands.find(row => row[1] === 'notarization_document_choice')[2].booking_route, 'scheduled');
+  assert.doesNotMatch(JSON.stringify(page.commands), /private|purchase|transaction_id|currency/);
+  for (const opts of [{ optedOut: true }, { dnt: true }]) assert.equal(browser('/schedule.html', opts).api, undefined);
+});
+
 test('all public sitemap pages are covered while receipt and editor pages stay private', () => {
   const pages = [...read('sitemap.xml').matchAll(/<loc>(https:\/\/safenotarize\.com[^<]*)<\/loc>/g)]
     .map(match => new URL(match[1]).pathname.slice(1) || 'index.html');

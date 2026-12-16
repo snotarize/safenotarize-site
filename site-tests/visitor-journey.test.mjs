@@ -62,12 +62,33 @@ test('one anonymous visit links page and booking activity across public pages', 
 });
 
 test('private pages, resume links, privacy controls and frames do not create timelines', () => {
-  for (const path of ['/upload.html?order_id=secret', '/thank-you.html', '/premium-complete.html', '/documents/create/ds-3053.html',
+  for (const path of ['/appointment.html', '/join.html', '/scheduled.html', '/pay.html',
+    '/upload.html?order_id=secret', '/thank-you.html', '/premium-complete.html', '/documents/create/ds-3053.html',
     '/book.html?email=secret@example.test', '/book.html#access=secret', '/premium.html?token=secret']) {
     const b = browser(path); assert.equal(b.api, undefined, path); assert.equal(b.events.length, 0); assert.equal(b.tags.length, 0);
   }
   for (const opts of [{ gpc: true }, { dnt: true }, { iframe: true }, { origin: 'https://other.example' },
     { referrer: 'https://safenotarize.com/upload.html?order_id=secret' }]) assert.equal(browser('/book.html', opts).api, undefined);
+});
+
+test('scheduled steps use fixed categories and private pages never replay an old queue', () => {
+  const first = browser('/schedule.html?booking_type=other', { ready: false });
+  first.api.record('notarization_cta_click', { cta_target: 'scheduled_booking' });
+  first.api.record('notarization_booking_step', { booking_route: 'scheduled', booking_step: 'time_selected' });
+  const next = browser('/book.html?flow=scheduled_v1&booking_type=other', { storage: first.storage });
+  next.api.record('notarization_booking_step', { booking_route: 'scheduled', booking_step: 'document_selected', email: 'private@example.test' });
+  next.api.record('notarization_booking_confirmed', { booking_route: 'scheduled', booking: 'private-booking' });
+  assert.ok(next.events.some(event => event.meta.target === 'scheduled_booking'));
+  assert.ok(next.events.some(event => event.meta.route === 'scheduled' && event.meta.step === 'time_selected'));
+  assert.equal(next.events.at(-1).name, 'sn-booking-confirmed');
+  assert.equal(next.events.at(-1).meta.step, 'booking_confirmed');
+  assert.doesNotMatch(JSON.stringify(next.events), /private|example\.test|flow=|booking_type=/);
+  for (const path of ['/book.html?flow=private', '/book.html?flow=scheduled_v1&booking_type=private']) assert.equal(browser(path).api, undefined);
+  for (const path of ['/appointment.html', '/join.html', '/pay.html']) {
+    const blocked = browser(path, { storage: first.storage });
+    assert.equal(blocked.api, undefined); assert.equal(blocked.events.length, 0);
+    assert.equal(browser('/start.html', { referrer: 'https://safenotarize.com' + path }).api, undefined);
+  }
 });
 
 test('arbitrary data, raw errors and input contents never enter events or the stored queue', () => {
