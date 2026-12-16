@@ -13,7 +13,7 @@
   if (!document.querySelector('script[src*="/assets/visitor-journey.js"]')) {
     const journey = document.createElement('script');
     journey.async = true;
-    journey.src = '/assets/visitor-journey.js?v=20261208-form';
+    journey.src = '/assets/visitor-journey.js?v=20261215-scheduled';
     journey.referrerPolicy = 'no-referrer';
     document.head.append(journey);
   }
@@ -89,8 +89,10 @@
       window.gtag('event', name, { ...fields, ...values, send_to: stream, transport_type: 'beacon' });
     } catch { /* Optional measurement never blocks navigation or a booking. */ }
   }
-  const routeFor = service => service === 'regular' || service === 'standard'
-    ? 'standard' : service === 'premium' ? 'premium' : null;
+  // New Regular selections lead to scheduled booking; legacy Standard intake
+  // retains its own diagnostic route and paid-order attribution contract.
+  const routeFor = service => service === 'regular' || service === 'scheduled' ? 'scheduled'
+    : service === 'standard' ? 'standard' : service === 'premium' ? 'premium' : null;
   function bookingStep(route, step) {
     const valid = route === 'standard' ? ['signer_details', 'session_details']
       : route === 'premium' ? ['payment_details', 'authorizing_card', 'opening_session', 'session_ready']
@@ -140,13 +142,14 @@
       }
       if (!origins.has(next.origin)) return;
       const target = /^\/start(?:-ht)?(?:\.html)?$/.test(next.pathname) ? 'start'
+        : /^\/schedule(?:\.html)?$/.test(next.pathname) ? 'scheduled_booking'
         : /^\/book(?:-ht)?(?:\.html)?$/.test(next.pathname) ? 'standard_booking'
         : /^\/premium(?:\.html)?$/.test(next.pathname) ? 'premium_booking'
         : /^\/documents\/library(?:-ht)?(?:\.html)?$/.test(next.pathname) ? 'document_library'
         : /^\/documents\/create(?:\/|(?:-ht)?\.html)/.test(next.pathname) ? 'document_editor' : null;
       if (target) {
         event('notarization_cta_click', { cta_target: target }, 'cta:' + target);
-        if (['start', 'standard_booking', 'premium_booking'].includes(target)) {
+        if (['start', 'scheduled_booking', 'standard_booking', 'premium_booking'].includes(target)) {
           event('notarization_booking_clicked', { cta_target: target }, 'booking-click:' + target);
         }
       }
@@ -200,6 +203,10 @@
       if (['standard', 'premium', 'scheduled'].includes(route)) event('notarization_intake_submitted', {
         booking_route: route
       }, 'intake:' + route);
+    },
+    bookingConfirmed(route) {
+      if (route !== 'scheduled') return;
+      event('notarization_booking_confirmed', { booking_route: route }, 'confirmed:' + route);
     }
   };
   function rememberContext(identity) {

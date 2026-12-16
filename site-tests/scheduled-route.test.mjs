@@ -14,22 +14,29 @@ class Element {
   querySelector(selector) { return this.slots?.[selector] || null; }
   after() {} remove() {} scrollIntoView() {}
 }
-async function render(path, { enabled = false, slots = [] } = {}) {
-  const location = new URL(path, root), nodes = new Map(), storage = new Map(), requests = [], messages = [];
+async function render(path, { enabled = false, slots = [], storage = new Map(), respond, analytics = false } = {}) {
+  const location = new URL(path, root), nodes = new Map(), requests = [], messages = [], measured = [];
   const el = id => { if (!nodes.has(id)) nodes.set(id, new Element()); return nodes.get(id); };
   const form = el('booking-form'); form.slots = { '.panel-pad': new Element(), '.section-head p': new Element() };
+  form.checkValidity = () => true;
   const window = { requestBookingType: type => { el('booking_type').value = type; }, SN_SCHEDULED: { enabled, endpoint: 'https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/scheduled/v1' },
-    showStatus: (...args) => messages.push(args) };
+    showStatus: (...args) => messages.push(args), getFormPayload: () => ({}) };
+  if (analytics) window.SafeNotarizeAnalytics = Object.fromEntries(['bookingStep', 'intakeSubmitted', 'bookingConfirmed'].map(name => [name, (...args) => {
+    if (analytics === 'throws') throw Error('blocked');
+    measured.push({ name, args });
+  }]));
   let assigned;
   runInNewContext(source, { window, location: { pathname: location.pathname, search: location.search, hash: '', origin: root,
     replace: value => { assigned = value; }, assign: value => { assigned = value; } },
-    document: { documentElement: { lang: 'en' }, getElementById: el, createElement: tag => new Element(tag) },
+    document: { documentElement: { lang: 'en' }, getElementById: el, createElement: tag => new Element(tag), visibilityState: 'visible', querySelectorAll: () => [] },
     sessionStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) },
-    crypto, URL, URLSearchParams, FormData, Intl, Date, AbortSignal, setTimeout,
-    fetch: async (url, options) => { requests.push({ url, method: options.method }); return { ok: true, json: async () => ({ slots }) }; }
+    crypto, URL, URLSearchParams, FormData, Intl, Date, AbortSignal, setTimeout, setInterval: () => 0,
+    fetch: async (url, options) => { requests.push({ url, method: options.method });
+      const value = respond ? await respond(url, options) : { slots };
+      return { ok: true, json: async () => value }; }
   });
   await new Promise(resolve => setImmediate(resolve));
-  return { window, el, requests, messages, storage, assigned: () => assigned };
+  return { window, el, requests, messages, storage, measured, assigned: () => assigned };
 }
 
 test('an explicitly scheduled intake fails closed when calendar configuration is unavailable', async () => {
@@ -148,4 +155,83 @@ test('picking a displayed slot preserves its exact UTC value without creating an
   assert.equal(next.searchParams.get('service'), 'regular');
   assert.equal(next.searchParams.get('document_type'), 'child-travel-consent');
   assert.ok(page.requests.every(request => request.method === 'GET'));
+});
+
+const syntheticId = '11111111-1111-4111-8111-111111111111';
+function storedAppointment() {
+  return new Map([['sn_scheduled_v1_draft', JSON.stringify({ id: syntheticId, access: 'a'.repeat(64),
+    created: true, startTime: '2026-12-16T16:10:00.000Z', timeZone: 'America/New_York' })]]);
+}
+async function submission({ result = { id: syntheticId, confirmed: true, state: 'confirmed' }, analytics = true, fail = false } = {}) {
+  const page = await render('/book.html?flow=scheduled_v1&document_source=own', {
+    enabled: true, storage: storedAppointment(), analytics,
+    respond: url => {
+      if (url.includes('/slots?')) return { slots: [] };
+      if (url.endsWith('/book') && fail) throw Error('network_failed');
+      if (url.endsWith('/book') || url.endsWith('/status')) return result;
+      return {};
+    }
+  });
+  const uploads = page.el('booking-form').slots['.panel-pad'].children.find(el => el.className === 'schedule-upload');
+  uploads.children.find(el => el.tag === 'label').children[0].checked = true;
+  await page.window.SafeNotarizeScheduled.submit(page.el('booking-form'));
+  return page;
+}
+
+test('confirmed intake is measured once after acknowledgement, including a successful retry recovery', async () => {
+  const page = await submission();
+  assert.equal(page.measured.filter(event => event.name === 'bookingConfirmed').length, 1);
+  assert.equal(page.measured.filter(event => event.name === 'intakeSubmitted').length, 1);
+  assert.ok(page.measured.some(event => event.name === 'bookingStep' && event.args[1] === 'booking_confirmed'));
+  assert.match(page.assigned(), /^\/appointment.html\?booking=/);
+  await page.window.SafeNotarizeScheduled.submit(page.el('booking-form'));
+  assert.equal(page.measured.filter(event => event.name === 'bookingConfirmed').length, 1);
+  assert.equal(page.requests.filter(request => request.url.endsWith('/book')).length, 1);
+  assert.doesNotMatch(JSON.stringify(page.measured), /11111111|aaaa|access|purchase|transaction|@/);
+  const stored = storedAppointment();
+  const draft = JSON.parse(stored.get('sn_scheduled_v1_draft')); draft.submitted = true;
+  stored.set('sn_scheduled_v1_draft', JSON.stringify(draft));
+  const recovered = await render('/book.html?flow=scheduled_v1&document_source=own', { enabled: true, storage: stored, analytics: true,
+    respond: url => url.includes('/slots?') ? { slots: [] } : { id: syntheticId, confirmed: true, state: 'confirmed' } });
+  await recovered.window.SafeNotarizeScheduled.submit(recovered.el('booking-form'));
+  assert.equal(recovered.measured.filter(event => event.name === 'bookingConfirmed').length, 1);
+  assert.equal(recovered.requests.some(request => request.url.endsWith('/book')), false);
+});
+
+test('pending, failed and mismatched responses cannot count as confirmed bookings', async () => {
+  for (const options of [{ result: { id: syntheticId, confirmed: false, state: 'creating' } },
+    { result: { id: '22222222-2222-4222-8222-222222222222', confirmed: true, state: 'confirmed' } }, { fail: true }]) {
+    const page = await submission(options);
+    assert.equal(page.measured.filter(event => ['bookingConfirmed', 'intakeSubmitted'].includes(event.name)).length, 0);
+  }
+});
+
+test('absent or blocked Analytics never prevents a confirmed appointment redirect', async () => {
+  for (const analytics of [false, 'throws']) {
+    const page = await submission({ analytics });
+    assert.match(page.assigned(), /^\/appointment.html\?booking=/);
+    assert.equal(page.messages.some(message => message[0] === 'error'), false);
+  }
+});
+
+test('private appointment joins accept only the existing BlueNotary host and offer help after the start time', async () => {
+  const access = 'a'.repeat(64);
+  const flatten = element => [element, ...element.children.filter(child => child instanceof Element).flatMap(flatten)];
+  for (const joinUrl of ['https://app.bluenotary.us/session/synthetic', 'javascript:alert(1)',
+    'https://app.bluenotary.us.evil.test/session/synthetic', 'https://user@app.bluenotary.us/session/synthetic']) {
+    const page = await render('/appointment.html?booking=' + syntheticId, { enabled: true,
+      storage: new Map([['sn_scheduled_access_' + syntheticId, JSON.stringify(access)]]),
+      respond: () => ({ id: syntheticId, confirmed: true, state: 'confirmed', totalCents: 2500,
+        paidCents: 0, refundedCents: 0, balanceCents: 2500, startTime: new Date(Date.now() - 60000).toISOString(),
+        timeZone: 'America/New_York', joinUrl }) });
+    const links = flatten(page.el('appointment-details')).filter(element => element.tag === 'a');
+    if (joinUrl === 'https://app.bluenotary.us/session/synthetic') {
+      const join = links.find(link => link.textContent === 'Join your session');
+      assert.equal(join.href, joinUrl); assert.equal(join.referrerPolicy, 'no-referrer'); assert.equal(join.rel, 'noopener noreferrer');
+    } else {
+      assert.equal(links.some(link => link.textContent === 'Join your session'), false);
+      assert.ok(links.some(link => link.href === 'tel:+14074942083'));
+    }
+    assert.equal(page.measured.length, 0);
+  }
 });

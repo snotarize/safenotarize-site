@@ -37,7 +37,7 @@ for (const [path, type] of pages) {
     }
     // Cards retain the short, scannable feature copy requested by the user.
     for (const list of html.matchAll(/class="sn-service-highlights">([\s\S]*?)<\/ul>/g)) {
-      for (const item of list[1].matchAll(/<li>([^<]+)<\/li>/g)) assert.ok(item[1].split(/\s+/).length <= 4);
+      for (const item of list[1].matchAll(/<li>([^<]+)<\/li>/g)) assert.ok(item[1].split(/\s+/).filter(word => word !== '·').length <= 4);
     }
   });
 }

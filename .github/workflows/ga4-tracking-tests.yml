@@ -25,6 +25,10 @@ on:
       - assets/premium/premium.css
       - premium.html
       - assets/ga4-tracking.js
+      - assets/scheduled.js
+      - schedule.html
+      - appointment.html
+      - sw.js
       - assets/visitor-journey.js
       - assets/visitor-journey.css
       - assets/google-ads-tag.js
