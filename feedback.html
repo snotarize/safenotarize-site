@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://safenotarize-phase-c-premium-production.karlberryj.workers.dev; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="sn-feedback-revision" content="scheduled-feedback-20261217-v1">
+  <title>Your feedback | SafeNotarize</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/assets/feedback.css?v=20261217-v1">
+  <script src="/assets/feedback.js?v=20261217-v1" defer></script>
+</head>
+<body>
+  <header class="feedback-header"><div><a href="/" class="feedback-brand" aria-label="SafeNotarize home"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="13"/><path d="m12 20 5 5 11-11"/></svg>SafeNotarize</a><a class="feedback-phone" href="tel:+14074942083">(407) 494-2083</a></div></header>
+  <main class="feedback-shell">
+    <section class="feedback-card" aria-labelledby="feedback-title">
+      <p class="feedback-eyebrow">Your scheduled appointment</p>
+      <h1 id="feedback-title">How did we do?</h1>
+      <p class="feedback-intro">We'd appreciate your honest feedback. Sharing it publicly is your choice.</p>
+      <p id="feedback-status" role="status" aria-live="polite">Checking your private link…</p>
+      <form id="feedback-form" hidden>
+        <fieldset class="feedback-rating"><legend>Rating <span>(optional)</span></legend><div>
+          <label><input type="radio" name="rating" value="1"><span>1</span></label>
+          <label><input type="radio" name="rating" value="2"><span>2</span></label>
+          <label><input type="radio" name="rating" value="3"><span>3</span></label>
+          <label><input type="radio" name="rating" value="4"><span>4</span></label>
+          <label><input type="radio" name="rating" value="5"><span>5</span></label>
+        </div><p>1 = poor · 5 = excellent</p></fieldset>
+        <label class="feedback-label" for="feedback-comment">Your feedback</label>
+        <textarea id="feedback-comment" name="feedback" rows="3" minlength="3" maxlength="1000" required aria-describedby="feedback-private-note" placeholder="What went well, or what could we improve?"></textarea>
+        <p class="feedback-hint" id="feedback-private-note">Please leave out document details, ID numbers, and contact information.</p>
+        <label class="feedback-consent"><input id="feedback-consent" type="checkbox" name="consent"><span>SafeNotarize may display my feedback and chosen display name on its website and service pages.<small>Optional. Leave unchecked to keep your feedback private.</small></span></label>
+        <div id="feedback-display" hidden><label class="feedback-label" for="feedback-name">Display name <span>(optional)</span></label><input id="feedback-name" name="displayName" type="text" maxlength="50" autocomplete="off" placeholder="First name and last initial"><p class="feedback-hint">Leave blank to appear as “SafeNotarize customer.”</p></div>
+        <button class="feedback-submit" id="feedback-submit" type="submit">Send feedback</button>
+      </form>
+      <div id="feedback-received" hidden><div class="feedback-check" aria-hidden="true">✓</div><h2>Thank you for your feedback.</h2><p id="feedback-saved-note"></p></div>
+      <button id="feedback-private" class="feedback-secondary" type="button" hidden>Keep my feedback private</button>
+      <button id="feedback-opt-out" class="feedback-text-button" type="button" hidden>Stop feedback emails</button>
+      <noscript><p>Please enable JavaScript to use your private feedback link. You can also email <a href="mailto:info@safenotarize.com">info@safenotarize.com</a>.</p></noscript>
+    </section>
+    <p class="feedback-footer">No login required. <a href="/privacy.html#customer-feedback">Privacy</a> · <a href="mailto:info@safenotarize.com">Contact Berry</a></p>
+  </main>
+</body>
+</html>
