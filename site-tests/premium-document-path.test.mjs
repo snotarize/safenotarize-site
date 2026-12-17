@@ -219,7 +219,7 @@ for(const lang of ['en','ht']){
     assert.equal(preselected['[data-sn-service-choice]'].children[1].children.at(-1).getAttribute('aria-pressed'),'true');
   });
 
-  test('all '+lang+' library creators carry the selected service through the shared PDF handoff',async()=>{
+  test('all '+lang+' library creators return to both choices with the staged PDF',async()=>{
     const path='/documents/library'+suffix+'.html';
     const html=read(path.slice(1));
     assert.match(html,/<script src="\/assets\/premium\/services\.js\?v=20261215-clock-v2" defer><\/script>/);
@@ -269,14 +269,14 @@ for(const lang of ['en','ht']){
         });
         await window.SafeNotarizeDocumentHandoff.stage(new Blob(['%PDF fixture']),type+'.pdf',type);
         const checkout=new URL(next.href);
-        assert.equal(checkout.pathname,service==='premium'?'/premium.html':'/book'+suffix+'.html');
-        assert.equal(checkout.searchParams.get('document_ready'),service==='premium'?null:'1');
-        assert.equal(checkout.searchParams.get('service'),service);
+        assert.equal(checkout.pathname,'/start'+suffix+'.html');
+        assert.equal(checkout.searchParams.has('document_ready'),false);
+        assert.equal(checkout.searchParams.has('service'),false);
         assert.equal(checkout.searchParams.get('document_source'),'library');
         assert.equal(checkout.searchParams.get('document_type'),type);
-        assert.equal(checkout.searchParams.get('lang'),service==='premium'&&ht?'ht':null);
+        assert.equal(checkout.searchParams.get('lang'),ht?'ht':null);
         assert.equal(checkout.href.includes(token),false);
-        assert.equal(back.href,library.href);
+        assert.equal(new URL(back.href).pathname,path);
         const api=renderServices(checkout.href,{window:{SN_PREMIUM:config,SafeNotarizeDocumentHandoff:window.SafeNotarizeDocumentHandoff}});
         const context=api.documentContext();
         assert.equal(context.source,'library');
@@ -317,7 +317,7 @@ test('scheduled booking remains usable when on-demand is unavailable',()=>{
   assert.equal(book.pathname,'/schedule.html');
   assert.equal(book.searchParams.get('service'),'regular');
   assert.equal(book.searchParams.get('document_source'),'own');
-  assert.equal(anchorHref(html,'need-btn'),'/documents/library.html?service=regular');
+  assert.equal(anchorHref(html,'need-btn'),'/documents/library.html');
 });
 
 test('daytime checkout configuration accepts a zero surcharge while rejecting negative or inconsistent prices', () => {

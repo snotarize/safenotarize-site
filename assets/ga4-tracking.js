@@ -13,7 +13,7 @@
   if (!document.querySelector('script[src*="/assets/visitor-journey.js"]')) {
     const journey = document.createElement('script');
     journey.async = true;
-    journey.src = '/assets/visitor-journey.js?v=20261215-scheduled';
+    journey.src = '/assets/visitor-journey.js?v=20261217-choices';
     journey.referrerPolicy = 'no-referrer';
     document.head.append(journey);
   }
@@ -141,7 +141,7 @@
         return;
       }
       if (!origins.has(next.origin)) return;
-      const target = /^\/start(?:-ht)?(?:\.html)?$/.test(next.pathname) ? 'start'
+      const target = /^\/start(?:-ht|-fr)?(?:\.html)?$/.test(next.pathname) ? 'start'
         : /^\/schedule(?:\.html)?$/.test(next.pathname) ? 'scheduled_booking'
         : /^\/book(?:-ht)?(?:\.html)?$/.test(next.pathname) ? 'standard_booking'
         : /^\/premium(?:\.html)?$/.test(next.pathname) ? 'premium_booking'

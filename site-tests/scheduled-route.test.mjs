@@ -119,9 +119,9 @@ test('an existing legacy order is not redirected or recreated while scheduling i
   assert.equal(page.assigned(), undefined); assert.equal(page.requests.length, 0);
 });
 
-test('new Standard visitors still go to scheduling when its server is unavailable', async () => {
+test('new visitors still see both choices when the scheduling server is unavailable', async () => {
   const page = await render('/book.html?service=regular&document_ready=1');
-  assert.equal(new URL(page.assigned()).pathname, '/schedule.html');
+  assert.equal(new URL(page.assigned()).pathname, '/start.html');
   assert.equal(page.requests.length, 0);
 });
 
@@ -138,17 +138,18 @@ test('a missing scheduling client never submits a new form to the old automation
   }
 });
 
-test('enabling scheduling preserves the existing instant route for a saved document', async () => {
+test('a legacy instant entry returns to the choice page with its saved document', async () => {
   const page = await render('/book.html?service=premium&document_source=library&document_type=child-travel-consent', { enabled: true });
   assert.equal(page.window.SafeNotarizeScheduled.active(), false);
-  assert.equal(page.assigned(), undefined);
+  assert.equal(new URL(page.assigned()).pathname, '/start.html');
+  assert.equal(new URL(page.assigned()).searchParams.get('document_source'), 'library');
   assert.equal(page.requests.length, 0);
 });
 
-test('enabled scheduling sends a new Standard entry through the picker while preserving the saved-document context', async () => {
+test('an unconfirmed legacy entry shows both options while preserving document and click context', async () => {
   const page = await render('/book.html?service=regular&document_source=library&document_type=child-travel-consent&gclid=fixture-click-123', { enabled: true });
   const next = new URL(page.assigned());
-  assert.equal(next.pathname, '/schedule.html'); assert.equal(next.searchParams.get('document_source'), 'library');
+  assert.equal(next.pathname, '/start.html'); assert.equal(next.searchParams.has('service'), false); assert.equal(next.searchParams.get('document_source'), 'library');
   assert.equal(next.searchParams.get('document_type'), 'child-travel-consent'); assert.equal(next.searchParams.get('gclid'), 'fixture-click-123');
 });
 

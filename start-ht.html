@@ -16,13 +16,14 @@
 <link rel="icon" href="/favicon-32x32.png" type="image/png"/>
 <link rel="stylesheet" href="/assets/premium/premium.css?v=20261208-choices"/>
 <link rel="stylesheet" href="/assets/start-landing.css?v=20261215-choice-v2"/>
-<script src="/assets/service-choice-links.js?v=2026121501" defer></script>
-<script src="/assets/ga4-tracking.js?v=20261215-scheduled-v2" defer></script>
+<script src="/assets/service-choice-links.js?v=20261217-choices" defer></script>
+<script src="/assets/ga4-tracking.js?v=20261217-choices" defer></script>
 <script src="/assets/order-attribution.js?v=2026121501" defer></script>
 <script src="/assets/service-hours.js?v=2026121501" defer></script>
-<script src="/assets/scheduled-route.js?v=20261215-v1" defer></script>
+<script src="/assets/scheduled-route.js?v=20261217-choices" defer></script>
+<link rel="stylesheet" href="/assets/conversion-choices.css?v=20261217-choices">
 </head>
-<body class="sn-start-landing">
+<body class="sn-start-landing sn-choice-page">
 <a class="sn-skip" href="#services">Ale nan chwa sèvis yo</a>
 <header class="sn-landing-header">
   <div class="sn-shell">
@@ -42,29 +43,30 @@
         <p class="sn-lead">Rankontre yon notè pa videyo sou telefòn oswa òdinatè ou, siyen, epi resevwa PDF notarye ou pa imèl.</p>
       </section>
       <section class="sn-booking-panel" id="services" aria-labelledby="sn-choice-title">
-        <ul class="sn-trust" aria-label="Sa ki nan sèvis la"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M6 16c.7-2 5.3-2 6 0m3-7h3m-3 4h3"/></svg><span>Verifikasyon pyès idantite</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="12" height="14" rx="3"/><path d="m15 10 6-4v12l-6-4"/></svg><span>Videyo an dirèk</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14h8m-8 4h5"/></svg><span>PDF notarye</span></li></ul>
+        
         <h2 class="sn-choice-heading" id="sn-choice-title">Chwazi sèvis ou</h2>
-        <p class="sn-choice-intro">Siyatè Ozetazini ak aletranje yo byenvini.</p>
+        
         <div class="sn-service-options sn-direct-services" data-sn-service-choice data-sn-direct-services>
-          <article class="sn-service-card" data-sn-service="regular">
-            <h3>Pran randevou ak notè ou</h3>
-            <p class="sn-service-price">Apati <strong>$25</strong></p>
-            <ul class="sn-service-highlights"><li>1 siyatè · 2 so</li><li>Chwazi yon lè</li><li>Peye kounye a oswa pita</li></ul>
-            <p class="sn-service-rate">Entènasyonal apati $35</p>
-            <a class="sn-service-action" id="have-btn" data-sn-choice-service="regular" data-sn-choice-document="own" href="/schedule.html?service=regular&amp;document_source=own&amp;document_ready=1&amp;lang=ht">Pran randevou ak notè ou</a>
-            <a class="sn-service-template" id="need-btn" data-sn-choice-service="regular" data-sn-choice-document="template" href="/documents/library-ht.html?service=regular">Gade modèl yo</a>
-          </article>
           <article class="sn-service-card" data-sn-service="premium">
             <h3>Notarize kounye a</h3>
             <p class="sn-service-price">Apati <strong>$25</strong></p>
             <p class="sn-service-rate">$25 pandan lè sèvis yo · $30 andeyò lè sa yo</p>
-            <ul class="sn-service-highlights"><li>1 siyatè · 1 so</li><li>Aksè ak rezo 24/7</li><li>Rezèv tanporè sou kat</li></ul>
-            <a class="sn-service-action" data-sn-choice-service="premium" data-sn-choice-document="own" href="/premium.html?service=premium&amp;document_source=own&amp;lang=ht">Kòmanse sou demann</a>
-            <a class="sn-service-template" data-sn-choice-service="premium" data-sn-choice-document="template" href="/documents/library-ht.html?service=premium">Gade modèl yo</a>
+            <ul class="sn-service-highlights"><li>1 siyatè · 1 so</li><li>Aksè ak rezo 24/7</li></ul>
+            <a class="sn-service-action" data-sn-choice-service="premium" data-sn-choice-document="own" href="/premium.html?service=premium&amp;document_source=own&amp;lang=ht">Notarize kounye a</a>
           </article>
-          <p class="sn-service-hours"><strong>Lè Estanda · Lè Lès Etazini</strong><span>Lendi–vandredi 9 AM–8 PM · Samdi 10 AM–5 PM</span><span data-sn-standard-availability></span></p>
+          <article class="sn-service-card" data-sn-service="regular">
+            <h3>Pran randevou ak notè ou</h3>
+            <p class="sn-service-price">Apati <strong>$25</strong></p>
+            <ul class="sn-service-highlights"><li>1 siyatè · 2 so</li><li>Peye kounye a oswa pita</li></ul>
+            <p class="sn-service-rate">Entènasyonal apati $35</p>
+            <a class="sn-service-action" id="have-btn" data-sn-choice-service="regular" data-sn-choice-document="own" href="/schedule.html?service=regular&amp;document_source=own&amp;document_ready=1&amp;lang=ht">Chwazi yon lè</a>
+          </article>
+          <p class="sn-service-hours"><strong>Lè Estanda · Lè Lès Etazini</strong><span>Lendi–vandredi 9 AM–8 PM · Samdi 10 AM–5 PM</span></p>
           <details class="sn-service-add-ons"><summary>Gade pri sèvis anplis</summary><table><thead><tr><th scope="col">Sèvis anplis</th><th scope="col">Estanda</th><th scope="col">Sou demann 24/7</th></tr></thead><tbody><tr><th scope="row">Siyatè anplis</th><td>$10</td><td>$10</td></tr><tr><th scope="row">So anplis</th><td>$5</td><td>$10</td></tr><tr><th scope="row">Temwen</th><td>$15</td><td>$15</td></tr></tbody></table><p>Pri temwen estanda a aplike pou temwen SafeNotarize bay.</p></details>
         </div>
+<p class="sn-choice-library" data-sn-choice-heading><a class="sn-service-template" id="need-btn" href="/documents/library-ht.html">Gade modèl yo</a></p>
+<ul class="sn-trust" aria-label="Sa ki nan sèvis la"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M6 16c.7-2 5.3-2 6 0m3-7h3m-3 4h3"/></svg><span>Verifikasyon pyès idantite</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="12" height="14" rx="3"/><path d="m15 10 6-4v12l-6-4"/></svg><span>Videyo an dirèk</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14h8m-8 4h5"/></svg><span>PDF notarye</span></li></ul>
+<p class="sn-choice-intro">Siyatè Ozetazini ak aletranje yo byenvini.</p>
       </section>
       <div class="sn-proof">
         <p class="sn-common"><strong>Pou dokiman ou bezwen chak jou</strong> Afidavi · Pwokirasyon · Otorizasyon vwayaj</p>

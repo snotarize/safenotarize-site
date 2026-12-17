@@ -1,0 +1,37 @@
+name: Verify conversion paths and mobile choices
+on:
+  pull_request:
+    paths:
+      - '**.html'
+      - 'assets/**'
+      - 'site-tests/**'
+      - '.github/workflows/conversion-mobile.yml'
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install browser test dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sn-choice-browser" --no-save --no-package-lock playwright@1.56.1
+          "$RUNNER_TEMP/sn-choice-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Check real mobile and desktop layouts
+        env:
+          SN_PLAYWRIGHT_MODULE: ${{ runner.temp }}/sn-choice-browser/node_modules/playwright/index.mjs
+          SN_SCREENSHOTS: ${{ runner.temp }}/sn-choice-screenshots
+        run: node site-tests/browser/conversion-mobile.mjs
+      - name: Save layout screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: conversion-choice-screenshots
+          path: ${{ runner.temp }}/sn-choice-screenshots
+          if-no-files-found: ignore

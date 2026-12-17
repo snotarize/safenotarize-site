@@ -216,7 +216,7 @@
       if (!link) return;
       const next = new URL(link.href, location.href);
       if (!origins.has(next.origin)) return;
-      const target = /^\/start(?:-ht)?\.html$/.test(next.pathname) ? 'start'
+      const target = /^\/start(?:-ht|-fr)?\.html$/.test(next.pathname) ? 'start'
         : /^\/book(?:-ht)?\.html$/.test(next.pathname) ? 'standard_booking'
         : next.pathname === '/premium.html' ? 'premium_booking'
         : /^\/documents\/library(?:-ht)?\.html$/.test(next.pathname) ? 'document_library'
@@ -225,7 +225,7 @@
     } catch {}
   }, { capture: true });
 
-  const bookingPage = /^\/(?:start(?:-ht)?|book(?:-ht)?|premium)\.html$/.test(path);
+  const bookingPage = /^\/(?:start(?:-ht|-fr)?|book(?:-ht)?|premium)\.html$/.test(path);
   if (!bookingPage || !document.body?.append) return;
   const ht = document.documentElement.lang === 'ht' || new URLSearchParams(location.search).get('lang') === 'ht';
   const copy = ht ? {

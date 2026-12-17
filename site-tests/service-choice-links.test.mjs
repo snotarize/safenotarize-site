@@ -23,7 +23,7 @@ function render(path, { lang = 'en', blockedMeasurement = false, pageType = '' }
   } }, SafeNotarizeAnalytics: { documentChoiceSelected: (...args) => observations.push(['document', ...args]) } };
   runInNewContext(source, {
     window, location: new URL(path, origin), URL, URLSearchParams,
-    document: { documentElement: { lang }, body: { getAttribute: () => pageType }, querySelectorAll: () => links }
+    document: { documentElement: { lang }, body: { getAttribute: () => pageType }, querySelectorAll: selector => selector === '.sn-choice-library a' ? [] : links }
   });
   return { links, observations };
 }
@@ -113,10 +113,12 @@ test('all service entry pages expose working native choices without remote confi
   for (const path of ['start.html', 'florida-start.html', 'start-ht.html']) {
     const html = read(path);
     assert.match(html, /data-sn-direct-services/);
+    assert.match(html, /class="sn-choice-library"/);
+    assert.match(html, /id="need-btn" href="\/documents\/library/);
     assert.doesNotMatch(html, /phase-c\/config\.js|assets\/premium\/services\.js|sn-start-fallback/);
     for (const service of ['regular', 'premium']) {
       assert.match(html, new RegExp('data-sn-choice-service="' + service + '" data-sn-choice-document="own" href="/'));
-      assert.match(html, new RegExp('data-sn-choice-service="' + service + '" data-sn-choice-document="template" href="/documents/library'));
+
     }
   }
 });
