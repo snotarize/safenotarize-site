@@ -25,12 +25,12 @@
     check: 'N ap verifye sesyon an ak peman an…'
   } : {
     title: 'Your notarized document',
-    waiting: 'We’re waiting for OneNotary to confirm your session is complete.',
+    waiting: 'Confirming your completed session. This page will update automatically.',
     payment: 'Confirm your final total on Stripe. We’ll release the original card hold after payment.',
     paid: 'Payment confirmed. Your notarized document is ready.',
     review: 'SafeNotarize is reviewing the session or payment.',
-    resume: 'Open this page from your OneNotary session to continue.',
-    reopen: 'Open this page in the same browser tab where you started your session.',
+    resume: 'Use the secure link in your SafeNotarize email to continue.',
+    reopen: 'Use your original SafeNotarize email link to continue.',
     retry: 'We couldn’t check the status right now. Try again.',
     refresh: 'Check status',
     pay: 'Pay final total',
@@ -51,6 +51,7 @@
   const pay = byId('premium-final-pay');
   const refresh = byId('premium-final-refresh');
   const downloads = byId('premium-downloads');
+  const readyIcon = byId('premium-complete-icon');
   byId('premium-complete-heading').textContent = text.title;
   refresh.textContent = text.refresh;
   const config = window.SafeNotarizePremium?.settings();
@@ -110,16 +111,31 @@
   }
 
   function showTotal(info) {
-    if (!Number.isSafeInteger(info.amount)) return;
-    const pricing = config.pricing;
-    const base = live ? [[text.notarization, pricing.notarization], [text.service, pricing.service]]
-      : [[text.base, pricing.base]];
-    const rows = [
-      ...base,
-      [text.signers, (info.signers - 1) * pricing.additionalSigner],
-      [text.stamps, (info.stamps - 1) * pricing.additionalStamp],
-      [text.witnesses, info.witnesses * pricing.witness]
-    ].filter(([, amount]) => amount > 0);
+    breakdown.hidden = true;
+    if (!Number.isSafeInteger(info.amount) || info.amount <= 0) return;
+    // The final invoice carries the order's saved quote. The current clock or
+    // public checkout configuration must never reprice an existing receipt.
+    const pricing = info.pricing;
+    const validPricing = pricing && ['base', 'additionalSigner', 'additionalStamp', 'witness']
+      .every(key => Number.isSafeInteger(pricing[key]) && pricing[key] > 0);
+    const validCounts = Number.isSafeInteger(info.signers) && info.signers >= 1 &&
+      Number.isSafeInteger(info.stamps) && info.stamps >= 1 &&
+      Number.isSafeInteger(info.witnesses) && info.witnesses >= 0;
+    let rows = [];
+    if (validPricing && validCounts) {
+      const items = [
+        [text.notarization, pricing.base],
+        [text.signers, (info.signers - 1) * pricing.additionalSigner],
+        [text.stamps, (info.stamps - 1) * pricing.additionalStamp],
+        [text.witnesses, info.witnesses * pricing.witness]
+      ];
+      if (items.every(([, amount]) => Number.isSafeInteger(amount) && amount >= 0) &&
+          items.reduce((sum, [, amount]) => sum + amount, 0) === info.amount) {
+        rows = items.filter(([, amount]) => amount > 0);
+      }
+    }
+    // Older API replies may omit pricing. Show their verified total without
+    // inventing a base price or a separate delivery fee.
     rows.push([text.total, info.amount]);
     breakdown.replaceChildren();
     for (const [label, amount] of rows) {
@@ -134,7 +150,10 @@
 
   async function showDocuments() {
     const { documents } = await request('/delivery/list');
-    if (!documents.length) throw Error('documents_unavailable');
+    if (!Array.isArray(documents) || !documents.length ||
+        documents.some(doc => !/^[a-f0-9-]{36}$/i.test(doc?.id || ''))) {
+      throw Error('documents_unavailable');
+    }
     downloads.replaceChildren();
     documents.forEach((doc, index) => {
       const filename = 'safenotarize-notarized-' + (index + 1) + '.pdf';
@@ -183,12 +202,15 @@
     clearTimeout(timer);
     busy = true;
     refresh.disabled = true;
+    let documentsReady = false;
     try {
       const info = await request('/final/status');
       showTotal(info);
       pay.hidden = info.state !== 'payment_required';
+      if (info.state !== 'paid') downloads.replaceChildren();
       if (info.state === 'paid') {
         await showDocuments();
+        documentsReady = true;
         const stored = JSON.parse(sessionStorage.getItem('sn_premium_order_v2') || 'null');
         if (stored?.id === order.id && sessionStorage.getItem('sn_premium_access_' + order.id)) {
           sessionStorage.removeItem('sn_premium_order_v2');
@@ -204,11 +226,15 @@
         if (++attempts < 40) timer = setTimeout(check, 6000);
       }
     } catch {
+      pay.hidden = true;
+      downloads.replaceChildren();
       status.textContent = text.retry;
     } finally {
       busy = false;
       refresh.hidden = false;
       refresh.disabled = false;
+      refresh.textContent = documentsReady && !ht ? 'Refresh download link' : text.refresh;
+      if (readyIcon) readyIcon.hidden = !documentsReady;
     }
   }
 
@@ -238,3 +264,4 @@
   });
   check();
 })();
+
