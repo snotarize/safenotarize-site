@@ -25,6 +25,9 @@ try{
   for(const path of ['start.html','start-ht.html','start-fr.html','florida-start.html','florida-affidavit-notary.html','florida-power-of-attorney-notary.html','florida-travel-consent-notary.html','french-notary-booking.html']){
    await page.goto(origin+'/'+path,{waitUntil:'domcontentloaded'});
    await page.waitForTimeout(100);
+   // Inspect live DOM after route enhancements, not just the static HTML.
+   const sectionLinks=await page.locator('a.sn-skip, .sn-landing-header a[href]').evaluateAll(nodes=>nodes.filter(n=>n.classList.contains('sn-skip')||['How it works','Questions','Kijan sa mache','Kesyon'].includes(n.textContent.trim())).map(n=>({text:n.textContent.trim(),href:n.getAttribute('href')})));
+   for(const link of sectionLinks){assert.match(link.href,/^#(?:services|how-it-works|faq)$/);assert.equal(await page.locator(link.href).count(),1,path+' '+link.text);}
    const m=await page.evaluate(()=>{
     const rect=selector=>{const el=document.querySelector(selector),r=el.getBoundingClientRect(),style=getComputedStyle(el);return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height,visible:style.display!=='none'&&style.visibility!=='hidden'}};
     return {now:rect('[data-sn-choice-service="premium"]'),scheduled:rect('[data-sn-choice-service="regular"]'),hours:rect('.sn-service-hours'),extras:rect('.sn-service-add-ons summary'),scrollWidth:document.documentElement.scrollWidth};
