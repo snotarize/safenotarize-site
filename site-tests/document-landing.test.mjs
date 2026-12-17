@@ -30,7 +30,8 @@ for (const [path, type] of pages) {
     const href = shared.match(/href="([^"]+)"/)[1];
     const template = new URL(href.replaceAll('&amp;', '&'), 'https://safenotarize.com');
     assert.equal(template.searchParams.has('service'), false);
-    assert.equal(template.pathname, type === 'power-of-attorney' ? '/documents/library.html' : '/documents/create.html');
+    assert.equal(template.pathname, type === 'power-of-attorney' ? '/' : '/documents/create.html');
+    if (type === 'power-of-attorney') assert.equal(template.hash, '#before-you-start');
     if (type !== 'power-of-attorney') assert.equal(template.searchParams.get('type'), type);
     // Cards retain the short, scannable feature copy requested by the user.
     for (const list of html.matchAll(/class="sn-service-highlights">([\s\S]*?)<\/ul>/g)) {

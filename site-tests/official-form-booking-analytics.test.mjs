@@ -235,7 +235,7 @@ test('English and Kreyòl vehicle guides load tracking and carry the document ty
   for (const page of [vehicleGuide, '/documents/ht/vehicle-release-authorization.html']) {
     const html = read(page.slice(1));
     assert.match(html, /src="\/assets\/official-forms\/booking-analytics\.js\?v=2"/);
-    const ownPdfLinks = [...html.matchAll(/href="(\/book(?:-ht)?\.html\?[^\"]*document_source=own[^\"]*)"/g)];
+    const ownPdfLinks = [...html.matchAll(/href="(\/start(?:-ht)?\.html\?[^\"]*document_source=own[^\"]*)"/g)];
     assert.ok(ownPdfLinks.length > 0);
     assert.ok(ownPdfLinks.every(([, href]) => new URL(href.replaceAll('&amp;', '&'), origin)
       .searchParams.get('document_type') === 'vehicle-release'));

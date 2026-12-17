@@ -30,6 +30,7 @@ test('public links do not silently choose scheduled intake or a calendar',()=>{
  for(const file of allHtml()){
   const html=readFileSync(file,'utf8');
   for(const m of html.matchAll(/<a\b[^>]*href=(["'])([^"']+)\1[^>]*>[\s\S]*?<\/a>/gi)){
+   if(m[2].includes('${'))continue;
    const url=new URL(m[2].replaceAll('&amp;','&'),origin+'/'+file.slice(root.length+1));
    if(!['safenotarize.com','www.safenotarize.com'].includes(url.hostname))continue;
    if(url.searchParams.has('order_id')||url.searchParams.get('flow')==='scheduled_v1')continue;
@@ -42,6 +43,7 @@ test('every local anchor target exists in the deployed source tree',()=>{
  for(const file of allHtml()){
   const html=readFileSync(file,'utf8');
   for(const m of html.matchAll(/<a\b[^>]*href=(["'])([^"']+)\1/gi)){
+   if(m[2].includes('${'))continue;
    const url=new URL(m[2].replaceAll('&amp;','&'),origin+'/'+file.slice(root.length+1));
    if(!['safenotarize.com','www.safenotarize.com'].includes(url.hostname))continue;
    let path=decodeURIComponent(url.pathname);

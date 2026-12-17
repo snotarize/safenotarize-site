@@ -18,7 +18,7 @@
   // Shared template links also retain language, arranging-contact intent and attribution.
   for (const link of document.querySelectorAll('.sn-choice-library a')) {
     const next = new URL(link.href, location.origin);
-    if (next.origin !== location.origin) continue;
+    if (next.origin !== location.origin || !/^\/documents\/(?:library|create)/.test(next.pathname)) continue;
     next.searchParams.delete('service');
     for (const key of ['lang', 'booking_type', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'gclid', 'gbraid', 'wbraid']) {
       const value = key === 'lang' ? (ht ? 'ht' : fr ? 'fr' : '') : params.get(key);
