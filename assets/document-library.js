@@ -1,4 +1,4 @@
-import { documentBookingUrl, selectedService } from './document-service-links.js?v=2';
+import { documentBookingUrl, selectedService } from './document-service-links.js?v=20261217-choices';
 
 const catalog = document.getElementById('document-catalog');
 const language = document.documentElement.lang;
@@ -54,11 +54,11 @@ document.addEventListener('keydown', event => {
   mobileMenu.querySelector('summary').focus();
 });
 
-if (selectedService) {
-  for (const link of catalog.querySelectorAll('a[href^="/book.html?"], a[href^="/book-ht.html?"]')) {
+{
+  for (const link of catalog.querySelectorAll('a[href^="/start"], a[href^="/book.html?"], a[href^="/book-ht.html?"]')) {
     const { searchParams } = new URL(link.href);
-    if (searchParams.get('document_source') !== 'own') continue;
-    link.href = documentBookingUrl({ language, documentSource: 'own', documentType: searchParams.get('document_type') });
+    if (!['own', 'official'].includes(searchParams.get('document_source'))) continue;
+    link.href = documentBookingUrl({ language, documentSource: searchParams.get('document_source'), documentType: searchParams.get('document_type') });
   }
 }
 

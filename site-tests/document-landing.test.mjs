@@ -26,15 +26,13 @@ for (const [path, type] of pages) {
       assert.equal(next.searchParams.get('document_type'), type);
       assert.equal(next.searchParams.get('document_source'), 'own');
     }
-    const templateLinks = [...html.matchAll(/data-sn-choice-service="(regular|premium)" data-sn-choice-document="template" href="([^"]+)"/g)];
-    assert.equal(templateLinks.length, type === 'power-of-attorney' ? 0 : 2);
-    for (const [, service, href] of templateLinks) {
-      const next = new URL(href.replaceAll('&amp;', '&'), 'https://safenotarize.com');
-      assert.equal(next.pathname, '/documents/create.html');
-      assert.equal(next.searchParams.get('type'), type);
-      assert.equal(next.searchParams.get('service'), service);
-      assert.match(read('documents/create.html'), new RegExp(`['"]${type}['"]`));
-    }
+    const shared = html.match(/class="sn-choice-library"[^>]*>([\s\S]*?)<\/p>/)[1];
+    const href = shared.match(/href="([^"]+)"/)[1];
+    const template = new URL(href.replaceAll('&amp;', '&'), 'https://safenotarize.com');
+    assert.equal(template.searchParams.has('service'), false);
+    assert.equal(template.pathname, type === 'power-of-attorney' ? '/' : '/documents/create.html');
+    if (type === 'power-of-attorney') assert.equal(template.hash, '#before-you-start');
+    if (type !== 'power-of-attorney') assert.equal(template.searchParams.get('type'), type);
     // Cards retain the short, scannable feature copy requested by the user.
     for (const list of html.matchAll(/class="sn-service-highlights">([\s\S]*?)<\/ul>/g)) {
       for (const item of list[1].matchAll(/<li>([^<]+)<\/li>/g)) assert.ok(item[1].split(/\s+/).filter(word => word !== '·').length <= 4);

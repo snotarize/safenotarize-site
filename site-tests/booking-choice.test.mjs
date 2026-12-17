@@ -11,7 +11,7 @@ for (const suffix of ['', '-ht']) {
     assert.match(html, /data-sn-direct-services/);
     const bootstrap = html.match(/<script id="sn-booking-view">([\s\S]*?)<\/script>/)[1];
     for (const [search, expected] of [['', 'choice'], ['?document_ready=1&document_source=library', 'choice'],
-      ['?service=regular&document_ready=1', 'intake'], ['?service=premium', 'choice'],
+      ['?service=regular&document_ready=1', 'choice'], ['?service=regular&flow=scheduled_v1', 'intake'], ['?order_id=rec12345678901234', 'intake'], ['?service=premium', 'choice'],
       ['?service=%3Cscript%3Eprivate%3C/script%3E', 'choice']]) {
       const attributes = {};
       runInNewContext(bootstrap, { URLSearchParams, location: { search },
@@ -27,7 +27,7 @@ for (const suffix of ['', '-ht']) {
       assert.equal(target.searchParams.get('service'), service);
     }
     assert.match(html, /width="40" height="40"/);
-    assert.match(html, /data-sn-standard-availability/);
+    assert.match(html, /class="sn-service-hours"/);
   });
 }
 

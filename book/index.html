@@ -1,20 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<meta name="referrer" content="no-referrer">
-  <meta charset="UTF-8">
-  <title>Redirecting...</title>
-
-  <!-- Instant redirect -->
-  <meta http-equiv="refresh" content="0; url=https://safenotarize.com/start.html">
-
-  <script>
-    window.location.replace("https://safenotarize.com/start.html");
-  </script>
-</head>
-<body>
-  <h1>Redirecting to booking...</h1>
-</body>
-</html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Choose your notary service | SafeNotarize</title>
+<script>
+const params=new URLSearchParams(location.search);
+const lang=params.get('lang');
+const next=new URL(lang==='ht'?'/start-ht.html':lang==='fr'?'/start-fr.html':'/start.html',location.origin);
+for(const key of ['document_source','document_type','lang','booking_type','utm_source','utm_medium','utm_campaign','utm_content','gclid','gbraid','wbraid']){
+  const value=params.get(key);
+  if(value&&/^[a-zA-Z0-9_.-]{1,256}$/.test(value)&&!(key==='utm_content'&&/^rec[A-Za-z0-9]+$/.test(value)))next.searchParams.set(key,value);
+}
+location.replace(next.href);
+</script></head><body><h1>Choose your notary service</h1><p><a href="/start.html">Notarize now or schedule a time</a></p></body></html>

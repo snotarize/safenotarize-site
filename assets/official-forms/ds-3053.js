@@ -1,4 +1,4 @@
-import { documentBookingUrl, selectedService } from '../document-service-links.js?v=2';
+import { documentBookingUrl, selectedService } from '../document-service-links.js?v=20261217-choices';
 import { buildConsentPdf, passportDate } from './ds-3053-pdf.js';
 
 const language = new URLSearchParams(location.search).get('lang') === 'ht' ? 'ht' : 'en';

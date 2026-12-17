@@ -1,4 +1,4 @@
-const CACHE_NAME = 'safenotarize-session-v19';
+const CACHE_NAME = 'safenotarize-session-v20';
 const CACHE_PREFIX = 'safenotarize-session-v';
 const APP_SHELL = [
   '/thank-you.html',
@@ -7,6 +7,14 @@ const APP_SHELL = [
   '/safenotarize-icon-512.png'
 ];
 const PROTECTED_WORKFLOW_PATHS = new Set([
+  '/start.html',
+  '/start-ht.html',
+  '/start-fr.html',
+  '/florida-start.html',
+  '/florida-affidavit-notary.html',
+  '/florida-power-of-attorney-notary.html',
+  '/florida-travel-consent-notary.html',
+  '/french-notary-booking.html',
   '/book.html',
   '/upload-ht.html',
   '/thank-you-ht.html',
@@ -51,6 +59,8 @@ self.addEventListener('fetch', event => {
   // Handoff configuration and client code must be fresh, including for installed apps.
   if (url.pathname === '/assets/document-handoff.js' || url.pathname === '/assets/document-handoff-config.js' ||
       url.pathname.startsWith('/assets/premium/') || url.pathname.startsWith('/assets/scheduled') || url.pathname === '/assets/calendar-join.js' || url.pathname.startsWith('/assets/feedback') || url.pathname.startsWith('/assets/customer-testimonials') ||
+      url.pathname === '/assets/service-choice-links.js' || url.pathname === '/assets/document-service-links.js' ||
+      url.pathname === '/assets/conversion-choices.css' || url.pathname === '/assets/start-landing.css' || url.pathname === '/assets/document-library.js' ||
       url.pathname === '/assets/ga4-tracking.js' || url.pathname === '/assets/visitor-journey.js') {
     event.respondWith(fetch(request, {cache:'no-store'}));
     return;

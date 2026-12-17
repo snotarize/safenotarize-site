@@ -275,8 +275,11 @@
   }
   window.SafeNotarizeScheduled = { active: () => active, submit };
 
-  if (isBooking && !active && !params.has('order_id') && params.get('service') !== 'premium') {
-    location.replace(contextUrl('/schedule.html').href); return;
+  if (isBooking && !active && !params.has('order_id')) {
+    const choice = contextUrl(locale === 'ht' ? '/start-ht.html' : locale === 'fr' ? '/start-fr.html' : '/start.html');
+    choice.searchParams.delete('service');
+    choice.searchParams.delete('document_ready');
+    location.replace(choice.href); return;
   }
   if (isPicker) {
     document.documentElement.lang = locale;

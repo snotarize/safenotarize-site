@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile,mkdir} from 'node:fs/promises';
+import {resolve,extname} from 'node:path';
+import {pathToFileURL} from 'node:url';
+const {chromium}=await import(pathToFileURL(process.env.SN_PLAYWRIGHT_MODULE).href);
+const root=process.cwd(),out=process.env.SN_SCREENSHOTS||'/tmp/sn-choice-screenshots';
+await mkdir(out,{recursive:true});
+const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml'};
+const server=createServer(async(req,res)=>{
+ const path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+ const file=resolve(root,'.'+(path.endsWith('/')?path+'index.html':path));
+ if(!file.startsWith(root+'/')){res.writeHead(403).end();return;}
+ try{const body=await readFile(file);res.writeHead(200,{'content-type':mime[extname(file)]||'application/octet-stream'}).end(body);}catch{res.writeHead(404).end();}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const origin='http://127.0.0.1:'+server.address().port;
+const browser=await chromium.launch({headless:true});
+const problems=[],measurements=[];
+try{
+ for(const viewport of [{width:320,height:568},{width:360,height:640},{width:390,height:700},{width:430,height:740},{width:1440,height:900}]){
+  const context=await browser.newContext({viewport});
+  await context.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
+  const page=await context.newPage();
+  for(const path of ['start.html','start-ht.html','start-fr.html','florida-start.html','florida-affidavit-notary.html','florida-power-of-attorney-notary.html','florida-travel-consent-notary.html','french-notary-booking.html']){
+   await page.goto(origin+'/'+path,{waitUntil:'domcontentloaded'});
+   await page.waitForTimeout(100);
+   const m=await page.evaluate(()=>{
+    const rect=selector=>{const el=document.querySelector(selector),r=el.getBoundingClientRect(),style=getComputedStyle(el);return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height,visible:style.display!=='none'&&style.visibility!=='hidden'}};
+    return {now:rect('[data-sn-choice-service="premium"]'),scheduled:rect('[data-sn-choice-service="regular"]'),hours:rect('.sn-service-hours'),extras:rect('.sn-service-add-ons summary'),scrollWidth:document.documentElement.scrollWidth};
+   });
+   measurements.push({path,width:viewport.width,bottom:Math.round(m.extras.bottom)});
+   console.log('CHOICE_MEASUREMENT '+JSON.stringify({path,width:viewport.width,height:viewport.height,bottom:Math.round(m.extras.bottom)}));
+   const bad=Object.entries(m).filter(([k,v])=>k!=='scrollWidth'&&(!v.visible||v.x<0||v.right>viewport.width+1||v.height<1||(viewport.width<=430&&v.bottom>viewport.height)));
+   if(m.scrollWidth>viewport.width+1)bad.push(['horizontalOverflow',m.scrollWidth]);
+   if(viewport.width>430&&(m.now.x>=m.scheduled.x||Math.abs(m.now.y-m.scheduled.y)>1))bad.push(['desktopCardOrder',m]);
+   if(bad.length)problems.push({path,viewport,bad});
+   if(viewport.width===320||viewport.width===390||viewport.width===1440)await page.screenshot({path:out+'/'+path.replace('.html','')+'-'+viewport.width+'.png',fullPage:false});
+  }
+  await page.goto(origin+'/start.html?service=regular&document_source=library&document_type=vehicle-release&booking_type=other&gclid=fixture-click-123&email=private@example.test&access=private');
+  await page.evaluate(()=>sessionStorage.setItem('sn_phase_b_handoff',JSON.stringify({id:'fixture',token:'private-fixture-capability',document_type:'vehicle-release'})));
+  const links=await page.locator('[data-sn-choice-service][data-sn-choice-document="own"]').evaluateAll(nodes=>nodes.map(n=>({service:n.dataset.snChoiceService,href:n.getAttribute('href')})));
+  for(const link of links){const url=new URL(link.href,origin);assert.equal(url.searchParams.get('document_source'),'library');assert.equal(url.searchParams.get('document_type'),'vehicle-release');assert.equal(url.searchParams.get('booking_type'),'other');assert.equal(url.searchParams.get('gclid'),'fixture-click-123');assert.doesNotMatch(link.href,/private|email|access/);}
+  assert.match(await page.evaluate(()=>sessionStorage.getItem('sn_phase_b_handoff')),/private-fixture-capability/);
+  await page.goto(origin+'/book.html?service=regular&document_source=library&document_type=vehicle-release&booking_type=other&gclid=fixture-click-123');
+  await page.waitForURL('**/start.html?**');
+  assert.equal(new URL(page.url()).searchParams.has('service'),false);
+  assert.equal(new URL(page.url()).searchParams.get('document_type'),'vehicle-release');
+  await page.goto(origin+'/');
+  const cardLinks=await page.locator('.service-link').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
+  assert.ok(cardLinks.length>=4);
+  assert.ok(cardLinks.every(href=>href.startsWith('/start.html')));
+  await page.goto(origin+'/documents/library.html');
+  await page.locator('#own-document-upload a').click();
+  await page.waitForURL('**/start.html?**');
+  assert.equal(await page.locator('[data-sn-service="premium"]').count(),1);
+  assert.equal(await page.locator('[data-sn-service="regular"]').count(),1);
+  await page.goto(origin+'/start-fr.html?booking_type=other&gclid=fixture-click-123&email=private@example.test&access=private');
+  await page.locator('#need-btn').click();
+  await page.waitForURL('**/documents/library.html?**');
+  assert.equal(new URL(page.url()).searchParams.get('booking_type'),'other');
+  assert.equal(new URL(page.url()).searchParams.get('lang'),'fr');
+  await page.locator('a[href*="type=vehicle-release"]').first().click();
+  await page.waitForURL('**/documents/create.html?**');
+  assert.equal(new URL(page.url()).searchParams.get('booking_type'),'other');
+  assert.equal(new URL(page.url()).searchParams.get('lang'),'fr');
+  assert.equal(new URL(page.url()).searchParams.get('gclid'),'fixture-click-123');
+  assert.doesNotMatch(page.url(),/private|access|email/);
+  const prepared=await page.locator('#continue').getAttribute('href');
+  assert.equal(new URL(prepared,origin).pathname,'/start-fr.html');
+  assert.equal(new URL(prepared,origin).searchParams.get('booking_type'),'other');
+  await context.close();
+ }
+ console.log('CHOICE_MEASUREMENTS '+JSON.stringify(measurements));
+ assert.deepEqual(problems,[]);
+ console.log('Mobile choices, appointment hours, add-ons, desktop order, library and legacy handoffs passed.');
+}finally{await browser.close();await new Promise(r=>server.close(r));}

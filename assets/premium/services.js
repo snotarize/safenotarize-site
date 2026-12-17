@@ -6,7 +6,8 @@
   const selectedService = params.get('service');
   const ht = document.documentElement.lang === 'ht' ||
     (/^\/premium(?:\.html)?$/.test(location.pathname) && params.get('lang') === 'ht');
-  const startPath = ht ? '/start-ht.html' : '/start.html';
+  const fr = params.get('lang') === 'fr';
+  const startPath = ht ? '/start-ht.html' : fr ? '/start-fr.html' : '/start.html';
   const bookPath = ht ? '/book-ht.html' : '/book.html';
   const documentSource = (params.get('document_source') || '').trim().toLowerCase();
   const generated = ['library', 'generated', 'template'].includes(documentSource);
@@ -58,7 +59,7 @@
   const ownCheckout = new URL('/premium.html', location.origin);
   ownCheckout.searchParams.set('service', 'premium');
   ownCheckout.searchParams.set('document_source', 'own');
-  if (ht) ownCheckout.searchParams.set('lang', 'ht');
+  if (ht || fr) ownCheckout.searchParams.set('lang', ht ? 'ht' : 'fr');
   if (documentType) {
     ownCheckout.searchParams.set('document_type', documentType);
     preparePath.searchParams.set('document_type', documentType);
@@ -72,6 +73,10 @@
     backPath.searchParams.set('document_ready', '1');
     backPath.searchParams.set('document_source', 'library');
     backPath.searchParams.set('document_type', documentType);
+  }
+  for (const target of [preparePath, libraryPath, ownCheckout, checkoutPath, backPath]) {
+    if (fr) target.searchParams.set('lang', 'fr');
+    if (params.get('booking_type') === 'other') target.searchParams.set('booking_type', 'other');
   }
   window.SafeNotarizePremium = {
     settings, documentContext, backPath: relative(backPath), backToDocumentOptions, libraryPath: relative(libraryPath)
