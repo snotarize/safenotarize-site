@@ -79,3 +79,14 @@ test('legacy link enhancement preserves context without touching a confirmed int
  assert.equal(next.searchParams.get('booking_type'),'other');assert.equal(next.searchParams.has('service'),false);
  assert.match(links[1].href,/flow=scheduled_v1/);assert.match(links[2].href,/order_id=rec12345678901234/);
 });
+
+test('preparing another document keeps booker mode and language, and does not carry a previous service',()=>{
+ const link={href:origin+'/documents/create.html?type=vehicle-release&service=premium',getAttribute(){return this.href},setAttribute(_key,value){this.href=value}};
+ runInNewContext(read('assets/scheduled-route.js'),{URL,URLSearchParams,location:new URL('/documents/library.html?booking_type=other&lang=fr&gclid=fixture-click-123&email=private@example.test&access=private',origin),
+  document:{documentElement:{lang:'en'},body:{},querySelectorAll:()=>[link]},MutationObserver:class{observe(){}}});
+ const next=new URL(link.href,origin);
+ assert.equal(next.pathname,'/documents/create.html');assert.equal(next.searchParams.get('type'),'vehicle-release');
+ assert.equal(next.searchParams.get('booking_type'),'other');assert.equal(next.searchParams.get('lang'),'fr');
+ assert.equal(next.searchParams.get('gclid'),'fixture-click-123');assert.equal(next.searchParams.has('service'),false);
+ assert.doesNotMatch(next.href,/private|access|email/);
+});

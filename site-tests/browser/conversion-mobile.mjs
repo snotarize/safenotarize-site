@@ -31,7 +31,6 @@ try{
    });
    measurements.push({path,width:viewport.width,bottom:Math.round(m.extras.bottom)});
    console.log('CHOICE_MEASUREMENT '+JSON.stringify({path,width:viewport.width,height:viewport.height,bottom:Math.round(m.extras.bottom)}));
-   if(path==='start.html'&&[320,390,1440].includes(viewport.width)){const jpg=await page.screenshot({type:'jpeg',quality:80});console.log('SN_IMAGE_'+viewport.width+' '+jpg.toString('base64'));}
    const bad=Object.entries(m).filter(([k,v])=>k!=='scrollWidth'&&(!v.visible||v.x<0||v.right>viewport.width+1||v.height<1||(viewport.width<=430&&v.bottom>viewport.height)));
    if(m.scrollWidth>viewport.width+1)bad.push(['horizontalOverflow',m.scrollWidth]);
    if(viewport.width>430&&(m.now.x>=m.scheduled.x||Math.abs(m.now.y-m.scheduled.y)>1))bad.push(['desktopCardOrder',m]);
@@ -56,6 +55,20 @@ try{
   await page.waitForURL('**/start.html?**');
   assert.equal(await page.locator('[data-sn-service="premium"]').count(),1);
   assert.equal(await page.locator('[data-sn-service="regular"]').count(),1);
+  await page.goto(origin+'/start-fr.html?booking_type=other&gclid=fixture-click-123&email=private@example.test&access=private');
+  await page.locator('#need-btn').click();
+  await page.waitForURL('**/documents/library.html?**');
+  assert.equal(new URL(page.url()).searchParams.get('booking_type'),'other');
+  assert.equal(new URL(page.url()).searchParams.get('lang'),'fr');
+  await page.locator('a[href*="type=vehicle-release"]').first().click();
+  await page.waitForURL('**/documents/create.html?**');
+  assert.equal(new URL(page.url()).searchParams.get('booking_type'),'other');
+  assert.equal(new URL(page.url()).searchParams.get('lang'),'fr');
+  assert.equal(new URL(page.url()).searchParams.get('gclid'),'fixture-click-123');
+  assert.doesNotMatch(page.url(),/private|access|email/);
+  const prepared=await page.locator('#continue').getAttribute('href');
+  assert.equal(new URL(prepared,origin).pathname,'/start-fr.html');
+  assert.equal(new URL(prepared,origin).searchParams.get('booking_type'),'other');
   await context.close();
  }
  console.log('CHOICE_MEASUREMENTS '+JSON.stringify(measurements));

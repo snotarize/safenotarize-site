@@ -79,3 +79,5 @@
 }
 
 .sn-choice-page .sn-french-details { padding-top:28px; padding-bottom:28px; }
+
+@media(max-width:299px) { .sn-choice-page [data-sn-direct-services] { grid-template-columns:1fr; } .sn-choice-page .sn-landing-header .sn-shell { flex-wrap:wrap; gap:0 8px; } }
