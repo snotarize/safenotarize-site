@@ -4,6 +4,10 @@ on:
     branches: [fix/ga4-paid-purchase-tracking-2026-11-18]
   pull_request:
     paths:
+      - french-notary-booking.html
+      - assets/french-booking.css
+      - assets/french-booking.js
+      - assets/french-scheduled.js
       - start.html
       - start-ht.html
       - florida-start.html

@@ -59,6 +59,17 @@ test('booking for another signer survives choosing a time and opens the arrangin
   assert.notEqual(self.el('booking_type').value, 'other');
 });
 
+test('French-service bookings retain French, booker mode and the Google click through the time picker', async () => {
+  const page = await render('/schedule.html?lang=fr&booking_type=other&gclid=ABCDEFGH1234&utm_campaign=online_notary_7872348986&utm_content=french_service', { enabled: true,
+    slots: [{ start_time: '2026-12-18T16:10:00.000000Z', status: 'available' }] });
+  page.el('schedule-picker').children.at(-1).children[0].listeners.get('click')();
+  const next = new URL(page.assigned());
+  assert.equal(next.pathname, '/book.html');
+  for (const [key,value] of [['lang','fr'],['booking_type','other'],['gclid','ABCDEFGH1234'],['utm_campaign','online_notary_7872348986'],['utm_content','french_service'],['flow','scheduled_v1']]) assert.equal(next.searchParams.get(key),value);
+  const intake = await render(next.pathname + next.search, { enabled: true, storage: page.storage });
+  assert.equal(intake.el('booking_type').value, 'other');
+});
+
 test('multiple picker selections accumulate, duplicate selection is harmless, and removal retains the other original', async () => {
   const page = await render('/book.html?flow=scheduled_v1&document_source=own', { enabled: true });
   const section = page.el('booking-form').slots['.panel-pad'].children.find(el => el.className === 'schedule-upload');
