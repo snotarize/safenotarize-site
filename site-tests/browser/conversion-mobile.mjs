@@ -30,6 +30,8 @@ try{
     return {now:rect('[data-sn-choice-service="premium"]'),scheduled:rect('[data-sn-choice-service="regular"]'),hours:rect('.sn-service-hours'),extras:rect('.sn-service-add-ons summary'),scrollWidth:document.documentElement.scrollWidth};
    });
    measurements.push({path,width:viewport.width,bottom:Math.round(m.extras.bottom)});
+   console.log('CHOICE_MEASUREMENT '+JSON.stringify({path,width:viewport.width,height:viewport.height,bottom:Math.round(m.extras.bottom)}));
+   if(path==='start.html'&&[320,390,1440].includes(viewport.width)){const jpg=await page.screenshot({type:'jpeg',quality:80});console.log('SN_IMAGE_'+viewport.width+' '+jpg.toString('base64'));}
    const bad=Object.entries(m).filter(([k,v])=>k!=='scrollWidth'&&(!v.visible||v.x<0||v.right>viewport.width+1||v.height<1||(viewport.width<=430&&v.bottom>viewport.height)));
    if(m.scrollWidth>viewport.width+1)bad.push(['horizontalOverflow',m.scrollWidth]);
    if(viewport.width>430&&(m.now.x>=m.scheduled.x||Math.abs(m.now.y-m.scheduled.y)>1))bad.push(['desktopCardOrder',m]);
@@ -50,7 +52,7 @@ try{
   assert.ok(cardLinks.length>=4);
   assert.ok(cardLinks.every(href=>href.startsWith('/start.html')));
   await page.goto(origin+'/documents/library.html');
-  await page.locator('#own-document-upload').click();
+  await page.locator('#own-document-upload a').click();
   await page.waitForURL('**/start.html?**');
   assert.equal(await page.locator('[data-sn-service="premium"]').count(),1);
   assert.equal(await page.locator('[data-sn-service="regular"]').count(),1);

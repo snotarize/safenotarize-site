@@ -77,3 +77,5 @@
   .sn-choice-page [data-sn-direct-services] .sn-service-card h2,
   .sn-choice-page [data-sn-direct-services] .sn-service-card h3 { font-size:17px; min-height:41px; }
 }
+
+.sn-choice-page .sn-french-details { padding-top:28px; padding-bottom:28px; }
