@@ -6,6 +6,10 @@
   const allowed = ['type', 'document_source', 'document_type', 'lang', 'booking_type', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'gclid', 'gbraid', 'wbraid'];
   function routeLinks() {
     for (const link of document.querySelectorAll('a[href]')) {
+      // Native section/skip links must stay on the current page. Rewriting them
+      // as entry routes removes their destination and breaks keyboard navigation.
+      const raw = (link.getAttribute('href') || '').trim();
+      if (!raw || raw.startsWith('#')) continue;
       let url; try { url = new URL(link.href, location.origin); } catch { continue; }
       if (url.origin !== location.origin || url.searchParams.has('order_id') || url.searchParams.get('flow') === 'scheduled_v1') continue;
       const legacy = /^\/book(?:-ht)?(?:\.html)?$/.test(url.pathname);
@@ -19,7 +23,8 @@
         if (value && /^[a-zA-Z0-9_.-]{1,256}$/.test(value) && !(key === 'utm_content' && /^rec[A-Za-z0-9]+$/.test(value))) next.searchParams.set(key, value);
       }
       if (lang !== 'en') next.searchParams.set('lang', lang);
-      const hash = preparation && /^#[a-zA-Z0-9_-]{1,100}$/.test(url.hash) ? url.hash : '';
+      const safeChoiceHash = ['#services', '#how-it-works', '#faq'].includes(url.hash);
+      const hash = (preparation && /^#[a-zA-Z0-9_-]{1,100}$/.test(url.hash)) || (!preparation && safeChoiceHash) ? url.hash : '';
       const href = next.pathname + next.search + hash;
       if (link.getAttribute('href') !== href) link.setAttribute('href', href);
     }
