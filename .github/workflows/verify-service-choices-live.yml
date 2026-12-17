@@ -1,0 +1,36 @@
+name: Verify deployed service choices
+on:
+  push:
+    branches: [verify/clear-choices-live-2026-12-17]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Read fresh public pages and compare the deployed release
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          const paths=['index.html','start.html','start-ht.html','start-fr.html','florida-start.html','florida-affidavit-notary.html','florida-power-of-attorney-notary.html','florida-travel-consent-notary.html','french-notary-booking.html','documents/library.html','documents/library-ht.html','documents/vehicle-release-authorization.html','documents/create.html','assets/scheduled-route.js','assets/scheduled.js','assets/service-choice-links.js','assets/document-service-links.js','assets/document-handoff.js','assets/conversion-choices.css','sw.js'];
+          const hash=s=>createHash('sha256').update(s).digest('hex');
+          for(const path of paths){
+            const url=new URL('/'+path,'https://safenotarize.com');
+            url.searchParams.set('release','9ebb8080fdbe6306d7786efe714836c3353d1ecb');
+            const response=await fetch(url,{headers:{'cache-control':'no-cache'},signal:AbortSignal.timeout(20000)});
+            assert.equal(response.status,200,path);
+            const live=await response.text(),source=readFileSync(path,'utf8');
+            assert.equal(hash(live),hash(source),'Live release differs: '+path);
+            console.log(JSON.stringify({path,status:response.status,sha256:hash(live),matchesRelease:true}));
+          }
+          console.log('LIVE_RELEASE_VERIFIED: all 20 public pages and conversion assets match the published commit.');
+          NODE
