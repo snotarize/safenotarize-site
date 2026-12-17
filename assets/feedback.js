@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const endpoint = 'https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/feedback/v1';
+  const endpoint = 'https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/scheduled/v1/feedback';
   const params = new URLSearchParams(location.hash.slice(1));
   const match = /^([a-f0-9-]{36})\.([a-f0-9]{64})$/i.exec(params.get('request') || '');
   // Never persist the private link in analytics, browser storage, subsequent URLs, or referrers.
@@ -26,7 +26,8 @@
     message('');
   }
   function showError(error) {
-    const text = error.message === 'feedback_link_expired'
+    const text = error.message === 'rate_limited' ? 'Please wait a minute, then try again. Your text is still here.'
+      : error.message === 'feedback_link_expired'
       ? 'This feedback link has expired. Contact info@safenotarize.com if you need help.'
       : error.message === 'invalid_feedback_link'
       ? 'Open the private feedback link in your SafeNotarize email to continue.'
