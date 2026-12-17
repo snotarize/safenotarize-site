@@ -24,6 +24,9 @@ on:
       - assets/premium/checkout.js
       - assets/premium/premium.css
       - premium.html
+      - premium-complete.html
+      - assets/premium/complete.js
+      - assets/premium/receipt.css
       - assets/ga4-tracking.js
       - assets/scheduled.js
       - schedule.html
