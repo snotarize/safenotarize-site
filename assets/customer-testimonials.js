@@ -3,7 +3,7 @@
   const hosts = document.querySelectorAll('[data-sn-testimonials]');
   if (!hosts.length) return;
   const french = document.documentElement.lang.toLowerCase().startsWith('fr');
-  fetch('https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/feedback/v1/public', {
+  fetch('https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/scheduled/v1/feedback/public', {
     credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', redirect: 'error',
     signal: AbortSignal.timeout(6000)
   }).then(response => response.ok ? response.json() : Promise.reject()).then(data => {

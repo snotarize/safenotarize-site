@@ -30,7 +30,7 @@ test('the private token is removed from the URL before the first request; only t
   assert.equal(t.calls[0].historyCount, 1);
   assert.equal(t.calls[0].options.referrerPolicy, 'no-referrer');
   assert.equal(t.calls[0].options.credentials, 'omit');
-  assert.equal(t.calls[0].url, 'https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/feedback/v1/status');
+  assert.equal(t.calls[0].url, 'https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/scheduled/v1/feedback/status');
   assert.equal(t.elements['feedback-form'].hidden, false);
 });
 test('permission changes preserve the comment, and unchecked permission omits the display name', async () => {
