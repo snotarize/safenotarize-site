@@ -41,7 +41,7 @@ header.sn-unified-header{position:sticky!important;inset:0 0 auto!important;widt
 .sn-brand-actions .sn-brand-action-note{display:block;color:#466276!important;font-size:13px;line-height:1.45;margin:0!important}
 .sn-brand-actions a:focus-visible,#sn-service-dialog a:focus-visible,#sn-service-dialog button:focus-visible{outline:3px solid #5283bb;outline-offset:3px}
 .sn-brand-hero-media{margin:0;min-width:0;width:100%;display:block;box-sizing:border-box;overflow:hidden;border:1px solid #d9e4ec;border-radius:18px;background:#fff;box-shadow:0 15px 36px #00274d12}
-.sn-brand-hero-media img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;box-sizing:border-box;border:0;border-radius:0;box-shadow:none}
+.sn-brand-hero-media > img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;box-sizing:border-box;border:0;border-radius:0;box-shadow:none}
 .sn-brand-hero-media.sn-brand-illustration{background:#eaf3f9;box-shadow:none}
 .sn-brand-marketing-hero{background:linear-gradient(110deg,#f0f7fc,#f9fbfc)!important}
 .sn-brand-marketing-hero .hero-wrap{display:grid!important;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:center;gap:clamp(24px,4vw,60px);max-width:1180px;margin:0 auto}
@@ -100,3 +100,46 @@ header.sn-unified-header{display:block!important}
   .sn-start-landing .sn-photo-proof .sn-brand-ad-photo{margin:0 0 12px}
   .sn-brand-hero-media{border-radius:15px}
 }
+
+/* Shared trust signals: our own service attributes, not third-party seals. */
+.sn-assurance-rail{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:0;list-style:none!important;max-width:100%;box-sizing:border-box;margin:0!important;padding:8px!important;background:#fff;border:1px solid #d5e3eb;border-radius:15px;box-shadow:0 6px 22px #00274d09;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.sn-assurance-rail li{display:flex!important;align-items:center;gap:9px;min-width:0;margin:0!important;padding:8px 12px!important;color:#153a54!important;font-size:14px!important;font-weight:650;line-height:1.3;list-style:none!important}
+.sn-assurance-rail li+li{border-left:1px solid #dfe9ef}
+.sn-assurance-rail li::before,.sn-assurance-rail li::marker{content:none!important}
+.sn-assurance-icon,.sn-photo-assurance-icon{display:grid;place-items:center;flex:0 0 auto;width:38px;height:38px;border-radius:10px;background:#eef7f3;border:1px solid #dcecE2}
+.sn-assurance-icon img,.sn-photo-assurance-icon img{display:block!important;width:24px!important;height:24px!important;max-width:none!important;max-height:none!important;object-fit:contain!important;margin:0!important;border:0!important;box-shadow:none!important}
+.sn-brand-marketing-hero .hero-wrap{grid-template-areas:"assurance assurance" "copy photo";row-gap:24px}
+.sn-brand-marketing-hero .hero-wrap > .sn-assurance-rail{grid-area:assurance}
+.sn-brand-marketing-hero .hero-wrap > .hero-copy{grid-area:copy}
+.sn-brand-marketing-hero .hero-wrap > .hero-image-wrap{grid-area:photo}
+.sn-brand-marketing-hero .hero-point{gap:7px}
+.sn-brand-marketing-hero .hero-point img{width:21px!important;height:21px!important;object-fit:contain}
+.sn-photo-assurance{box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 16px;color:#00274d;background:#fff;border-top:1px solid #dce9e3;text-align:left;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.3}
+.sn-photo-assurance strong{font-weight:750;font-size:15px;color:#00274d}
+.sn-photo-assurance-icon{width:36px;height:36px;border-radius:50%;background:#eaf7ee}
+.sn-photo-assurance-icon img{width:23px!important;height:23px!important}
+.sn-brand-doc-media .sn-photo-assurance{padding:9px 12px}
+.sn-brand-doc-media .sn-photo-assurance strong{font-size:14px}
+.sn-booking-panel > .sn-assurance-choice{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0 8px!important;padding:5px!important;gap:0;border:1px solid #d5e3eb;border-radius:12px;background:#fff}
+.sn-assurance-choice li{padding:8px!important;font-size:13px!important;gap:7px}
+.sn-assurance-choice li:nth-child(3){border-left:0}
+.sn-assurance-choice li:nth-child(n+3){border-top:1px solid #dfe9ef}
+.sn-assurance-choice .sn-assurance-icon{width:30px;height:30px;border-radius:8px}
+.sn-assurance-choice .sn-assurance-icon img{width:20px!important;height:20px!important}
+@media(min-width:801px){.sn-brand-marketing-hero{padding-top:28px!important;padding-bottom:44px!important}}
+@media(max-width:800px){
+ .sn-brand-marketing-hero .hero-wrap{grid-template-areas:"copy" "photo" "assurance";row-gap:16px}
+ .sn-assurance-rail{grid-template-columns:repeat(2,minmax(0,1fr));border-radius:12px}
+ .sn-assurance-rail li{font-size:13px!important;padding:8px!important;gap:8px}
+ .sn-assurance-rail li:nth-child(3){border-left:0}
+ .sn-assurance-rail li:nth-child(n+3){border-top:1px solid #dfe9ef}
+ .sn-assurance-rail .sn-assurance-icon{width:32px;height:32px;border-radius:8px}
+ .sn-assurance-rail .sn-assurance-icon img{width:21px!important;height:21px!important}
+ .sn-photo-assurance{padding:9px 12px;gap:9px}
+ .sn-photo-assurance strong{font-size:14px}
+ .sn-photo-assurance-icon{width:32px;height:32px}
+ .sn-assurance-choice li{font-size:12px!important;padding:6px!important;gap:6px}
+ .sn-assurance-choice .sn-assurance-icon{width:27px;height:27px}
+ .sn-assurance-choice .sn-assurance-icon img{width:18px!important;height:18px!important}
+}
+@media(max-width:360px){.sn-assurance-choice li{font-size:11.5px!important;padding:5px!important;gap:5px}.sn-assurance-choice .sn-assurance-icon{width:24px;height:24px}}
