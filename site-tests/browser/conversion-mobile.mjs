@@ -28,6 +28,23 @@ async function verifyPhoto(locator,path,viewport){
  if(path.includes('affidavit'))assert.match(photo.src,/affidavit-session(?:-mobile)?\.webp/);
  return photo;
 }
+async function verifyTrust(page,path,viewport,hasRail=true){
+ const badge=page.locator('.sn-photo-assurance');
+ assert.equal(await badge.count(),1,path+' one notary assurance');
+ await badge.locator('img').evaluate(n=>n.decode());
+ const b=await badge.boundingBox();assert.ok(b&&b.width>0&&b.height>0&&b.x>=-1&&b.x+b.width<=viewport.width+1,path+' badge safely contained');
+ const photo=await page.locator('.sn-brand-hero-media > img').first().boundingBox();
+ assert.ok(photo&&b.y>=photo.y+photo.height-1,path+' assurance must not cover the photo');
+ if(hasRail){
+  const rail=page.locator('.sn-assurance-rail'), icons=rail.locator('li img');
+  assert.equal(await rail.count(),1,path+' one trust rail');
+  assert.equal(await icons.count(),4,path+' four trust icons');
+  await icons.evaluateAll(nodes=>Promise.all(nodes.map(n=>n.decode())));
+  const r=await rail.boundingBox();assert.ok(r&&r.x>=-1&&r.x+r.width<=viewport.width+1&&r.height>0,path+' trust rail visible');
+  const visible=await rail.locator('li').evaluateAll(nodes=>nodes.every(n=>{const r=n.getBoundingClientRect();return r.width>0&&r.height>0&&n.innerText.trim().length>0;}));
+  assert.ok(visible,path+' all four trust labels readable');
+ }
+}
 try{
  for(const viewport of [{width:320,height:568},{width:360,height:640},{width:390,height:700},{width:430,height:740},{width:1440,height:900}]){
   const context=await browser.newContext({viewport});
@@ -49,7 +66,8 @@ try{
    if(m.scrollWidth>viewport.width+1)bad.push(['horizontalOverflow',m.scrollWidth]);
    if(viewport.width>430&&(m.now.x>=m.scheduled.x||Math.abs(m.now.y-m.scheduled.y)>1))bad.push(['desktopCardOrder',m]);
    if(bad.length)problems.push({path,viewport,bad});
-   const photo=await verifyPhoto(page.locator('.sn-brand-ad-photo img'),path,viewport);
+   const photo=await verifyPhoto(page.locator('.sn-brand-ad-photo > img'),path,viewport);
+   await verifyTrust(page,path,viewport);
    if(viewport.width<=800)assert.ok(photo.y>=Math.max(m.now.bottom,m.scheduled.bottom),path+' photo must follow both choices');
    else assert.ok(photo.right<=m.now.x,path+' desktop photo should stay left of choices');
    console.log('PHOTO_MEASUREMENT '+JSON.stringify({path,width:viewport.width,photoTop:Math.round(photo.y),photoHeight:Math.round(photo.height),fit:photo.fit}));
@@ -81,8 +99,9 @@ try{
    const rect=await actions.boundingBox();
    assert.ok(rect&&rect.x>=-1&&rect.x+rect.width<=viewport.width+1,path+' actions overflow '+JSON.stringify(rect));
    if(viewport.width<=430)assert.ok(rect.y+rect.height<=viewport.height,path+' actions below fold '+JSON.stringify(rect));
-   const image=page.locator('.sn-brand-marketing-hero .sn-brand-hero-media img');
+   const image=page.locator('.sn-brand-marketing-hero .sn-brand-hero-media > img');
    await verifyPhoto(image,path,viewport);
+   await verifyTrust(page,path,viewport);
    await page.locator('.hero-points img').evaluateAll(nodes=>Promise.all(nodes.map(n=>n.decode())));
    assert.equal(await page.locator('.hero-points img').evaluateAll(nodes=>nodes.every(n=>n.complete&&n.naturalWidth>0&&n.getAttribute('src').startsWith('/assets/brand-icons/'))),true,path+' local hero icons');
    assert.equal(await page.locator('header.sn-unified-header').count(),1);
@@ -92,9 +111,10 @@ try{
   if(viewport.width===390||viewport.width===1440){
    for(const path of ['affidavit-of-correction-notary.html','affidavit-of-heirship-notary.html','affidavit-of-loss-notary.html','single-status-affidavit-notary.html','documents/general-affidavit.html','documents/affidavit-of-support.html','documents/ht/general-affidavit.html']){
     await page.goto(origin+'/'+path);
-    const photo=page.locator('.sn-brand-hero-media img').first();
+    const photo=page.locator('.sn-brand-hero-media > img').first();
     await photo.scrollIntoViewIfNeeded();
     await verifyPhoto(photo,path,viewport);
+    await verifyTrust(page,path,viewport,!path.startsWith('documents/'));
     if(path==='documents/general-affidavit.html')await photo.screenshot({path:out+'/general-affidavit-photo-'+viewport.width+'.png'});
    }
   }
