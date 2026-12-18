@@ -60,7 +60,7 @@ try{
    for(const link of sectionLinks){if(link.href.startsWith('#')){assert.match(link.href,/^#(?:services|how-it-works|faq)$/);assert.equal(await page.locator(link.href).count(),1,path+' '+link.text);}else assert.match(link.href,/^\/fr\.html#(?:notary-flow|faq)$/);}
    const m=await page.evaluate(()=>{
     const rect=selector=>{const el=document.querySelector(selector),r=el.getBoundingClientRect(),style=getComputedStyle(el);return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height,visible:style.display!=='none'&&style.visibility!=='hidden'}};
-    return {now:rect('[data-sn-choice-service="premium"]'),scheduled:rect('[data-sn-choice-service="regular"]'),hours:rect('.sn-service-hours'),extras:rect('.sn-service-add-ons summary'),scrollWidth:document.documentElement.scrollWidth};
+    return {now:rect('[data-sn-choice-service="premium"]'),scheduled:rect('[data-sn-choice-service="regular"]'),hours:rect('.sn-service-hours'),extras:rect('.sn-service-add-ons summary'),template:rect('.sn-choice-library a'),scrollWidth:document.documentElement.scrollWidth};
    });
    measurements.push({path,width:viewport.width,bottom:Math.round(m.extras.bottom)});
    console.log('CHOICE_MEASUREMENT '+JSON.stringify({path,width:viewport.width,height:viewport.height,bottom:Math.round(m.extras.bottom)}));
@@ -70,12 +70,30 @@ try{
    if(bad.length)problems.push({path,viewport,bad});
    const photo=await verifyPhoto(page.locator('.sn-brand-ad-photo > img'),path,viewport);
    await verifyTrust(page,path,viewport);
-   if(viewport.width<=800)assert.ok(photo.y>=Math.max(m.now.bottom,m.scheduled.bottom),path+' photo must follow both choices');
+   if(viewport.width<=800){
+    assert.ok(photo.y>=Math.max(m.now.bottom,m.scheduled.bottom),path+' photo must follow both choices');
+    assert.ok(m.now.x<m.scheduled.x&&Math.abs(m.now.bottom-m.scheduled.bottom)<=1,path+' order and aligned buttons');
+    assert.ok(Math.abs(m.extras.y-m.template.y)<=2,path+' add-ons and template should share a mobile row');
+    assert.ok(m.extras.height>=43&&m.template.height>=43,path+' accessible 44-pixel tools');
+    const styles=await page.evaluate(()=>{const now=getComputedStyle(document.querySelector('[data-sn-choice-service="premium"]')),scheduled=getComputedStyle(document.querySelector('[data-sn-choice-service="regular"]'));return {now:now.backgroundColor,later:scheduled.backgroundColor,border:scheduled.borderTopColor};});
+    assert.equal(styles.now,'rgb(0, 39, 77)',path+' primary navy CTA');
+    assert.equal(styles.later,'rgb(255, 255, 255)',path+' secondary outline CTA');
+    assert.equal(styles.border,'rgb(19, 115, 58)',path+' secondary green border');
+    if(viewport.width>=390&&!['start-ht.html','start-fr.html','french-notary-booking.html'].includes(path)){assert.ok(photo.y<=viewport.height-50,path+' photo starts on initial mobile screen '+photo.y);}
+   }
    else assert.ok(photo.right<=m.now.x,path+' desktop photo should stay left of choices');
    console.log('PHOTO_MEASUREMENT '+JSON.stringify({path,width:viewport.width,photoTop:Math.round(photo.y),photoHeight:Math.round(photo.height),fit:photo.fit}));
 
    if(viewport.width===320||viewport.width===390||viewport.width===1440)await page.screenshot({path:out+'/'+path.replace('.html','')+'-'+viewport.width+'.png',fullPage:false});
    if(viewport.width===390||viewport.width===1440)await page.locator('.sn-top').screenshot({path:out+'/'+path.replace('.html','')+'-full-hero-'+viewport.width+'.png'});
+   if(viewport.width===320||viewport.width===390){
+    const summary=page.locator('.sn-service-add-ons summary');
+    await summary.click();assert.equal(await page.locator('.sn-service-add-ons[open]').count(),1,path+' native add-on disclosure opens');
+    const table=await page.locator('.sn-service-add-ons table').boundingBox(),link=await page.locator('.sn-choice-library a').boundingBox();
+    assert.ok(table&&table.x>=-1&&table.x+table.width<=viewport.width+1&&table.height>0,path+' expanded table fits phone');
+    assert.ok(link&&link.y>=table.y+table.height-1,path+' template stays below expanded table');
+    await summary.click();assert.equal(await page.locator('.sn-service-add-ons[open]').count(),0,path+' disclosure closes');
+   }
   }
   await page.goto(origin+'/start.html?service=regular&document_source=library&document_type=vehicle-release&booking_type=other&gclid=fixture-click-123&email=private@example.test&access=private');
   await page.evaluate(()=>sessionStorage.setItem('sn_phase_b_handoff',JSON.stringify({id:'fixture',token:'private-fixture-capability',document_type:'vehicle-release'})));

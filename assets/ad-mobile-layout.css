@@ -1,0 +1,74 @@
+/* Ad and direct service-choice landing pages only, with native links and disclosure controls. */
+.sn-choice-page [data-sn-direct-services] > .sn-choice-tools{
+  grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:4px;
+}
+.sn-choice-page .sn-choice-tools .sn-choice-library{margin:0;max-width:none;min-width:0}
+.sn-choice-page .sn-choice-tools .sn-service-add-ons{grid-column:auto;min-width:0}
+.sn-choice-page .sn-photo-proof > .sn-choice-intro{margin:8px 0 4px;line-height:1.35}
+@media(max-width:800px){
+  .sn-start-landing.sn-choice-page .sn-top-grid{row-gap:9px}
+  .sn-start-landing.sn-choice-page .sn-top-grid .hero{margin:0!important}
+  .sn-start-landing.sn-choice-page .sn-top-grid .hero h1{margin:0;font-size:clamp(23px,6.25vw,30px);line-height:1.12;letter-spacing:-.025em}
+  .sn-start-landing.sn-choice-page .sn-top-grid .sn-lead{margin:5px 0 0;line-height:1.35;font-size:14px}
+  .sn-start-landing.sn-choice-page [data-sn-direct-services]{gap:7px 8px}
+  .sn-start-landing.sn-choice-page [data-sn-direct-services] > .sn-service-card{
+    padding:11px 10px;gap:5px;grid-template-rows:auto auto 1fr auto auto;
+    border-radius:12px;box-shadow:0 3px 13px #00274d08
+  }
+  .sn-start-landing.sn-choice-page [data-sn-direct-services] > .sn-service-card h3{
+    min-height:0;align-self:start;font-size:17px;line-height:1.2;margin:0
+  }
+  .sn-start-landing.sn-choice-page [data-sn-direct-services] .sn-service-price{font-size:13px;line-height:1.1;margin:0}
+  .sn-start-landing.sn-choice-page [data-sn-direct-services] .sn-service-price strong{font-size:30px}
+  .sn-start-landing.sn-choice-page [data-sn-direct-services] .sn-service-highlights{font-size:13px;line-height:1.35;margin:0}
+  .sn-start-landing.sn-choice-page [data-sn-direct-services] .sn-service-highlights li{margin:0 0 2px}
+  .sn-start-landing.sn-choice-page [data-sn-direct-services] .sn-service-rate{font-size:12.5px;line-height:1.3;margin:0}
+  .sn-start-landing.sn-choice-page [data-sn-direct-services] > .sn-service-card .sn-service-action{
+    box-sizing:border-box;min-height:44px;padding:8px 5px;margin:0;line-height:1.2;font-size:14px;
+    border:2px solid #00274d;border-radius:8px;background:#00274d;color:#fff
+  }
+  .sn-start-landing.sn-choice-page [data-sn-direct-services] > [data-sn-service="regular"] .sn-service-action{
+    background:#fff!important;color:#126a35!important;border:2px solid #13733a
+  }
+  .sn-start-landing.sn-choice-page [data-sn-direct-services] > [data-sn-service="regular"] .sn-service-action:hover{
+    background:#edf8f0!important
+  }
+  .sn-start-landing.sn-choice-page [data-sn-direct-services] .sn-service-hours{font-size:12.5px;line-height:1.3}
+  .sn-start-landing.sn-choice-page [data-sn-direct-services] > .sn-choice-tools{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 9px;align-items:start;
+    border-top:1px solid #d9e5ec;padding-top:2px
+  }
+  .sn-start-landing.sn-choice-page .sn-choice-tools:has(>details[open]){grid-template-columns:minmax(0,1fr)}
+  .sn-start-landing.sn-choice-page .sn-choice-tools .sn-service-add-ons summary{
+    min-height:44px;box-sizing:border-box;padding:8px 0;font-size:13px;line-height:1.3;
+    font-weight:700;display:flex;align-items:center;cursor:pointer
+  }
+  .sn-start-landing.sn-choice-page .sn-choice-tools .sn-service-add-ons summary::before{content:"▸";display:inline-block;flex:0 0 auto;margin-right:5px;color:#00274d}
+  .sn-start-landing.sn-choice-page .sn-choice-tools .sn-service-add-ons[open] summary::before{content:"▾"}
+  .sn-start-landing.sn-choice-page .sn-choice-tools .sn-service-add-ons summary::-webkit-details-marker{display:none}
+  .sn-start-landing.sn-choice-page .sn-choice-tools .sn-choice-library{display:flex;justify-content:flex-end;text-align:right}
+  .sn-start-landing.sn-choice-page .sn-choice-tools:has(>details[open]) .sn-choice-library{justify-content:flex-start;text-align:left}
+  .sn-start-landing.sn-choice-page .sn-choice-tools .sn-choice-library a{
+    min-height:44px;display:inline-flex;align-items:center;padding:4px 0;margin:0;font-size:13px;line-height:1.3;
+    text-align:inherit;font-weight:650;text-underline-offset:3px;overflow-wrap:anywhere
+  }
+  .sn-start-landing.sn-choice-page .sn-booking-panel > .sn-original-icon-rail.sn-assurance-choice{
+    margin:0!important;padding:2px 0!important;gap:25px!important
+  }
+  .sn-start-landing.sn-choice-page .sn-booking-panel > .sn-original-icon-rail.sn-assurance-choice img{width:32px!important;height:32px!important}
+  .sn-start-landing.sn-choice-page .sn-photo-proof{margin:0}
+  .sn-start-landing.sn-choice-page .sn-photo-proof .sn-brand-ad-photo{margin-bottom:6px}
+}
+@media(max-width:360px){
+  .sn-start-landing.sn-choice-page [data-sn-direct-services] > .sn-service-card{padding:9px 8px;gap:4px}
+  .sn-start-landing.sn-choice-page [data-sn-direct-services] > .sn-service-card h3{font-size:16px}
+  .sn-start-landing.sn-choice-page [data-sn-direct-services] .sn-service-price strong{font-size:28px}
+  .sn-start-landing.sn-choice-page [data-sn-direct-services] .sn-service-rate{font-size:12px}
+  .sn-start-landing.sn-choice-page .sn-choice-tools .sn-service-add-ons summary,.sn-start-landing.sn-choice-page .sn-choice-tools .sn-choice-library a{font-size:12px}
+}
+/* Avoid crushing the cards on unusually narrow screens or high zoom. */
+@media(max-width:299px){
+  .sn-start-landing.sn-choice-page [data-sn-direct-services]{grid-template-columns:minmax(0,1fr)}
+  .sn-start-landing.sn-choice-page [data-sn-direct-services] > .sn-choice-tools{grid-template-columns:minmax(0,1fr)}
+  .sn-start-landing.sn-choice-page .sn-choice-tools .sn-choice-library{justify-content:flex-start;text-align:left}
+}
