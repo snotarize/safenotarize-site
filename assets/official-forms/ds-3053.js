@@ -200,7 +200,9 @@ next.addEventListener('click', async () => {
     if (!handoff.canBook({ document_source: 'library', document_type: documentType })) {
       throw new Error('Missing saved PDF');
     }
-    location.assign(documentBookingUrl({ language, documentType, saved: true }));
+    const nextUrl = documentBookingUrl({ language, documentType, saved: true });
+    if (window.SafeNotarizeServiceModal?.openOrNavigate) window.SafeNotarizeServiceModal.openOrNavigate(nextUrl);
+    else location.assign(nextUrl);
   } catch {
     handoffStatus.textContent = text('We couldn’t send your PDF. Try again or download it to continue.', 'Nou pa t kapab voye PDF la. Eseye ankò oswa telechaje l pou w kontinye.');
     manualUpload.hidden = false;

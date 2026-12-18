@@ -44,12 +44,12 @@ function showLinkedSection() {
 }
 window.addEventListener('hashchange', showLinkedSection);
 
-const mobileMenu = document.querySelector('.sn-mobile-menu');
+const mobileMenu = document.querySelector('.sn-brand-nav-menu, .sn-mobile-menu');
 document.addEventListener('click', event => {
-  if (mobileMenu.open && !mobileMenu.contains(event.target)) mobileMenu.open = false;
+  if (mobileMenu?.open && !mobileMenu.contains(event.target)) mobileMenu.open = false;
 });
 document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape' || !mobileMenu.open) return;
+  if (event.key !== 'Escape' || !mobileMenu?.open) return;
   mobileMenu.open = false;
   mobileMenu.querySelector('summary').focus();
 });

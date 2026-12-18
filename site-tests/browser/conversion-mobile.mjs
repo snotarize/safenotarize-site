@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url';
 const {chromium}=await import(pathToFileURL(process.env.SN_PLAYWRIGHT_MODULE).href);
 const root=process.cwd(),out=process.env.SN_SCREENSHOTS||'/tmp/sn-choice-screenshots';
 await mkdir(out,{recursive:true});
-const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml'};
+const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webp':'image/webp'};
 const server=createServer(async(req,res)=>{
  const path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
  const file=resolve(root,'.'+(path.endsWith('/')?path+'index.html':path));
@@ -27,7 +27,7 @@ try{
    await page.waitForTimeout(100);
    // Inspect live DOM after route enhancements, not just the static HTML.
    const sectionLinks=await page.locator('a.sn-skip, .sn-landing-header a[href]').evaluateAll(nodes=>nodes.filter(n=>n.classList.contains('sn-skip')||['How it works','Questions','Kijan sa mache','Kesyon'].includes(n.textContent.trim())).map(n=>({text:n.textContent.trim(),href:n.getAttribute('href')})));
-   for(const link of sectionLinks){assert.match(link.href,/^#(?:services|how-it-works|faq)$/);assert.equal(await page.locator(link.href).count(),1,path+' '+link.text);}
+   for(const link of sectionLinks){if(link.href.startsWith('#')){assert.match(link.href,/^#(?:services|how-it-works|faq)$/);assert.equal(await page.locator(link.href).count(),1,path+' '+link.text);}else assert.match(link.href,/^\/fr\.html#(?:notary-flow|faq)$/);}
    const m=await page.evaluate(()=>{
     const rect=selector=>{const el=document.querySelector(selector),r=el.getBoundingClientRect(),style=getComputedStyle(el);return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height,visible:style.display!=='none'&&style.visibility!=='hidden'}};
     return {now:rect('[data-sn-choice-service="premium"]'),scheduled:rect('[data-sn-choice-service="regular"]'),hours:rect('.sn-service-hours'),extras:rect('.sn-service-add-ons summary'),scrollWidth:document.documentElement.scrollWidth};
@@ -49,15 +49,59 @@ try{
   await page.waitForURL('**/start.html?**');
   assert.equal(new URL(page.url()).searchParams.has('service'),false);
   assert.equal(new URL(page.url()).searchParams.get('document_type'),'vehicle-release');
-  await page.goto(origin+'/');
-  const cardLinks=await page.locator('.service-link').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
-  assert.ok(cardLinks.length>=4);
-  assert.ok(cardLinks.every(href=>href.startsWith('/start.html')));
-  await page.goto(origin+'/documents/library.html');
-  await page.locator('#own-document-upload a').click();
-  await page.waitForURL('**/start.html?**');
-  assert.equal(await page.locator('[data-sn-service="premium"]').count(),1);
-  assert.equal(await page.locator('[data-sn-service="regular"]').count(),1);
+  for(const path of ['index.html','affidavit-notary.html','power-of-attorney-notary.html','fr.html','ht.html']){
+   await page.goto(origin+'/'+path+'?gclid=fixture-click-123&email=private@example.test&access=private');
+   const actions=page.locator('#sn-service-actions');
+   const now=actions.locator('[data-sn-direct-route="premium"]'),later=actions.locator('[data-sn-direct-route="regular"]');
+   for(const [link,dest] of [[now,'/premium.html'],[later,'/schedule.html']]){
+    const url=new URL(await link.getAttribute('href'),origin);
+    assert.equal(url.pathname,dest,path);
+    assert.equal(url.searchParams.get('gclid'),'fixture-click-123');
+    assert.doesNotMatch(url.href,/private|access|email/);
+    if(path==='affidavit-notary.html')assert.equal(url.searchParams.get('document_type'),'affidavit');
+   }
+   assert.ok(await now.isVisible() && await later.isVisible());
+   const rect=await actions.boundingBox();
+   assert.ok(rect&&rect.x>=-1&&rect.x+rect.width<=viewport.width+1,path+' actions overflow '+JSON.stringify(rect));
+   if(viewport.width<=430)assert.ok(rect.y+rect.height<=viewport.height,path+' actions below fold '+JSON.stringify(rect));
+   const image=page.locator('.sn-brand-marketing-hero .sn-brand-hero-media img');
+   assert.equal(await image.evaluate(n=>n.complete&&n.naturalWidth>0),true,path+' brand image');
+   assert.equal(await page.locator('header.sn-unified-header').count(),1);
+   assert.equal(await page.locator('footer.sn-unified-footer').count(),1);
+   if(viewport.width===320||viewport.width===390||viewport.width===1440)await page.screenshot({path:out+'/'+path.replace('.html','')+'-brand-'+viewport.width+'.png',fullPage:false});
+  }
+  await page.goto(origin+'/index.html?gclid=fixture-click-123');
+  await page.locator('#sn-service-actions [data-sn-direct-route="premium"]').click();await page.waitForURL('**/premium.html?**');
+  assert.equal(new URL(page.url()).searchParams.get('service'),'premium');
+  await page.goto(origin+'/index.html');
+  await page.locator('#sn-service-actions [data-sn-direct-route="regular"]').click();await page.waitForURL('**/schedule.html?**');
+  assert.equal(new URL(page.url()).searchParams.get('document_ready'),'1');
+  await page.goto(origin+'/index.html');
+  await page.locator('#sn-service-actions .sn-brand-template').click();await page.waitForURL('**/documents/library.html');
+  await page.goto(origin+'/documents/library.html?gclid=fixture-click-123&email=private@example.test&access=private');
+  const library=page.locator('#own-document-upload a');
+  await library.click();
+  const modal=page.locator('#sn-service-dialog[open]');
+  assert.equal(await modal.count(),1);
+  const modalRect=await modal.boundingBox();assert.ok(modalRect&&modalRect.x>=0&&modalRect.y>=0&&modalRect.x+modalRect.width<=viewport.width+1&&modalRect.y+modalRect.height<=viewport.height+1);
+  assert.equal(new URL(await modal.locator('[data-sn-modal-service="premium"]').getAttribute('href'),origin).pathname,'/premium.html');
+  assert.equal(new URL(await modal.locator('[data-sn-modal-service="regular"]').getAttribute('href'),origin).pathname,'/schedule.html');
+  await page.keyboard.press('Escape');assert.equal(await modal.count(),0);
+  assert.equal(await library.evaluate(a=>document.activeElement===a),true);
+  await library.click();
+  await modal.locator('[data-sn-modal-service="regular"]').click();await page.waitForURL('**/schedule.html?**');
+  assert.doesNotMatch(page.url(),/private|access|email/);
+  await page.goto(origin+'/documents/create.html?type=affidavit&booking_type=other&gclid=fixture-click-123');
+  // Simulate only the confirmed staging handoff; no live PDF, appointment or payment is created.
+  await page.evaluate(()=>window.SafeNotarizeServiceModal.openOrNavigate('/start.html?document_source=library&document_type=affidavit&booking_type=other'));
+  assert.equal(await modal.count(),1);
+  for(const service of ['premium','regular']) {
+   const url=new URL(await modal.locator('[data-sn-modal-service="'+service+'"]').getAttribute('href'),origin);
+   assert.equal(url.searchParams.get('document_source'),'library');assert.equal(url.searchParams.get('document_type'),'affidavit');assert.equal(url.searchParams.get('booking_type'),'other');assert.equal(url.searchParams.get('gclid'),'fixture-click-123');
+  }
+  if(viewport.width===320||viewport.width===390||viewport.width===1440)await page.screenshot({path:out+'/document-modal-'+viewport.width+'.png',fullPage:false});
+  await modal.locator('[data-sn-modal-service="premium"]').click();await page.waitForURL('**/premium.html?**');
+  assert.equal(new URL(page.url()).searchParams.get('document_source'),'library');
   await page.goto(origin+'/start-fr.html?booking_type=other&gclid=fixture-click-123&email=private@example.test&access=private');
   await page.locator('#need-btn').click();
   await page.waitForURL('**/documents/library.html?**');
