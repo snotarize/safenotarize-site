@@ -66,6 +66,8 @@ try{
    if(viewport.width<=430)assert.ok(rect.y+rect.height<=viewport.height,path+' actions below fold '+JSON.stringify(rect));
    const image=page.locator('.sn-brand-marketing-hero .sn-brand-hero-media img');
    assert.equal(await image.evaluate(n=>n.complete&&n.naturalWidth>0),true,path+' brand image');
+   await page.locator('.hero-points img').evaluateAll(nodes=>Promise.all(nodes.map(n=>n.decode())));
+   assert.equal(await page.locator('.hero-points img').evaluateAll(nodes=>nodes.every(n=>n.complete&&n.naturalWidth>0&&n.getAttribute('src').startsWith('/assets/brand-icons/'))),true,path+' local hero icons');
    assert.equal(await page.locator('header.sn-unified-header').count(),1);
    assert.equal(await page.locator('footer.sn-unified-footer').count(),1);
    if(viewport.width===320||viewport.width===390||viewport.width===1440)await page.screenshot({path:out+'/'+path.replace('.html','')+'-brand-'+viewport.width+'.png',fullPage:false});
