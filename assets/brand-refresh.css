@@ -143,3 +143,28 @@ header.sn-unified-header{display:block!important}
  .sn-assurance-choice .sn-assurance-icon img{width:18px!important;height:18px!important}
 }
 @media(max-width:360px){.sn-assurance-choice li{font-size:11.5px!important;padding:5px!important;gap:5px}.sn-assurance-choice .sn-assurance-icon{width:24px;height:24px}}
+
+/* The actual original Icons8 artwork from the prior SafeNotarize design. */
+.sn-original-icon-rail{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center;gap:26px!important;padding:18px 0!important;background:#f8fafc;border:0!important;border-radius:0!important;box-shadow:none!important}
+.sn-original-icon-rail li{display:flex!important;align-items:center;justify-content:center;padding:0!important;margin:0!important;border:0!important;min-width:0}
+.sn-original-icon-rail li img{height:38px!important;width:38px!important;object-fit:contain!important;display:block!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+.sn-original-icon-rail.sn-assurance-choice{display:flex!important;justify-content:center;gap:26px!important;padding:10px 0!important;margin:8px 0!important;background:transparent;border:0!important;box-shadow:none!important}
+.sn-original-partner-rail{width:100%;max-width:none;margin:0 auto!important;background:#f8fafc}
+.sn-original-notary-badge{display:flex;gap:10px;align-items:center;background:#fff;padding:16px;border-top:1px solid #e6edf1;color:#00274d}
+.sn-original-notary-badge .sn-photo-assurance-icon{width:42px;height:42px;border:0;background:#13733a;border-radius:50%}
+.sn-original-notary-badge .sn-photo-assurance-icon img{width:20px!important;height:20px!important}
+.sn-original-badge-copy{display:flex;flex-direction:column;gap:2px;line-height:1.25}
+.sn-original-notary-badge strong{font-size:16px;font-weight:700;color:#00274d}
+.sn-original-badge-copy small{font-size:13px;color:#666;font-weight:400}
+.sn-brand-marketing-hero .hero-point img{width:22px!important;height:22px!important}
+@media(min-width:801px){.sn-brand-marketing-hero .hero-wrap{row-gap:10px}}
+@media(max-width:800px){
+ .sn-brand-marketing-hero .hero-wrap{grid-template-areas:"copy" "assurance" "photo";row-gap:12px}
+ .sn-original-icon-rail{padding:5px 0!important;gap:24px!important;background:transparent}
+ .sn-original-icon-rail li img{width:34px!important;height:34px!important}
+ .sn-original-icon-rail.sn-assurance-choice{padding:5px 0!important;gap:24px!important}
+ .sn-original-notary-badge{padding:10px 12px;gap:9px}
+ .sn-original-notary-badge .sn-photo-assurance-icon{width:36px;height:36px}
+ .sn-original-notary-badge strong{font-size:14px}
+ .sn-original-badge-copy small{font-size:12px}
+}

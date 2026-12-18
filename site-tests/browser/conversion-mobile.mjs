@@ -32,6 +32,7 @@ async function verifyTrust(page,path,viewport,hasRail=true){
  const badge=page.locator('.sn-photo-assurance');
  assert.equal(await badge.count(),1,path+' one notary assurance');
  await badge.locator('img').evaluate(n=>n.decode());
+ assert.equal(await badge.locator('img').getAttribute('src'),'/assets/original-trust/verified-white.png',path+' original white verification icon');
  const b=await badge.boundingBox();assert.ok(b&&b.width>0&&b.height>0&&b.x>=-1&&b.x+b.width<=viewport.width+1,path+' badge safely contained');
  const photo=await page.locator('.sn-brand-hero-media > img').first().boundingBox();
  assert.ok(photo&&b.y>=photo.y+photo.height-1,path+' assurance must not cover the photo');
@@ -39,9 +40,10 @@ async function verifyTrust(page,path,viewport,hasRail=true){
   const rail=page.locator('.sn-assurance-rail'), icons=rail.locator('li img');
   assert.equal(await rail.count(),1,path+' one trust rail');
   assert.equal(await icons.count(),4,path+' four trust icons');
+  assert.deepEqual(await icons.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('src'))),['/assets/original-trust/security-checked.png','/assets/original-trust/certificate.png','/assets/original-trust/encrypted.png','/assets/original-trust/verified.png'],path+' exact original icon files in order');
   await icons.evaluateAll(nodes=>Promise.all(nodes.map(n=>n.decode())));
   const r=await rail.boundingBox();assert.ok(r&&r.x>=-1&&r.x+r.width<=viewport.width+1&&r.height>0,path+' trust rail visible');
-  const visible=await rail.locator('li').evaluateAll(nodes=>nodes.every(n=>{const r=n.getBoundingClientRect();return r.width>0&&r.height>0&&n.innerText.trim().length>0;}));
+  const visible=await rail.locator('li').evaluateAll(nodes=>nodes.every(n=>{const r=n.getBoundingClientRect();return r.width>0&&r.height>0&&n.querySelector('img')?.getAttribute('alt')?.trim().length>0;}));
   assert.ok(visible,path+' all four trust labels readable');
  }
 }
@@ -103,7 +105,7 @@ try{
    await verifyPhoto(image,path,viewport);
    await verifyTrust(page,path,viewport);
    await page.locator('.hero-points img').evaluateAll(nodes=>Promise.all(nodes.map(n=>n.decode())));
-   assert.equal(await page.locator('.hero-points img').evaluateAll(nodes=>nodes.every(n=>n.complete&&n.naturalWidth>0&&n.getAttribute('src').startsWith('/assets/brand-icons/'))),true,path+' local hero icons');
+   assert.equal(await page.locator('.hero-points img').evaluateAll(nodes=>nodes.every(n=>n.complete&&n.naturalWidth>0&&n.getAttribute('src')==='/assets/original-trust/checkmark.png')),true,path+' local hero icons');
    assert.equal(await page.locator('header.sn-unified-header').count(),1);
    assert.equal(await page.locator('footer.sn-unified-footer').count(),1);
    if(viewport.width===320||viewport.width===390||viewport.width===1440)await page.screenshot({path:out+'/'+path.replace('.html','')+'-brand-'+viewport.width+'.png',fullPage:false});
