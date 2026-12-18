@@ -17,6 +17,17 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({headless:true});
 const problems=[],measurements=[];
+async function verifyPhoto(locator,path,viewport){
+ assert.equal(await locator.count(),1,path+' has one hero photo');
+ await locator.evaluate(n=>n.decode());
+ const photo=await locator.evaluate(n=>{const r=n.getBoundingClientRect(),style=getComputedStyle(n);return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height,naturalWidth:n.naturalWidth,naturalHeight:n.naturalHeight,fit:style.objectFit,display:style.display,visibility:style.visibility,src:n.currentSrc};});
+ assert.ok(photo.width>0&&photo.height>0&&photo.naturalWidth>0&&photo.naturalHeight>0&&photo.display!=='none'&&photo.visibility!=='hidden',path+' photo is visible and decoded '+JSON.stringify(photo));
+ assert.ok(photo.x>=-1&&photo.right<=viewport.width+1,path+' photo overflows '+JSON.stringify(photo));
+ assert.equal(photo.fit,'contain',path+' photo must not crop people');
+ assert.ok(Math.abs(photo.width/photo.height-photo.naturalWidth/photo.naturalHeight)<0.03,path+' image ratio not preserved '+JSON.stringify(photo));
+ if(path.includes('affidavit'))assert.match(photo.src,/affidavit-session(?:-mobile)?\.webp/);
+ return photo;
+}
 try{
  for(const viewport of [{width:320,height:568},{width:360,height:640},{width:390,height:700},{width:430,height:740},{width:1440,height:900}]){
   const context=await browser.newContext({viewport});
@@ -38,7 +49,13 @@ try{
    if(m.scrollWidth>viewport.width+1)bad.push(['horizontalOverflow',m.scrollWidth]);
    if(viewport.width>430&&(m.now.x>=m.scheduled.x||Math.abs(m.now.y-m.scheduled.y)>1))bad.push(['desktopCardOrder',m]);
    if(bad.length)problems.push({path,viewport,bad});
+   const photo=await verifyPhoto(page.locator('.sn-brand-ad-photo img'),path,viewport);
+   if(viewport.width<=800)assert.ok(photo.y>=Math.max(m.now.bottom,m.scheduled.bottom),path+' photo must follow both choices');
+   else assert.ok(photo.right<=m.now.x,path+' desktop photo should stay left of choices');
+   console.log('PHOTO_MEASUREMENT '+JSON.stringify({path,width:viewport.width,photoTop:Math.round(photo.y),photoHeight:Math.round(photo.height),fit:photo.fit}));
+
    if(viewport.width===320||viewport.width===390||viewport.width===1440)await page.screenshot({path:out+'/'+path.replace('.html','')+'-'+viewport.width+'.png',fullPage:false});
+   if(viewport.width===390||viewport.width===1440)await page.locator('.sn-top').screenshot({path:out+'/'+path.replace('.html','')+'-full-hero-'+viewport.width+'.png'});
   }
   await page.goto(origin+'/start.html?service=regular&document_source=library&document_type=vehicle-release&booking_type=other&gclid=fixture-click-123&email=private@example.test&access=private');
   await page.evaluate(()=>sessionStorage.setItem('sn_phase_b_handoff',JSON.stringify({id:'fixture',token:'private-fixture-capability',document_type:'vehicle-release'})));
@@ -65,12 +82,21 @@ try{
    assert.ok(rect&&rect.x>=-1&&rect.x+rect.width<=viewport.width+1,path+' actions overflow '+JSON.stringify(rect));
    if(viewport.width<=430)assert.ok(rect.y+rect.height<=viewport.height,path+' actions below fold '+JSON.stringify(rect));
    const image=page.locator('.sn-brand-marketing-hero .sn-brand-hero-media img');
-   assert.equal(await image.evaluate(n=>n.complete&&n.naturalWidth>0),true,path+' brand image');
+   await verifyPhoto(image,path,viewport);
    await page.locator('.hero-points img').evaluateAll(nodes=>Promise.all(nodes.map(n=>n.decode())));
    assert.equal(await page.locator('.hero-points img').evaluateAll(nodes=>nodes.every(n=>n.complete&&n.naturalWidth>0&&n.getAttribute('src').startsWith('/assets/brand-icons/'))),true,path+' local hero icons');
    assert.equal(await page.locator('header.sn-unified-header').count(),1);
    assert.equal(await page.locator('footer.sn-unified-footer').count(),1);
    if(viewport.width===320||viewport.width===390||viewport.width===1440)await page.screenshot({path:out+'/'+path.replace('.html','')+'-brand-'+viewport.width+'.png',fullPage:false});
+  }
+  if(viewport.width===390||viewport.width===1440){
+   for(const path of ['affidavit-of-correction-notary.html','affidavit-of-heirship-notary.html','affidavit-of-loss-notary.html','single-status-affidavit-notary.html','documents/general-affidavit.html','documents/affidavit-of-support.html','documents/ht/general-affidavit.html']){
+    await page.goto(origin+'/'+path);
+    const photo=page.locator('.sn-brand-hero-media img').first();
+    await photo.scrollIntoViewIfNeeded();
+    await verifyPhoto(photo,path,viewport);
+    if(path==='documents/general-affidavit.html')await photo.screenshot({path:out+'/general-affidavit-photo-'+viewport.width+'.png'});
+   }
   }
   await page.goto(origin+'/index.html?gclid=fixture-click-123');
   await page.locator('#sn-service-actions [data-sn-direct-route="premium"]').click();await page.waitForURL('**/premium.html?**');
