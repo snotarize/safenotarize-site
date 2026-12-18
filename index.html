@@ -248,9 +248,9 @@
       z-index:-1;
       opacity:.01;
       background-image:
-        url('https://img.icons8.com/ios/50/stamp.png'),
-        url('https://img.icons8.com/ios/50/signature.png'),
-        url('https://img.icons8.com/ios/50/pen.png');
+        url('/assets/brand-icons/stamp-00274d.png'),
+        url('/assets/brand-icons/signature-00274d.png'),
+        url('/assets/brand-icons/pen-00274d.png');
       background-repeat:repeat;
       background-position:5% 10%, 60% 30%, 30% 70%;
       background-size:50px, 80px, 40px;
@@ -922,71 +922,32 @@
 <link rel="stylesheet" href="/assets/customer-testimonials.css?v=20261217-v1">
 <script src="/assets/customer-testimonials.js?v=20261217-v2" defer></script>
 <script src="/assets/scheduled-route.js?v=20261217-choices" defer></script>
+<link rel="stylesheet" href="/assets/brand-refresh.css?v=20261218-brand-v1">
+<script src="/assets/brand-refresh.js?v=20261218-brand-v1" defer></script>
 </head>
-<body><header class="sn-site-header sn-has-phone"><div class="sn-header-inner"><a class="sn-brand" href="/"><img alt="SafeNotarize" src="https://raw.githubusercontent.com/snotarize/safenotarize-site/8227ada29da0588e3de46c5a838cd7456bd373f8/White-logo-transparent-background.png"/><span>SafeNotarize</span></a><a class="sn-header-phone" href="tel:+14074942083" aria-label="Call SafeNotarize (407) 494-2083"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-3l-5-2-2 3a13 13 0 0 1-7-7l3-2z"/></svg><span><small>Call SafeNotarize</small><strong>(407) 494-2083</strong></span></a><nav class="sn-desktop-nav"><a href="/">Home</a><a href="/online-notary.html">Online Notary</a><a href="/documents/library.html">Document Library</a><a href="/#pricing-block">Pricing</a><a href="/#faq">FAQ</a><a class="sn-start-btn" href="/start.html">Start</a></nav><button aria-expanded="false" aria-label="Open menu" class="sn-menu-btn" onclick="snToggleMenu(this)" type="button">☰</button></div><div class="sn-mobile-panel" id="sn-mobile-panel"><a href="/">Home</a><a href="/online-notary.html">Online Notary</a><a href="/documents/library.html">Document Library</a><a href="/#pricing-block">Pricing</a><a href="/#faq">FAQ</a><a class="sn-mobile-start" href="/start.html">Start</a></div></header>
-<div class="trust-badges" style="background:#f8fafc; padding:18px 0; text-align:center;">
-<div class="container" style="display:flex; flex-wrap:wrap; justify-content:center; gap:26px;">
-<img alt="Secure" src="https://img.icons8.com/ios-filled/50/4CAF50/security-checked.png" style="height:38px;"/>
-<img alt="Certified" src="https://img.icons8.com/ios-filled/50/2196F3/certificate.png" style="height:38px;"/>
-<img alt="Encrypted" src="https://img.icons8.com/ios-filled/50/FF9800/lock--v1.png" style="height:38px;"/>
-<img alt="Verified" src="https://img.icons8.com/ios-filled/50/607D8B/verified-account.png" style="height:38px;"/>
-</div>
-</div>
-<section class="hero-section">
+<body><header class="sn-unified-header"><div class="sn-brand-inner"><a class="sn-unified-logo" href="/" aria-label="SafeNotarize"><img src="/assets/brand-photos/brand-logo.webp" alt="" width="38" height="38"><span>SafeNotarize</span></a><nav class="sn-unified-navigation" aria-label="Open menu"><a href="/">Home</a><a href="/online-notary.html">Online Notary</a><a href="/documents/library.html">Document Library</a><a href="/#pricing-block">Pricing</a><a href="/#faq">FAQ</a></nav><a class="sn-unified-phone" href="tel:+14074942083" aria-label="Call SafeNotarize (407) 494-2083"><small>Call SafeNotarize</small><strong>(407) 494-2083</strong></a><details class="sn-brand-nav-menu"><summary aria-label="Open menu">☰</summary><nav aria-label="Open menu"><a href="/">Home</a><a href="/online-notary.html">Online Notary</a><a href="/documents/library.html">Document Library</a><a href="/#pricing-block">Pricing</a><a href="/#faq">FAQ</a></nav></details></div></header>
+<section class="hero-section sn-brand-marketing-hero">
 <div class="hero-wrap">
 <div class="hero-copy">
 <div class="pill" style="margin-bottom:18px;">Fast online notarization</div>
 <h1>Online Notary Service in Minutes</h1>
-<p>Start securely from your phone or computer. Upload your completed document or create one from a template, then connect with a live online notary.</p>
-<p style="font-size:.96rem; color:var(--navy-2); font-weight:600; margin-bottom:28px;">Fast. Simple. Secure.</p>
-<div class="hero-cta-col">
-<div class="hero-cta-row">
-<a class="btn btn-dark" href="/start.html">
-              Get started
-            </a>
-<a class="btn btn-outline-green" href="/documents/library.html">
-              Start With a Template
-            </a>
-<span class="small-note">Start in a few clicks.</span>
-</div>
-</div>
-<div class="hero-points">
+<p>Meet a live online notary by video from your phone or computer. Have a document? Notarize it now or choose an appointment. Need one? Start with a template.</p>
+<div class="sn-brand-actions" id="sn-service-actions"><div class="sn-brand-button-row"><a href="/premium.html?service=premium&amp;document_source=own" class="sn-brand-button" data-sn-direct-route="premium" data-sn-choice-service="premium">Notarize now</a><a href="/schedule.html?service=regular&amp;document_source=own&amp;document_ready=1" class="sn-brand-button sn-brand-schedule" data-sn-direct-route="regular" data-sn-choice-service="regular">Schedule your notary</a></div><a href="/documents/library.html" class="sn-brand-template" data-sn-template-route="1">Start with a template</a></div><div class="hero-points">
 <div class="hero-point">
-<img alt="Check" src="https://img.icons8.com/ios-filled/22/4CAF50/checkmark.png"/>
+<img alt="Check" src="/assets/brand-icons/checkmark-4caf50.png">
             Choose or Upload Your Document
           </div>
 <div class="hero-point">
-<img alt="Check" src="https://img.icons8.com/ios-filled/22/4CAF50/checkmark.png"/>
+<img alt="Check" src="/assets/brand-icons/checkmark-4caf50.png">
             Verify Your Identity
           </div>
 <div class="hero-point">
-<img alt="Check" src="https://img.icons8.com/ios-filled/22/4CAF50/checkmark.png"/>
+<img alt="Check" src="/assets/brand-icons/checkmark-4caf50.png">
             Meet With a Notary
           </div>
 </div>
 </div>
-<div class="hero-image-wrap">
-<div style="border-radius:18px; overflow:hidden; box-shadow:0 20px 40px rgba(0,0,0,0.10); border:15px solid white; transform:rotate(3deg);">
-<img alt="Professional online notary service" src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&amp;fit=crop&amp;w=640&amp;h=360&amp;q=80" style="width:100%; display:block;"/>
-</div>
-<div style="position:absolute; bottom:-18px; right:-18px; background:white; padding:16px; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,0.12); transform:rotate(-4deg);">
-<div style="display:flex; align-items:center;">
-<div style="background:var(--green); width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin-right:10px;">
-<img alt="Verified" src="https://img.icons8.com/ios-filled/20/ffffff/verified-account.png"/>
-</div>
-<div>
-<div style="font-weight:bold; color:var(--navy);">Certified Notary</div>
-<div style="font-size:.82rem; color:#666;">Secure online notarization</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:1; opacity:.05;">
-<img alt="" src="https://img.icons8.com/ios/100/00274d/stamp.png" style="position:absolute; top:20%; left:10%;"/>
-<img alt="" src="https://img.icons8.com/ios/100/00274d/signature.png" style="position:absolute; top:70%; left:80%;"/>
-<img alt="" src="https://img.icons8.com/ios/100/00274d/document.png" style="position:absolute; top:30%; right:10%;"/>
-</div>
+<div class="hero-image-wrap"><figure class="sn-brand-hero-media "><img src="/assets/brand-photos/home-notarization.webp" alt="Two people reviewing a document together on a laptop" width="1080" height="720" fetchpriority="high" decoding="async"></figure></div></div>
 </section>
 <section class="stat-strip">
 <div class="container">
@@ -999,8 +960,8 @@
 <div class="label">Documents Notarized</div>
 </div>
 <div class="stat-item">
-<div class="num">4.9/5</div>
-<div class="label">Customer Rating</div>
+<div class="num">24/7</div>
+<div class="label">Notarize Now requests</div>
 </div>
 <div class="stat-item">
 <div class="num">Fast</div>
@@ -1027,19 +988,19 @@
 <div style="margin-bottom:18px; background:#f8fbff; border:1px solid #dbe8f4; border-radius:12px; padding:12px 14px; color:#32485c; line-height:1.6; font-size:14px;">
 <strong>Includes:</strong> Power of Attorney (POA), affidavits, court documents, and more.
           </div>
-<a class="service-link" href="/start.html">Get started →</a>
+<a class="service-link" href="/start.html" data-sn-service-modal="1">Get started →</a>
 </div>
 <div class="service-card">
 <div class="service-icon">📄</div>
 <h4>Travel, Passport &amp; Release Forms</h4>
 <p>Travel consent, DS-3053, PS Form 1583, and <a href="/documents/vehicle-release-authorization.html">Vehicle Release Authorization</a>.</p>
-<a class="service-link" href="/start.html">Get started →</a>
+<a class="service-link" href="/start.html" data-sn-service-modal="1">Get started →</a>
 </div>
 <div class="service-card">
 <div class="service-icon">📁</div>
 <h4>Upload Your Own Document</h4>
 <p>Have a loan package, business document, affidavit, or prepared PDF? Upload it and get it notarized online.</p>
-<a class="service-link" href="/start.html">Get started →</a>
+<a class="service-link" href="/start.html" data-sn-service-modal="1">Get started →</a>
 </div>
 <div class="service-card">
 <div class="service-icon">🤝</div>
@@ -1048,7 +1009,7 @@
 <div style="margin-bottom:18px; background:#f8fbff; border:1px solid #dbe8f4; border-radius:12px; padding:12px 14px; color:#32485c; line-height:1.6; font-size:14px;">
 <strong>Collects:</strong> payer/contact info, signer details, and document receiver information.
           </div>
-<a class="service-link" href="/start.html?booking_type=other">Book for Someone Else →</a>
+<a class="service-link" href="/start.html?booking_type=other" data-sn-service-modal="1">Book for Someone Else →</a>
 </div>
 </div>
 </div>
@@ -1062,25 +1023,25 @@
 <div class="step-grid sn-mobile-flow-grid">
 <div class="step-card sn-mobile-flow-card">
 <div class="step-number">1</div>
-<img alt="Upload" src="https://img.icons8.com/ios-filled/48/4CAF50/document.png" style="margin-bottom:12px;"/>
+<img alt="Upload" src="/assets/brand-icons/document-4caf50.png" style="margin-bottom:12px;"/>
 <h4 style="margin:0 0 10px; color:var(--navy);">Prepare Your Document</h4>
 <p style="margin:0; color:#556270; line-height:1.7;">Use your completed PDF, or start with a SafeNotarize template.</p>
 </div>
 <div class="step-card sn-mobile-flow-card">
 <div class="step-number">2</div>
-<img alt="Upload document" src="https://img.icons8.com/ios-filled/48/4CAF50/upload.png" style="margin-bottom:12px;"/>
+<img alt="Upload document" src="/assets/brand-icons/upload-4caf50.png" style="margin-bottom:12px;"/>
 <h4 style="margin:0 0 10px; color:var(--navy);">Choose now or later</h4>
 <p style="margin:0; color:#556270; line-height:1.7;">Choose Notarize now for the next available notary, or Schedule a time for later.</p>
 </div>
 <div class="step-card sn-mobile-flow-card">
 <div class="step-number">3</div>
-<img alt="Meet" src="https://img.icons8.com/ios-filled/48/4CAF50/video-call.png" style="margin-bottom:12px;"/>
+<img alt="Meet" src="/assets/brand-icons/video-call-4caf50.png" style="margin-bottom:12px;"/>
 <h4 style="margin:0 0 10px; color:var(--navy);">Upload the Final PDF</h4>
 <p style="margin:0; color:#556270; line-height:1.7;">Scheduled: upload your files on the booking form. Notarize Now: upload in the live flow.</p>
 </div>
 <div class="step-card sn-mobile-flow-card">
 <div class="step-number">4</div>
-<img alt="Completed" src="https://img.icons8.com/ios-filled/48/4CAF50/checked--v1.png" style="margin-bottom:12px;"/>
+<img alt="Completed" src="/assets/brand-icons/checked--v1-4caf50.png" style="margin-bottom:12px;"/>
 <h4 style="margin:0 0 10px; color:var(--navy);">Join Your Notary</h4>
 <p style="margin:0; color:#556270; line-height:1.7;">Scheduled: join from your appointment link 10 minutes early. Notarize Now: follow the live prompts.</p>
 </div>
@@ -1096,20 +1057,20 @@
 <div class="pricing-grid">
 <div class="price-card pricing-featured">
 <div class="pill">Most common session</div>
-<h4 style="color:var(--navy); margin:12px 0 6px;">Basic Online Notarization</h4>
+<h4 style="color:var(--navy); margin:12px 0 6px;">Scheduled Online Notarization</h4>
 <div class="price-big">$25</div>
-<p style="margin:0 0 16px; color:#556270; line-height:1.7;">Includes 1 signer and 2 stamps.</p>
-<a class="btn btn-primary" href="/start.html">Get started</a>
+<p style="margin:0 0 16px; color:#556270; line-height:1.7;">Includes 1 signer and 2 stamps. Pay now or later.</p>
+<a class="btn btn-primary" href="/schedule.html?service=regular&amp;document_source=own&amp;document_ready=1" data-sn-direct-route="regular" data-sn-choice-service="regular">Schedule your notary</a>
 </div>
 <div class="price-card">
-<h4 style="color:var(--navy); margin:0 0 10px;">Additional Signer</h4>
+<h4 style="color:var(--navy); margin:0 0 10px;">Notarize Now</h4><p style="font-size:1.6rem;color:var(--green);font-weight:800;margin:0 0 10px;">$25 / $30</p><p style="margin:0 0 12px;color:#556270;line-height:1.7;">$25 during business hours; $30 outside. Includes 1 signer and 1 stamp. Available 24/7.</p><a class="btn btn-dark" href="/premium.html?service=premium&amp;document_source=own" data-sn-direct-route="premium" data-sn-choice-service="premium">Notarize now</a></div><div class="price-card"><h4 style="color:var(--navy); margin:0 0 10px;">Additional Signer</h4>
 <p style="font-size:1.6rem; color:var(--green); font-weight:800; margin:0 0 10px;">+$10</p>
 <p style="margin:0; color:#556270; line-height:1.7;">For each extra signer added to the session.</p>
 </div>
 <div class="price-card">
 <h4 style="color:var(--navy); margin:0 0 10px;">Extra Stamp</h4>
 <p style="font-size:1.6rem; color:var(--green); font-weight:800; margin:0 0 10px;">+$5</p>
-<p style="margin:0; color:#556270; line-height:1.7;">Per additional notarial stamp required.</p>
+<p style="margin:0; color:#556270; line-height:1.7;">Scheduled: $5 per extra stamp. Notarize Now: $10 per extra stamp.</p>
 </div>
 <div class="price-card">
 <h4 style="color:var(--navy); margin:0 0 10px;">Witness</h4>
@@ -1132,26 +1093,26 @@
 </div>
 <div class="need-grid">
 <div class="need-card">
-<img alt="Photo ID" src="https://img.icons8.com/ios-filled/50/id-verified.png" style="margin-bottom:10px;"/>
+<img alt="Photo ID" src="/assets/brand-icons/id-verified-00274d.png" style="margin-bottom:10px;"/>
 <p style="margin:0; line-height:1.6; color:#44586c;">Valid government-issued photo ID</p>
 </div>
 <div class="need-card">
-<img alt="Document" src="https://img.icons8.com/ios-filled/50/pdf.png" style="margin-bottom:10px;"/>
+<img alt="Document" src="/assets/brand-icons/pdf-00274d.png" style="margin-bottom:10px;"/>
 <p style="margin:0; line-height:1.6; color:#44586c;">Document to be notarized</p>
 </div>
 <div class="need-card">
-<img alt="Device" src="https://img.icons8.com/ios-filled/50/laptop.png" style="margin-bottom:10px;"/>
+<img alt="Device" src="/assets/brand-icons/laptop-00274d.png" style="margin-bottom:10px;"/>
 <p style="margin:0; line-height:1.6; color:#44586c;">Phone, tablet, or computer with camera and mic</p>
 </div>
 <div class="need-card">
-<img alt="Internet" src="https://img.icons8.com/ios-filled/50/wifi.png" style="margin-bottom:10px;"/>
+<img alt="Internet" src="/assets/brand-icons/wifi-00274d.png" style="margin-bottom:10px;"/>
 <p style="margin:0; line-height:1.6; color:#44586c;">Reliable internet connection</p>
 </div>
 </div>
 </div>
 </section>
 <!-- Fast Booking CTA Section -->
-<section class="sn-flow-section" id="notary-flow" style="background:linear-gradient(180deg,#f7fbff 0%,#eef6ff 100%);padding:58px 20px"><div class="container" style="max-width:1120px;margin:0 auto"><div style="text-align:center;max-width:820px;margin:0 auto 28px"><div style="display:inline-block;background:#e9f7ef;color:#1f7a36;padding:7px 13px;border-radius:999px;font-size:13px;font-weight:800;margin-bottom:10px">How it works</div><h3 style="color:#00274d;margin:0 0 10px;font-size:clamp(1.65rem,3vw,2.15rem)">Start Your Online Notarization</h3><p style="margin:0;color:#556b7f;line-height:1.7">A clear process whether you already have the completed document or need to create one first.</p></div><div class="sn-flow-grid sn-mobile-flow-grid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:26px"><div class="sn-flow-card sn-mobile-flow-card" style="background:#fff;border:1px solid #dfe9f3;border-radius:18px;padding:23px 18px;text-align:center;box-shadow:0 10px 25px rgba(0,39,77,.07)"><div style="width:42px;height:42px;border-radius:50%;background:#28a745;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:900;margin-bottom:13px">1</div><h4 style="color:#00274d;margin:0 0 8px;font-size:1.03rem">Prepare Your Document</h4><p style="margin:0;color:#596e82;line-height:1.55;font-size:.92rem">Use your completed PDF, or start with a SafeNotarize template.</p></div><div class="sn-flow-card sn-mobile-flow-card" style="background:#fff;border:1px solid #dfe9f3;border-radius:18px;padding:23px 18px;text-align:center;box-shadow:0 10px 25px rgba(0,39,77,.07)"><div style="width:42px;height:42px;border-radius:50%;background:#28a745;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:900;margin-bottom:13px">2</div><h4 style="color:#00274d;margin:0 0 8px;font-size:1.03rem">Choose now or later</h4><p style="margin:0;color:#596e82;line-height:1.55;font-size:.92rem">Choose Notarize now for the next available notary, or Schedule a time for later.</p></div><div class="sn-flow-card sn-mobile-flow-card" style="background:#fff;border:1px solid #dfe9f3;border-radius:18px;padding:23px 18px;text-align:center;box-shadow:0 10px 25px rgba(0,39,77,.07)"><div style="width:42px;height:42px;border-radius:50%;background:#28a745;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:900;margin-bottom:13px">3</div><h4 style="color:#00274d;margin:0 0 8px;font-size:1.03rem">Upload the Final PDF</h4><p style="margin:0;color:#596e82;line-height:1.55;font-size:.92rem">Scheduled: upload your files on the booking form. Notarize Now: upload in the live flow.</p></div><div class="sn-flow-card sn-mobile-flow-card" style="background:#fff;border:1px solid #dfe9f3;border-radius:18px;padding:23px 18px;text-align:center;box-shadow:0 10px 25px rgba(0,39,77,.07)"><div style="width:42px;height:42px;border-radius:50%;background:#28a745;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:900;margin-bottom:13px">4</div><h4 style="color:#00274d;margin:0 0 8px;font-size:1.03rem">Join Your Notary</h4><p style="margin:0;color:#596e82;line-height:1.55;font-size:.92rem">Scheduled: join from your appointment link 10 minutes early. Notarize Now: follow the live prompts.</p></div></div><div style="max-width:790px;margin:0 auto;background:#fff;border:1px solid #dfe9f3;border-top:4px solid #28a745;border-radius:18px;padding:28px 22px;text-align:center;box-shadow:0 12px 28px rgba(0,39,77,.08)"><h4 style="color:#00274d;margin:0 0 9px;font-size:1.4rem">Ready to move forward?</h4><p style="color:#596e82;line-height:1.65;margin:0 auto 19px;max-width:620px">Start by telling us whether you already have the completed document or need a template.</p><div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap"><a href="/start.html" style="display:inline-flex;align-items:center;justify-content:center;min-width:220px;padding:13px 20px;background:#28a745;color:#fff;text-decoration:none;border-radius:10px;font-weight:800">Start Online Notarization</a><a href="/start.html?booking_type=other" style="display:inline-flex;align-items:center;justify-content:center;min-width:220px;padding:12px 20px;background:#fff;color:#00274d;text-decoration:none;border:2px solid #00274d;border-radius:10px;font-weight:800">Book for Someone Else</a></div><p style="margin:14px 0 0;color:#1f7a36;font-size:.88rem;font-weight:800">Clear process • Secure upload • Live online notary</p></div></div></section>
+<section class="sn-flow-section" id="notary-flow" style="background:linear-gradient(180deg,#f7fbff 0%,#eef6ff 100%);padding:58px 20px"><div class="container" style="max-width:1120px;margin:0 auto"><div style="text-align:center;max-width:820px;margin:0 auto 28px"><div style="display:inline-block;background:#e9f7ef;color:#1f7a36;padding:7px 13px;border-radius:999px;font-size:13px;font-weight:800;margin-bottom:10px">How it works</div><h3 style="color:#00274d;margin:0 0 10px;font-size:clamp(1.65rem,3vw,2.15rem)">Start Your Online Notarization</h3><p style="margin:0;color:#556b7f;line-height:1.7">A clear process whether you already have the completed document or need to create one first.</p></div><div class="sn-flow-grid sn-mobile-flow-grid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:26px"><div class="sn-flow-card sn-mobile-flow-card" style="background:#fff;border:1px solid #dfe9f3;border-radius:18px;padding:23px 18px;text-align:center;box-shadow:0 10px 25px rgba(0,39,77,.07)"><div style="width:42px;height:42px;border-radius:50%;background:#28a745;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:900;margin-bottom:13px">1</div><h4 style="color:#00274d;margin:0 0 8px;font-size:1.03rem">Prepare Your Document</h4><p style="margin:0;color:#596e82;line-height:1.55;font-size:.92rem">Use your completed PDF, or start with a SafeNotarize template.</p></div><div class="sn-flow-card sn-mobile-flow-card" style="background:#fff;border:1px solid #dfe9f3;border-radius:18px;padding:23px 18px;text-align:center;box-shadow:0 10px 25px rgba(0,39,77,.07)"><div style="width:42px;height:42px;border-radius:50%;background:#28a745;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:900;margin-bottom:13px">2</div><h4 style="color:#00274d;margin:0 0 8px;font-size:1.03rem">Choose now or later</h4><p style="margin:0;color:#596e82;line-height:1.55;font-size:.92rem">Choose Notarize now for the next available notary, or Schedule a time for later.</p></div><div class="sn-flow-card sn-mobile-flow-card" style="background:#fff;border:1px solid #dfe9f3;border-radius:18px;padding:23px 18px;text-align:center;box-shadow:0 10px 25px rgba(0,39,77,.07)"><div style="width:42px;height:42px;border-radius:50%;background:#28a745;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:900;margin-bottom:13px">3</div><h4 style="color:#00274d;margin:0 0 8px;font-size:1.03rem">Upload the Final PDF</h4><p style="margin:0;color:#596e82;line-height:1.55;font-size:.92rem">Scheduled: upload your files on the booking form. Notarize Now: upload in the live flow.</p></div><div class="sn-flow-card sn-mobile-flow-card" style="background:#fff;border:1px solid #dfe9f3;border-radius:18px;padding:23px 18px;text-align:center;box-shadow:0 10px 25px rgba(0,39,77,.07)"><div style="width:42px;height:42px;border-radius:50%;background:#28a745;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:900;margin-bottom:13px">4</div><h4 style="color:#00274d;margin:0 0 8px;font-size:1.03rem">Join Your Notary</h4><p style="margin:0;color:#596e82;line-height:1.55;font-size:.92rem">Scheduled: join from your appointment link 10 minutes early. Notarize Now: follow the live prompts.</p></div></div><div style="max-width:790px;margin:0 auto;background:#fff;border:1px solid #dfe9f3;border-top:4px solid #28a745;border-radius:18px;padding:28px 22px;text-align:center;box-shadow:0 12px 28px rgba(0,39,77,.08)"><h4 style="color:#00274d;margin:0 0 9px;font-size:1.4rem">Ready to move forward?</h4><p style="color:#596e82;line-height:1.65;margin:0 auto 19px;max-width:620px">Start by telling us whether you already have the completed document or need a template.</p><div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap"><a href="/start.html" style="display:inline-flex;align-items:center;justify-content:center;min-width:220px;padding:13px 20px;background:#28a745;color:#fff;text-decoration:none;border-radius:10px;font-weight:800" data-sn-service-modal="1">Start Online Notarization</a><a href="/start.html?booking_type=other" style="display:inline-flex;align-items:center;justify-content:center;min-width:220px;padding:12px 20px;background:#fff;color:#00274d;text-decoration:none;border:2px solid #00274d;border-radius:10px;font-weight:800" data-sn-service-modal="1">Book for Someone Else</a></div><p style="margin:14px 0 0;color:#1f7a36;font-size:.88rem;font-weight:800">Clear process • Secure upload • Live online notary</p></div></div></section>
 <style>
   @media (max-width: 768px){
     .fast-flow-grid{
@@ -1175,17 +1136,17 @@
 </div>
 <div class="security-grid">
 <div class="security-card">
-<img alt="Data Security" src="https://img.icons8.com/ios-filled/100/lock-2.png" style="height:60px; margin-bottom:15px;"/>
+<img alt="Data Security" src="/assets/brand-icons/lock-2-00274d.png" style="height:60px; margin-bottom:15px;"/>
 <h4 style="color:var(--navy); margin:0 0 10px;">256-Bit Encryption</h4>
 <p style="color:#555; line-height:1.7; margin:0;">Your documents and personal info are protected with enterprise-grade encryption at every step.</p>
 </div>
 <div class="security-card">
-<img alt="Compliance" src="https://img.icons8.com/ios-filled/100/shield.png" style="height:60px; margin-bottom:15px;"/>
+<img alt="Compliance" src="/assets/brand-icons/shield-00274d.png" style="height:60px; margin-bottom:15px;"/>
 <h4 style="color:var(--navy); margin:0 0 10px;">Legally Compliant</h4>
 <p style="color:#555; line-height:1.7; margin:0;">We follow U.S. remote notarization rules and record sessions where required for legal protection.</p>
 </div>
 <div class="security-card">
-<img alt="Verified Notaries" src="https://img.icons8.com/ios-filled/100/approval.png" style="height:60px; margin-bottom:15px;"/>
+<img alt="Verified Notaries" src="/assets/brand-icons/approval-00274d.png" style="height:60px; margin-bottom:15px;"/>
 <h4 style="color:var(--navy); margin:0 0 10px;">Verified Notaries</h4>
 <p style="color:#555; line-height:1.7; margin:0;">Certified notaries help guide your session and complete your notarization securely online.</p>
 </div>
@@ -1239,8 +1200,8 @@
 <p style="color:#556270; line-height:1.75; margin:0; max-width:760px;">Perfect for law firms, title companies, loan documents, witness-required signings, and recurring notarization needs.</p>
 </div>
 <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:flex-start;">
-<a class="btn btn-primary" href="/start.html">Get started</a>
-<a class="btn btn-outline" href="/start.html?booking_type=other">Book for Someone Else</a>
+<a class="btn btn-primary" href="/start.html" data-sn-service-modal="1">Get started</a>
+<a class="btn btn-outline" href="/start.html?booking_type=other" data-sn-service-modal="1">Book for Someone Else</a>
 </div>
 </div>
 </div>
@@ -1251,8 +1212,8 @@
 <h3 style="color:var(--navy); font-size:2rem; margin:0 0 12px;">Ready to notarize your document online?</h3>
 <p style="color:#556270; line-height:1.7; margin:0 0 22px;">Upload the Final PDF, verify your identity, and meet with a live online notary.</p>
 <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:12px;">
-<a class="btn btn-primary" href="/start.html">Get started</a>
-<a class="btn btn-outline-green" href="/start.html?booking_type=other">Book for Someone Else</a>
+<a class="btn btn-primary" href="/start.html" data-sn-service-modal="1">Get started</a>
+<a class="btn btn-outline-green" href="/start.html?booking_type=other" data-sn-service-modal="1">Book for Someone Else</a>
 </div>
 </div>
 </div>
@@ -1325,6 +1286,6 @@
     s0.parentNode.insertBefore(s1,s0);
   })();
 </script>
-<footer class="sn-pro-footer"><div class="sn-footer-grid"><div class="sn-footer-brand"><a class="sn-footer-logo" href="/"><img alt="SafeNotarize" src="https://raw.githubusercontent.com/snotarize/safenotarize-site/8227ada29da0588e3de46c5a838cd7456bd373f8/White-logo-transparent-background.png"/><span>SafeNotarize</span></a><p>Secure online notarization from your phone, tablet, or computer.</p><a class="sn-footer-cta" href="/start.html">Start</a></div><div class="sn-footer-col"><h4>Services</h4><ul><li><a href="/online-notary.html">Online Notary</a></li><li><a href="/affidavit-notary.html">Affidavit Notary</a></li><li><a href="/power-of-attorney-notary.html">Power of Attorney Notary</a></li><li><a href="/partner.html">Partner &amp; Referral</a></li></ul></div><div class="sn-footer-col"><h4>Document Resources</h4><ul><li><a href="/documents/library.html">Document Library</a></li><li><a href="/documents/child-travel-consent.html">Child Travel Consent</a></li><li><a href="/documents/proof-of-residency-letter.html">Proof of Residency</a></li><li><a href="/documents/letter-of-authorization.html">Authorization Letters</a></li><li><a href="/documents/official/ds-3053.html">Official Form Guides</a></li></ul></div><div class="sn-footer-col"><h4>Languages</h4><ul><li><a href="/">English</a></li><li><a href="/ht.html">Kreyòl</a></li><li><a href="/fr.html">Français</a></li></ul></div><div class="sn-footer-col"><h4>Company &amp; Support</h4><ul><li><a href="/#services">Services</a></li><li><a href="/#pricing-block">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/legal.html">Privacy &amp; Terms</a></li><li><a href="mailto:supervisor@safenotarize.com">Contact Support</a></li></ul></div></div><div class="sn-footer-bottom" style="justify-content:center;text-align:center"><p>© 2026 SafeNotarize · Geritla Plus LLC</p></div></footer>
+<footer class="sn-unified-footer"><div class="sn-unified-footer-grid"><div class="sn-footer-brand"><a class="sn-unified-logo" href="/"><img src="/assets/brand-photos/brand-logo.webp" alt="" width="38" height="38"><span>SafeNotarize</span></a><p>Secure online notarization from your phone or computer.</p><a href="tel:+14074942083">(407) 494-2083</a></div><div><h4>Services</h4><ul><li><a href="/online-notary.html">Online Notary</a></li><li><a href="/affidavit-notary.html">Affidavit Notary</a></li><li><a href="/power-of-attorney-notary.html">Power of Attorney Notary</a></li><li><a href="/partner.html">Partner &amp; Referral</a></li></ul></div><div><h4>Document resources</h4><ul><li><a href="/documents/library.html">Document Library</a></li><li><a href="/documents/child-travel-consent.html">Child travel consent</a></li><li><a href="/documents/proof-of-residency-letter.html">Proof of residency</a></li><li><a href="/documents/letter-of-authorization.html">Authorization letters</a></li><li><a href="/documents/official/ds-3053.html">Official forms</a></li></ul></div><div><h4>Company &amp; support</h4><ul><li><a href="/#pricing-block">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/">English</a></li><li><a href="/ht.html">Creole</a></li><li><a href="/fr.html">Français</a></li></ul></div></div><div class="sn-footer-end"><span>© 2026 SafeNotarize</span><a href="/legal.html">Privacy &amp; terms</a><a href="mailto:info@safenotarize.com">Email support</a><a href="tel:+14074942083">(407) 494-2083</a></div></footer>
 <script>function snToggleMenu(b){const p=document.getElementById('sn-mobile-panel');if(!p)return;const o=p.classList.toggle('show');b.setAttribute('aria-expanded',String(o));document.body.style.overflow=o?'hidden':''}document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('#sn-mobile-panel a').forEach(a=>a.addEventListener('click',()=>{const p=document.getElementById('sn-mobile-panel');if(p)p.classList.remove('show');document.body.style.overflow=''})));</script></body>
 </html>

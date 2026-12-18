@@ -111,5 +111,5 @@ test('all public pages use the new loader and legacy Ads IDs are absent througho
   }
   check();
   const partner = read('partner.html');
-  assert.equal((partner.match(/<a class="btn btn-navy" href="\/start\.html">/g) ?? []).length, 2);
+  assert.equal((partner.match(/<a class="btn btn-navy" href="\/start\.html" data-sn-service-modal="1">/g) ?? []).length, 2);
 });
