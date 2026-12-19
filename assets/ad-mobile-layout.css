@@ -81,14 +81,14 @@
  flex-direction:column;gap:4px;text-align:center;line-height:1.15;font-size:12px!important;
 }
 .sn-ad-conversion .sn-original-icon-rail.sn-assurance-choice li span{overflow-wrap:anywhere}
-.sn-ad-conversion [data-sn-service="regular"] .sn-service-action{
+.sn-ad-conversion.sn-start-landing.sn-choice-page [data-sn-direct-services] > [data-sn-service="regular"] .sn-service-action{
  background:#13733a!important;color:#fff!important;
 }
-.sn-ad-conversion [data-sn-service="regular"] .sn-service-action:hover{background:#0f5a2d!important}
+.sn-ad-conversion.sn-start-landing.sn-choice-page [data-sn-direct-services] > [data-sn-service="regular"] .sn-service-action:hover{background:#0f5a2d!important}
 @media(max-width:800px){
- .sn-ad-conversion .sn-booking-panel > .sn-original-icon-rail.sn-assurance-choice{gap:6px!important}
+ .sn-ad-conversion.sn-start-landing.sn-choice-page .sn-booking-panel > .sn-original-icon-rail.sn-assurance-choice{gap:6px!important}
  .sn-ad-conversion .sn-original-icon-rail.sn-assurance-choice li{font-size:11px!important}
- .sn-ad-conversion .sn-booking-panel > .sn-original-icon-rail.sn-assurance-choice img{width:28px!important;height:28px!important}
+ .sn-ad-conversion.sn-start-landing.sn-choice-page .sn-booking-panel > .sn-original-icon-rail.sn-assurance-choice img{width:28px!important;height:28px!important}
  .sn-ad-conversion .sn-choice-tools .sn-choice-library a{font-size:12.5px}
 }
 /* Reuse the two-choice hero at the existing vehicle-release guide URL. The
