@@ -82,8 +82,8 @@
       ? `Siyatè anplis ${dollars(additionalSigner)} · So anplis ${dollars(additionalStamp)} · Temwen ${dollars(witness)}`
       : `Extra signer ${dollars(additionalSigner)} · Extra stamp ${dollars(additionalStamp)} · Witness ${dollars(witness)}`;
     copy.intro = ht
-      ? 'Si montan final la depase rezèv la, w ap konfime peman anplis la.'
-      : 'If the final total exceeds this hold, you’ll confirm the extra payment.';
+      ? 'Sa a se yon rezèv tanporè sou kat la, se pa peman final la. W ap peye pou sèvis ki fèt apre sesyon an. Si montan final la depase rezèv la, w ap konfime peman anplis la.'
+      : 'This is a temporary card hold, not the final charge. You authorize before the session and pay for services completed afterward. If the final total exceeds this hold, you’ll confirm the extra payment.';
     copy.terms = ht
       ? `Mwen otorize yon rezèv ${dollars(base)} ak peman final SafeNotarize pou sèvis ki fèt yo apre sesyon mwen an.`
       : `I authorize a ${dollars(base)} hold and SafeNotarize’s final charge for services completed after my session.`;
@@ -108,7 +108,7 @@
   el('library').href = service?.libraryPath || (ht ? '/documents/library-ht.html' : '/documents/library.html');
   if (el('next-step')) el('next-step').textContent = ht
     ? 'Apre sa: voye dokiman ou, verifye idantite ou, epi konekte lè yon notè pare.'
-    : 'Next: upload your document, verify your ID, and connect when a notary is ready.';
+    : 'Next: add your document (if needed), verify your ID, and meet a notary by video when available.';
   if (el('hold-label')) el('hold-label').textContent = ht ? 'Rezèv tanporè sou kat la' : 'Temporary card hold';
   if (el('international')) el('international').textContent = ht
     ? 'Siyatè Ozetazini ak aletranje yo byenvini. Kondisyon pou pyès idantite ak dokiman yo aplike.'

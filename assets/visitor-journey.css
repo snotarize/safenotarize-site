@@ -12,3 +12,10 @@
 .sn-journey-actions button:disabled { cursor: default; opacity: .6; }
 .sn-journey-feedback button:focus-visible, .sn-journey-dialog select:focus-visible { outline: 3px solid #487fb5; outline-offset: 3px; }
 @media (max-width: 480px) { .sn-journey-dialog { padding: 1.2rem; } .sn-journey-actions { flex-wrap: wrap; } }
+
+/* An in-flow, customer-initiated support action, never a floating obstruction. */
+.sn-chat-help{padding:0;margin:4px auto;text-align:center;grid-column:1/-1}
+.sn-support-bar .sn-chat-help,.sn-document-support .sn-chat-help,.french-question .sn-chat-help{text-align:left;margin:0}
+.sn-chat-action{appearance:none;background:transparent;color:#174767;border:0;font:inherit;font-size:14px;font-weight:650;min-height:44px;padding:8px 10px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sn-chat-action[hidden]{display:none!important}
+.sn-chat-action:focus-visible{outline:3px solid #5283bb;outline-offset:2px}

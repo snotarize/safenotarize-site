@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 const source = readFileSync(new URL('../assets/visitor-journey.js', import.meta.url), 'utf8');
 let seed = 0;
 function browser(path = '/book.html', options = {}) {
-  const events = [], attributes = [], tags = [], listeners = new Map(), timers = new Map();
+  const events = [], attributes = [], tags = [], listeners = new Map(), timers = new Map(), widgetActions = [];
   const storage = options.storage || new Map();
   let clock = 0;
   class Element {
@@ -23,7 +23,9 @@ function browser(path = '/book.html', options = {}) {
   const loaded = () => {
     window.Tawk_API.addEvent = (name, meta, callback) => { events.push({ name, meta }); callback?.(options.apiError); };
     window.Tawk_API.setAttributes = (meta, callback) => { attributes.push(meta); callback?.(); };
-    window.Tawk_API.hideWidget = () => {};
+    window.Tawk_API.hideWidget = () => widgetActions.push('hide');
+    window.Tawk_API.showWidget = () => widgetActions.push('show');
+    window.Tawk_API.maximize = () => { widgetActions.push('maximize'); window.Tawk_API.onChatMaximized?.(); };
   };
   function on(name, fn) { if (!listeners.has(name)) listeners.set(name, []); listeners.get(name).push(fn); }
   const window = { Tawk_API: {}, addEventListener: on };
@@ -40,7 +42,7 @@ function browser(path = '/book.html', options = {}) {
     crypto: { getRandomValues: bytes => bytes.fill(++seed % 255) }, Uint8Array, URL, URLSearchParams, Date,
     setTimeout(fn, ms) { timers.set(++clock, { fn, ms }); return clock; }, clearTimeout(id) { timers.delete(id); } };
   runInNewContext(source, context);
-  return { window, document, storage, events, attributes, tags, main, body, timers,
+  return { window, document, storage, events, attributes, tags, main, body, timers, widgetActions,
     api: window.SafeNotarizeJourney,
     emit(name, event = {}) { for (const fn of listeners.get(name) || []) fn(event); },
     load() { loaded(); window.Tawk_API.onLoad?.(); },
@@ -171,4 +173,27 @@ test('storage failures and duplicate initialization do not interrupt the page', 
 test('Haitian booking pages receive translated optional feedback', () => {
   const b = browser('/book-ht.html', { lang: 'ht' });
   assert.equal(b.find('dialog').children[0].textContent, 'Ki sa ki anpeche w kontinye?');
+});
+
+test('chat stays hidden until the visitor deliberately opens it, even after vendor triggers and navigation', () => {
+  for (const path of ['/florida-start.html?utm_medium=cpc','/premium.html','/schedule.html','/documents/vehicle-release-authorization.html']) {
+    const b = browser(path);
+    assert.deepEqual(b.widgetActions, ['hide'], path);
+    b.window.Tawk_API.onChatMaximized();
+    assert.deepEqual(b.widgetActions, ['hide','hide'], path);
+    const chat = b.main.children[0].children[0];
+    assert.equal(chat.hidden, false);
+    assert.equal(chat.textContent, 'Chat with us');
+    chat.emit('click');
+    assert.deepEqual(b.widgetActions.slice(-2), ['show','maximize'], path);
+    b.window.Tawk_API.onChatMinimized();
+    assert.equal(b.widgetActions.at(-1),'hide');
+    b.window.Tawk_API.onChatMaximized();
+    assert.equal(b.widgetActions.at(-1),'hide');
+  }
+  const delayed=browser('/premium.html',{ready:false});
+  const button=delayed.main.children[0].children[0];
+  assert.equal(button.hidden,true);
+  delayed.load();assert.equal(button.hidden,false);
+  assert.equal(delayed.widgetActions.at(-1),'hide');
 });

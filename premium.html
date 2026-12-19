@@ -9,17 +9,17 @@
   <meta name="theme-color" content="#00274d">
   <title>On-Demand 24/7 | SafeNotarize</title>
   <link rel="stylesheet" href="/assets/premium/premium.css?v=20261208-choices">
-  <script src="/assets/ga4-tracking.js?v=20261217-choices" defer></script>
+  <script src="/assets/ga4-tracking.js?v=20261219-conversion" defer></script>
   <script src="/assets/order-attribution.js?v=20261210" defer></script>
   <script src="https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/phase-c/config.js" defer></script>
   <script src="/assets/document-handoff-config.js?v=20261107-4" defer></script>
   <script src="/assets/document-handoff.js?v=20261217-choices" defer></script>
   <script src="/assets/premium/services.js?v=20261215-clock-v2" defer></script>
   <script src="/assets/official-forms/booking-analytics.js?v=2" defer></script>
-  <script src="/assets/premium/checkout.js?v=20261215-compact-v1" defer></script>
+  <script src="/assets/premium/checkout.js?v=20261219-conversion" defer></script>
 <script src="/assets/document-intent.js?v=20261210-search" defer></script>
 <link rel="stylesheet" href="/assets/customer-header.css?v=20261215-1">
-<link rel="stylesheet" href="/assets/premium/checkout.css?v=20261215-compact-v2">
+<link rel="stylesheet" href="/assets/premium/checkout.css?v=20261219-conversion">
 <link rel="stylesheet" href="/assets/brand-refresh.css?v=20261218-brand-v1">
 </head>
 <body class="sn-premium-page sn-customer-page"><header class="sn-site-header sn-customer-header"><div class="sn-header-inner"><a class="sn-brand" href="/" aria-label="SafeNotarize home"><img src="/assets/brand-photos/brand-logo.webp" alt="" width="40" height="40"><span>SafeNotarize</span></a><a class="sn-header-phone" href="tel:+14074942083" aria-label="Call SafeNotarize (407) 494-2083"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-3l-5-2-2 3a13 13 0 0 1-7-7l3-2z"/></svg><span><small>Questions? Call us</small><strong>(407) 494-2083</strong></span></a></div></header>
@@ -31,6 +31,7 @@
       <p data-sn-document-context hidden></p>
       <div class="sn-checkout-price"><span id="premium-base-price">…</span><p id="premium-package">Checking your current price…</p></div>
       <p id="premium-document" hidden></p>
+      <p id="premium-next-step" class="sn-checkout-next-step">Next: upload your document, verify your ID, and meet your notary by video.</p>
     </section>
     <div class="sn-checkout-payment">
     <form id="premium-form" hidden>
@@ -55,10 +56,10 @@
         </div>
       </fieldset>
       </details>
-      <label id="premium-card-label">Card information</label>
-      <div id="premium-card" role="group" aria-labelledby="premium-card-label"></div>
       <dl class="sn-checkout-summary" aria-live="polite"><div><dt id="premium-hold-label">Temporary card hold</dt><dd id="premium-hold-total">$30</dd></div></dl>
       <p id="premium-intro" class="sn-checkout-charge-note" hidden></p>
+      <label id="premium-card-label">Card information</label>
+      <div id="premium-card" role="group" aria-labelledby="premium-card-label"></div>
       <label class="sn-premium-terms">
         <input type="checkbox" id="premium-terms" required>
         <span id="premium-terms-label">I authorize the card hold and SafeNotarize’s final charge after my session.</span>
@@ -74,7 +75,6 @@
     <details class="sn-checkout-details">
       <summary id="premium-details-label">How it works &amp; pricing</summary>
       <div class="sn-checkout-details-copy">
-        <p id="premium-next-step">Next: upload your document, verify your ID, and connect when a notary is ready.</p>
         <p id="premium-pricing-hours">$25 during business hours; $30 outside them. Mon–Fri 9 AM–8 PM, Sat 10 AM–5 PM Eastern.</p>
         <p id="premium-international">U.S. and international signers welcome. ID and document requirements apply.</p>
         <p id="premium-phone-hours">Phone support follows business hours. Closed Sundays.</p>
