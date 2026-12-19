@@ -52,7 +52,7 @@ try{
   const context=await browser.newContext({viewport});
   await context.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
   const page=await context.newPage();
-  for(const path of ['start.html','start-ht.html','start-fr.html','florida-start.html','florida-affidavit-notary.html','florida-power-of-attorney-notary.html','florida-travel-consent-notary.html','french-notary-booking.html']){
+  for(const path of ['start.html','start-ht.html','start-fr.html','florida-start.html','florida-affidavit-notary.html','florida-power-of-attorney-notary.html','florida-travel-consent-notary.html','french-notary-booking.html','documents/vehicle-release-authorization.html']){
    await page.goto(origin+'/'+path,{waitUntil:'domcontentloaded'});
    await page.waitForTimeout(100);
    // Inspect live DOM after route enhancements, not just the static HTML.
@@ -70,6 +70,20 @@ try{
    if(bad.length)problems.push({path,viewport,bad});
    const photo=await verifyPhoto(page.locator('.sn-brand-ad-photo > img'),path,viewport);
    await verifyTrust(page,path,viewport);
+   if (/^(?:florida-|french-notary-booking|documents\/vehicle-release)/.test(path)) {
+    assert.equal(await page.locator('.sn-original-icon-rail li span').count(),4,path+' visible trust labels');
+    assert.ok(await page.locator('.sn-original-icon-rail li span').evaluateAll(nodes=>nodes.every(n=>n.getBoundingClientRect().height>0&&n.textContent.trim())));
+   }
+   if(path==='documents/vehicle-release-authorization.html'){
+    await page.goto(origin+'/'+path+'?gclid=fixture-click-123&utm_source=google&utm_medium=cpc&utm_campaign=online_notary_7872348986&utm_content=recovery_document_vehicle_release');
+    for(const [service,dest] of [['premium','/premium.html'],['regular','/schedule.html']]){
+     const url=new URL(await page.locator('[data-sn-choice-service="'+service+'"]').getAttribute('href'),origin);
+     assert.equal(url.pathname,dest);assert.equal(url.searchParams.get('document_type'),'vehicle-release');assert.equal(url.searchParams.get('gclid'),'fixture-click-123');
+     assert.equal(url.searchParams.get('utm_content'),'recovery_document_vehicle_release');
+    }
+    const template=new URL(await page.locator('.sn-choice-library a').getAttribute('href'),origin);
+    assert.equal(template.pathname,'/documents/create.html');assert.equal(template.searchParams.get('type'),'vehicle-release');
+   }
    if(viewport.width<=800){
     assert.ok(photo.y>=Math.max(m.now.bottom,m.scheduled.bottom),path+' photo must follow both choices');
     assert.ok(m.now.x<m.scheduled.x&&Math.abs(m.now.bottom-m.scheduled.bottom)<=1,path+' order and aligned buttons');
@@ -77,15 +91,15 @@ try{
     assert.ok(m.extras.height>=43&&m.template.height>=43,path+' accessible 44-pixel tools');
     const styles=await page.evaluate(()=>{const now=getComputedStyle(document.querySelector('[data-sn-choice-service="premium"]')),scheduled=getComputedStyle(document.querySelector('[data-sn-choice-service="regular"]'));return {now:now.backgroundColor,later:scheduled.backgroundColor,border:scheduled.borderTopColor};});
     assert.equal(styles.now,'rgb(0, 39, 77)',path+' primary navy CTA');
-    assert.equal(styles.later,'rgb(255, 255, 255)',path+' secondary outline CTA');
+    assert.equal(styles.later,/^(?:florida-|french-notary-booking|documents\/vehicle-release)/.test(path)?'rgb(19, 115, 58)':'rgb(255, 255, 255)',path+' secondary CTA matches approved design');
     assert.equal(styles.border,'rgb(19, 115, 58)',path+' secondary green border');
     if(viewport.width>=390&&!['start-ht.html','start-fr.html','french-notary-booking.html'].includes(path)){assert.ok(photo.y<=viewport.height-50,path+' photo starts on initial mobile screen '+photo.y);}
    }
    else assert.ok(photo.right<=m.now.x,path+' desktop photo should stay left of choices');
    console.log('PHOTO_MEASUREMENT '+JSON.stringify({path,width:viewport.width,photoTop:Math.round(photo.y),photoHeight:Math.round(photo.height),fit:photo.fit}));
 
-   if(viewport.width===320||viewport.width===390||viewport.width===1440)await page.screenshot({path:out+'/'+path.replace('.html','')+'-'+viewport.width+'.png',fullPage:false});
-   if(viewport.width===390||viewport.width===1440)await page.locator('.sn-top').screenshot({path:out+'/'+path.replace('.html','')+'-full-hero-'+viewport.width+'.png'});
+   if(viewport.width===320||viewport.width===390||viewport.width===1440)await page.screenshot({path:out+'/'+path.replaceAll('/','-').replace('.html','')+'-'+viewport.width+'.png',fullPage:false});
+   if(viewport.width===390||viewport.width===1440)await page.locator('.sn-top').screenshot({path:out+'/'+path.replaceAll('/','-').replace('.html','')+'-full-hero-'+viewport.width+'.png'});
    if(viewport.width===320||viewport.width===390){
     const summary=page.locator('.sn-service-add-ons summary');
     await summary.click();assert.equal(await page.locator('.sn-service-add-ons[open]').count(),1,path+' native add-on disclosure opens');
@@ -126,7 +140,7 @@ try{
    assert.equal(await page.locator('.hero-points img').evaluateAll(nodes=>nodes.every(n=>n.complete&&n.naturalWidth>0&&n.getAttribute('src')==='/assets/original-trust/checkmark.png')),true,path+' local hero icons');
    assert.equal(await page.locator('header.sn-unified-header').count(),1);
    assert.equal(await page.locator('footer.sn-unified-footer').count(),1);
-   if(viewport.width===320||viewport.width===390||viewport.width===1440)await page.screenshot({path:out+'/'+path.replace('.html','')+'-brand-'+viewport.width+'.png',fullPage:false});
+   if(viewport.width===320||viewport.width===390||viewport.width===1440)await page.screenshot({path:out+'/'+path.replaceAll('/','-').replace('.html','')+'-brand-'+viewport.width+'.png',fullPage:false});
   }
   if(viewport.width===390||viewport.width===1440){
    for(const path of ['affidavit-of-correction-notary.html','affidavit-of-heirship-notary.html','affidavit-of-loss-notary.html','single-status-affidavit-notary.html','documents/general-affidavit.html','documents/affidavit-of-support.html','documents/ht/general-affidavit.html']){

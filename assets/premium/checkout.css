@@ -115,3 +115,8 @@ body.sn-customer-page > main.sn-instant-checkout {
   .sn-instant-checkout .sn-checkout-details { padding: 0 16px 8px; }
   .sn-instant-checkout #premium-extras-count { font-size: 10px; }
 }
+
+/* Shown above the card input, so the visitor knows what authorizing means. */
+.sn-instant-checkout .sn-checkout-charge-note{margin:8px 0 16px;font-size:13px;color:#415a6e;line-height:1.5}
+.sn-instant-checkout .sn-checkout-next-step{font-size:13px;line-height:1.5;margin:12px 0 0;color:#415a6e}
+.sn-instant-checkout #premium-card-label{margin-top:14px}

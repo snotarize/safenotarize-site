@@ -171,10 +171,45 @@
   const api = window.Tawk_API = window.Tawk_API || {};
   window.Tawk_LoadStart = window.Tawk_LoadStart || new Date();
   const alreadyEmbedded = document.querySelector('script[src*="embed.tawk.to/"]');
+  // The SDK can open the messenger from remote triggers or a previous page.
+  // Keep it hidden unless the visitor deliberately requests chat on THIS page.
+  // This keeps checkout fields, buttons and appointment slots unobstructed.
+  let chatRequested = false;
+  const chatLanguage = new URLSearchParams(location.search).get('lang') || document.documentElement.lang;
+  const chat = document.createElement('button');
+  chat.type = 'button'; chat.className = 'sn-chat-action'; chat.hidden = true;
+  chat.textContent = chatLanguage === 'fr' ? 'Discuter avec nous' : chatLanguage === 'ht' ? 'Pale avèk nou' : 'Chat with us';
+  const chatHost = document.querySelector('.sn-support-bar > div, .sn-document-support .sn-call-copy, .french-question');
+  const chatRow = document.createElement('div'); chatRow.className = 'sn-chat-help';
+  chatRow.append(chat);
+  (chatHost?.append ? chatHost : document.querySelector('main') || document.body).append(chatRow);
+  const chatStyles = document.createElement('link');
+  chatStyles.rel = 'stylesheet'; chatStyles.href = '/assets/visitor-journey.css?v=20261219-conversion';
+  document.head.append(chatStyles);
+  function hideChat() {
+    // Hide before minimizing; callbacks can be re-entrant in some SDK versions.
+    try { api.hideWidget?.(); } catch {}
+  }
+  chat.addEventListener('click', () => {
+    if (!ready || typeof api.maximize !== 'function') return;
+    chatRequested = true;
+    try { api.showWidget?.(); api.maximize(); } catch { chatRequested = false; hideChat(); }
+  });
+  const oldMaximized = api.onChatMaximized;
+  api.onChatMaximized = function (...args) {
+    try { oldMaximized?.apply(this, args); } finally { if (!chatRequested) hideChat(); }
+  };
+  const oldMinimized = api.onChatMinimized;
+  api.onChatMinimized = function (...args) {
+    try { oldMinimized?.apply(this, args); } finally {
+      chatRequested = false; hideChat();
+    }
+  };
   const existingOnLoad = api.onLoad;
   function onReady() {
     ready = true;
-    if (!alreadyEmbedded) { try { api.hideWidget?.(); } catch {} }
+    if (!chatRequested) hideChat();
+    chat.hidden = typeof api.maximize !== 'function';
     flush();
   }
   api.onLoad = function (...args) {
@@ -237,10 +272,6 @@
     send: 'Send feedback', close: 'Close', success: 'Thank you. Your feedback was received.', failed: 'Feedback could not be sent. You can still continue.',
     sending: 'Sending…', reason: 'Reason', choose: 'Choose a reason', options: ['The price', 'My document is not ready', 'A technical problem', 'I need help', 'I will return later', 'Another reason']
   };
-  const stylesheet = document.createElement('link');
-  stylesheet.rel = 'stylesheet';
-  stylesheet.href = '/assets/visitor-journey.css?v=20261127';
-  document.head.append(stylesheet);
   const section = document.createElement('section');
   section.className = 'sn-journey-feedback';
   const open = document.createElement('button');

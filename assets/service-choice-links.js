@@ -8,7 +8,7 @@
   const ht = document.documentElement.lang === 'ht' || params.get('lang') === 'ht';
   const fr = document.documentElement.lang === 'fr' || params.get('lang') === 'fr';
   const pageType = document.body?.getAttribute('data-sn-document-type') || '';
-  const documentPages = new Set(['affidavit', 'power-of-attorney', 'child-travel-consent']);
+  const documentPages = new Set(['affidavit', 'power-of-attorney', 'child-travel-consent', 'vehicle-release']);
   const fixedType = documentPages.has(pageType) ? pageType : '';
   const type = fixedType || params.get('document_type') || '';
   const validType = /^[a-z0-9-]{1,64}$/.test(type);

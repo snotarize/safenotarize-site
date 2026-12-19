@@ -72,3 +72,37 @@
   .sn-start-landing.sn-choice-page [data-sn-direct-services] > .sn-choice-tools{grid-template-columns:minmax(0,1fr)}
   .sn-start-landing.sn-choice-page .sn-choice-tools .sn-choice-library{justify-content:flex-start;text-align:left}
 }
+
+/* Paid landing pages: explain the original trust marks without adding visual noise. */
+.sn-ad-conversion .sn-original-icon-rail.sn-assurance-choice{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;align-items:start!important;
+}
+.sn-ad-conversion .sn-original-icon-rail.sn-assurance-choice li{
+ flex-direction:column;gap:4px;text-align:center;line-height:1.15;font-size:12px!important;
+}
+.sn-ad-conversion .sn-original-icon-rail.sn-assurance-choice li span{overflow-wrap:anywhere}
+.sn-ad-conversion [data-sn-service="regular"] .sn-service-action{
+ background:#13733a!important;color:#fff!important;
+}
+.sn-ad-conversion [data-sn-service="regular"] .sn-service-action:hover{background:#0f5a2d!important}
+@media(max-width:800px){
+ .sn-ad-conversion .sn-booking-panel > .sn-original-icon-rail.sn-assurance-choice{gap:6px!important}
+ .sn-ad-conversion .sn-original-icon-rail.sn-assurance-choice li{font-size:11px!important}
+ .sn-ad-conversion .sn-booking-panel > .sn-original-icon-rail.sn-assurance-choice img{width:28px!important;height:28px!important}
+ .sn-ad-conversion .sn-choice-tools .sn-choice-library a{font-size:12.5px}
+}
+/* Reuse the two-choice hero at the existing vehicle-release guide URL. The
+   original template, example, recipient requirements and FAQ remain below. */
+body.sn-vehicle-landing main{max-width:1120px;padding-top:0}
+.sn-vehicle-landing .sn-top{background:transparent;border:0}
+.sn-vehicle-landing .sn-top-grid{padding-left:0;padding-right:0}
+.sn-vehicle-landing .sn-top-grid>.hero{display:block;max-width:none;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.sn-vehicle-landing .sn-vehicle-resources{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:22px;background:#f4f9fc;border:1px solid #d6e5ee;border-radius:14px;margin:0 0 24px}
+.sn-vehicle-landing .sn-vehicle-resources h2{margin:0 0 10px;color:#00274d;font-size:20px;line-height:1.3}
+.sn-vehicle-landing .sn-vehicle-resources p,.sn-vehicle-landing .sn-vehicle-resources blockquote{margin:0 0 12px;line-height:1.55;color:#42566b}
+.sn-vehicle-landing .sn-vehicle-resources blockquote{padding-left:12px;border-left:3px solid #13733a}
+.sn-vehicle-landing .sn-vehicle-resources .btn{font-size:14px}
+@media(max-width:800px){
+ .sn-vehicle-landing .sn-vehicle-resources{grid-template-columns:1fr;padding:16px;gap:16px}
+ .sn-vehicle-landing .sn-top-grid{padding-top:10px}
+}
