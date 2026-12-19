@@ -167,64 +167,86 @@
   for (const item of window.SafeNotarizeJourneyQueue || []) record(item.name, item.values);
   window.SafeNotarizeJourneyQueue = [];
 
-  // Reuse the existing visitor system. Do not collect DOM, input values, files, stack traces or error messages.
+  // Do not load Tawk's third-party messenger until an explicit support action.
+  // Remote triggers and remembered open state can override its initial hide call.
+  // The anonymous queue and GA4 conversion tracking still run independently.
   const api = window.Tawk_API = window.Tawk_API || {};
-  window.Tawk_LoadStart = window.Tawk_LoadStart || new Date();
-  const alreadyEmbedded = document.querySelector('script[src*="embed.tawk.to/"]');
-  // The SDK can open the messenger from remote triggers or a previous page.
-  // Keep it hidden unless the visitor deliberately requests chat on THIS page.
-  // This keeps checkout fields, buttons and appointment slots unobstructed.
+  let sdkScript = document.querySelector('script[src*="embed.tawk.to/"]');
   let chatRequested = false;
+  let loadingTimer;
   const chatLanguage = new URLSearchParams(location.search).get('lang') || document.documentElement.lang;
+  const chatLabel = chatLanguage === 'fr' ? 'Discuter avec nous' : chatLanguage === 'ht' ? 'Pale avèk nou' : 'Chat with us';
+  const loadingLabel = chatLanguage === 'fr' ? 'Ouverture…' : chatLanguage === 'ht' ? 'N ap louvri…' : 'Opening chat…';
+  const failedLabel = chatLanguage === 'fr' ? 'Chat indisponible. Appelez le (407) 494-2083.' : chatLanguage === 'ht' ? 'Chat la pa disponib. Rele (407) 494-2083.' : 'Chat unavailable. Call (407) 494-2083.';
   const chat = document.createElement('button');
-  chat.type = 'button'; chat.className = 'sn-chat-action'; chat.hidden = true;
-  chat.textContent = chatLanguage === 'fr' ? 'Discuter avec nous' : chatLanguage === 'ht' ? 'Pale avèk nou' : 'Chat with us';
+  chat.type = 'button'; chat.className = 'sn-chat-action'; chat.hidden = false;
+  chat.textContent = chatLabel;
+  const status = document.createElement('span');
+  status.className = 'sn-chat-status'; status.setAttribute('role','status');
   const chatHost = document.querySelector('.sn-support-bar > div, .sn-document-support .sn-call-copy, .french-question');
   const chatRow = document.createElement('div'); chatRow.className = 'sn-chat-help';
-  chatRow.append(chat);
+  chatRow.append(chat, status);
   (chatHost?.append ? chatHost : document.querySelector('main') || document.body).append(chatRow);
   const chatStyles = document.createElement('link');
-  chatStyles.rel = 'stylesheet'; chatStyles.href = '/assets/visitor-journey.css?v=20261219-conversion';
+  chatStyles.rel = 'stylesheet'; chatStyles.href = '/assets/visitor-journey.css?v=20261219-chat-opt-in';
   document.head.append(chatStyles);
+  function setChatRequested(value) {
+    chatRequested = value;
+    document.documentElement.classList?.toggle('sn-chat-requested', value);
+  }
   function hideChat() {
-    // Hide before minimizing; callbacks can be re-entrant in some SDK versions.
     try { api.hideWidget?.(); } catch {}
   }
-  chat.addEventListener('click', () => {
-    if (!ready || typeof api.maximize !== 'function') return;
-    chatRequested = true;
-    try { api.showWidget?.(); api.maximize(); } catch { chatRequested = false; hideChat(); }
-  });
+  function restoreChatAction() {
+    clearTimeout(loadingTimer); chat.disabled = false; chat.textContent = chatLabel;
+  }
+  function chatUnavailable() {
+    restoreChatAction(); setChatRequested(false); hideChat(); status.textContent = failedLabel;
+  }
+  function openChat() {
+    restoreChatAction();
+    if (typeof api.maximize !== 'function') { chatUnavailable(); return; }
+    try { api.showWidget?.(); api.maximize(); } catch { chatUnavailable(); }
+  }
   const oldMaximized = api.onChatMaximized;
   api.onChatMaximized = function (...args) {
     try { oldMaximized?.apply(this, args); } finally { if (!chatRequested) hideChat(); }
   };
   const oldMinimized = api.onChatMinimized;
   api.onChatMinimized = function (...args) {
-    try { oldMinimized?.apply(this, args); } finally {
-      chatRequested = false; hideChat();
-    }
+    try { oldMinimized?.apply(this, args); } finally { setChatRequested(false); hideChat(); }
   };
   const existingOnLoad = api.onLoad;
   function onReady() {
     ready = true;
-    if (!chatRequested) hideChat();
-    chat.hidden = typeof api.maximize !== 'function';
+    if (chatRequested) openChat(); else hideChat();
     flush();
   }
   api.onLoad = function (...args) {
     try { existingOnLoad?.apply(this, args); } finally { onReady(); }
   };
-  if (typeof api.addEvent === 'function') onReady();
-  else if (!alreadyEmbedded) {
+  function ensureSDK() {
+    if (ready || sdkScript) return;
+    window.Tawk_LoadStart = new Date();
     const script = document.createElement('script');
     script.async = true;
     script.src = 'https://embed.tawk.to/67ada9c93a842732607e2b7e/1ijv5uenc';
-    // The SDK requires an origin referrer; never send the page path or query.
     script.referrerPolicy = 'strict-origin-when-cross-origin';
     script.setAttribute('crossorigin', '*');
+    sdkScript = script;
+    script.addEventListener('error', () => { sdkScript = null; script.remove?.(); if (chatRequested) chatUnavailable(); });
     document.head.append(script);
   }
+  chat.addEventListener('click', () => {
+    status.textContent = '';
+    setChatRequested(true);
+    if (ready) { openChat(); return; }
+    chat.disabled = true; chat.textContent = loadingLabel;
+    loadingTimer = setTimeout(chatUnavailable, 15000);
+    ensureSDK();
+  });
+  // Respect an already-loaded SDK, e.g. an in-flight legacy page, without adding a second embed.
+  if (typeof api.addEvent === 'function') onReady();
 
   function background() {
     if (hidden) return;
@@ -307,6 +329,7 @@
       settled = true; clearTimeout(timer); result.textContent = ok ? copy.success : copy.failed;
       if (!ok) send.disabled = false;
     }
+    ensureSDK();
     if (!record('visitor_feedback', { reason: select.value }, done)) done(false);
   });
   actions.append(close, send); dialog.append(heading, intro, label, select, result, actions); section.append(open, dialog);

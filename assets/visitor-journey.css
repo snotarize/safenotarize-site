@@ -19,3 +19,10 @@
 .sn-chat-action{appearance:none;background:transparent;color:#174767;border:0;font:inherit;font-size:14px;font-weight:650;min-height:44px;padding:8px 10px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .sn-chat-action[hidden]{display:none!important}
 .sn-chat-action:focus-visible{outline:3px solid #5283bb;outline-offset:2px}
+
+/* Defense in depth for a previously loaded SDK or explicit feedback submission.
+   Vendor-triggered messenger content is not visible until chat was requested. */
+html:not(.sn-chat-requested) iframe[title="Chat widget"],
+html:not(.sn-chat-requested) iframe[title="Visit tawk.to"]{visibility:hidden!important;pointer-events:none!important}
+.sn-chat-status{display:block;font-size:13px;color:#42566b}
+.sn-chat-action:disabled{cursor:wait;opacity:.75}
