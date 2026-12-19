@@ -125,6 +125,8 @@ test('background and resume record observed activity without inventing abandonme
 test('delayed widget loading preserves pending events across navigation and chains an existing callback', () => {
   let called = 0;
   const first = browser('/start.html', { ready: false });
+  assert.equal(first.tags.filter(tag => tag.src?.startsWith('https://embed.tawk.to/')).length,0);
+  first.main.children[0].children[0].emit('click');
   const widget = first.tags.find(tag => tag.src?.startsWith('https://embed.tawk.to/'));
   assert.equal(widget.referrerPolicy, 'strict-origin-when-cross-origin');
   first.api.record('notarization_cta_click', { cta_target: 'premium_booking' });
@@ -193,7 +195,20 @@ test('chat stays hidden until the visitor deliberately opens it, even after vend
   }
   const delayed=browser('/premium.html',{ready:false});
   const button=delayed.main.children[0].children[0];
-  assert.equal(button.hidden,true);
-  delayed.load();assert.equal(button.hidden,false);
-  assert.equal(delayed.widgetActions.at(-1),'hide');
+  assert.equal(button.hidden,false);
+  assert.equal(delayed.tags.filter(tag=>tag.src?.startsWith('https://embed.tawk.to/')).length,0);
+  button.emit('click');
+  assert.equal(delayed.tags.filter(tag=>tag.src?.startsWith('https://embed.tawk.to/')).length,1);
+  assert.equal(button.disabled,true);
+  delayed.load();
+  assert.equal(button.disabled,false);
+  assert.deepEqual(delayed.widgetActions.slice(-2),['show','maximize']);
+  const feedback=browser('/book.html',{ready:false});
+  const dialog=feedback.find('dialog'), select=feedback.find('select');
+  select.value='price'; select.emit('change');
+  dialog.children.at(-1).children.at(-1).emit('click');
+  assert.equal(feedback.tags.filter(tag=>tag.src?.startsWith('https://embed.tawk.to/')).length,1);
+  feedback.load();
+  assert.equal(feedback.widgetActions.at(-1),'hide');
+  assert.equal(feedback.events.at(-1).meta.reason,'price');
 });
