@@ -1,0 +1,41 @@
+name: Verify mobile document wizard
+on:
+  pull_request:
+    paths:
+      - 'documents/create*.html'
+      - 'documents/create/**'
+      - 'documents/library*.html'
+      - 'assets/document-wizard.*'
+      - 'assets/document-library.*'
+      - 'site-tests/browser/document-wizard.mjs'
+      - '.github/workflows/document-wizard.yml'
+permissions:
+  contents: read
+jobs:
+  wizard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test site-tests/*.test.mjs
+      - name: Install browser test dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sn-wizard-browser" --no-save --no-package-lock playwright@1.56.1
+          "$RUNNER_TEMP/sn-wizard-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify template editors and library on mobile
+        env:
+          SN_PLAYWRIGHT_MODULE: ${{ runner.temp }}/sn-wizard-browser/node_modules/playwright/index.mjs
+          SN_SCREENSHOTS: ${{ runner.temp }}/sn-wizard-screenshots
+        run: node site-tests/browser/document-wizard.mjs
+      - name: Save layout screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: document-wizard-screenshots
+          path: ${{ runner.temp }}/sn-wizard-screenshots
+          if-no-files-found: ignore
