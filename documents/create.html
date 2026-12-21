@@ -115,30 +115,7 @@ function fmt(s){
     .join('</p><p>');
 }
 function build(){let html=`<h1>${esc(type==='custom'?value('custom-title'):(ht?c.ht:c.en))}</h1>`;
-if(type==='custom')html+=`<p>${fmt(value('custom-body'))}</p>`;
-if(type==='affidavit')html+=`<p>I, <strong>${esc(value('name'))}</strong>, residing at ${esc(value('address'))}, declare under oath or affirmation that the following statements are true to the best of my personal knowledge:</p><p>${fmt(value('facts'))}</p><p>Dated: ${esc(value('date'))}</p>`;
-if(type==='child-travel-consent'){html+=`<p>I, <strong>${esc(value('parent'))}</strong>, am the parent or legal guardian of <strong>${esc(value('child'))}</strong>, born ${esc(value('dob'))}. I authorize the child to travel with <strong>${esc(value('traveler'))}</strong> to ${esc(value('destination'))} during ${esc(value('dates'))}.</p>`;if(has('details'))html+=`<p>${fmt(value('details'))}</p>`;}
-if(type==='proof-of-residency'){html+=`<p>I, <strong>${esc(value('declarant'))}</strong>, state that <strong>${esc(value('resident'))}</strong> resides at ${esc(value('address'))} and has lived at this address since ${esc(value('since'))}.</p>`;if(has('details'))html+=`<p>${fmt(value('details'))}</p>`;}
-if(type==='letter-of-authorization'){html+=`<p>I, <strong>${esc(value('grantor'))}</strong>, authorize <strong>${esc(value('agent'))}</strong> to perform the following action on my behalf:</p><p>${fmt(value('action'))}</p><p>This authorization begins ${esc(value('start'))}${has('end')?` and expires ${esc(value('end'))}`:''}.</p>`;}
-if(type==='financial-support'){
-  html+=`<p>I, <strong>${esc(value('supporter'))}</strong>, confirm that I provide financial support to <strong>${esc(value('recipient'))}</strong>, who is my ${esc(value('relationship'))}.</p><p>${fmt(value('support'))}</p><p>Support period: ${esc(value('period'))}</p>`;
-  if(has('support_contact'))html+=`<p>Supporter contact information:</p><p>${fmt(value('support_contact'))}</p>`;
-}
-if(type==='general-consent'){html+=`<p>I, <strong>${esc(value('giver'))}</strong>, voluntarily give my consent to <strong>${esc(value('recipient'))}</strong> for the following activity or action:</p><p>${fmt(value('activity'))}</p>`;if(has('conditions'))html+=`<p>Conditions or limitations: ${fmt(value('conditions'))}</p>`;html+=`<p>Effective date: ${esc(value('date'))}</p>`;}
-if(type==='information-release'){html+=`<p>I, <strong>${esc(value('authorizer'))}</strong>, authorize <strong>${esc(value('holder'))}</strong> to release the following records or information to <strong>${esc(value('recipient'))}</strong>:</p><p>${fmt(value('records'))}</p><p>Purpose: ${esc(value('purpose'))}</p>`;if(has('expiration'))html+=`<p>This authorization expires: ${esc(value('expiration'))}</p>`;}
-if(type==='vehicle-release'){html+=`<p>I, <strong>${esc(value('owner'))}</strong>, authorize <strong>${esc(value('recipient'))}</strong> to receive and take possession of my vehicle from <strong>${esc(value('holder'))}</strong>.</p><p>Vehicle: ${esc(value('vehicle'))}<br>VIN or license plate: ${esc(value('vin'))}</p>`;if(has('items'))html+=`<p>${fmt(value('items'))}</p>`;}
-if(type==='vehicle-use'){
-  html+=`<p>I, <strong>${esc(value('owner'))}</strong>, authorize <strong>${esc(value('driver'))}</strong> to use the following vehicle: ${esc(value('vehicle'))}, VIN or plate ${esc(value('vin'))}.</p>`;
-  if(has('use_period'))html+=`<p>Permission period: ${esc(value('use_period'))}</p>`;
-  if(has('use_area'))html+=`<p>Permitted area: ${esc(value('use_area'))}</p>`;
-  html+=`<p>${fmt(value('use'))}</p>`;
-}
-if(type==='identity-affidavit')html+=`<p>I, <strong>${esc(value('name'))}</strong>, born ${esc(value('dob'))} and residing at ${esc(value('address'))}, declare that the following identification information and facts are true:</p><p>Identification: ${esc(value('id'))}</p><p>${fmt(value('statement'))}</p>`;
-if(type==='name-affidavit'){
-  for(const paragraph of documentParagraphs())html+=`<p>${fmt(paragraph)}</p>`;
-}
-if(type==='medical-consent')html+=`<p>I, <strong>${esc(value('giver'))}</strong>, authorize <strong>${esc(value('provider'))}</strong> to obtain, arrange, or consent to the following care for <strong>${esc(value('patient'))}</strong>:</p><p>${fmt(value('care'))}</p><p>Effective dates: ${esc(value('dates'))}</p>`;
-if(type==='travel-authorization')html+=`<p>I, <strong>${esc(value('giver'))}</strong>, authorize <strong>${esc(value('traveler'))}</strong> to travel to ${esc(value('destination'))} during ${esc(value('dates'))}.</p><p>${fmt(value('purpose'))}</p>`;
+for(const paragraph of documentParagraphs())html+=`<p>${fmt(paragraph)}</p>`;
 if(type==='custom')html+=`<div class="sig"><div class="signature-grid"><div class="signature-field"><div class="line"></div><div class="field-label">Signature</div></div><div class="signature-field"><div class="line"></div><div class="field-label">Date</div></div></div><div class="printed-name-field"><div class="line"></div><div class="field-label">Printed Name</div></div></div><div class="notary-placeholder"><h2>NOTARY SECTION</h2></div>`;
 else html+=`<div class="sig"><div class="signature-grid"><div class="signature-field"><div class="line"></div><div class="field-label">Signature</div></div><div class="signature-field"><div class="line"></div><div class="field-label">Date</div></div></div></div><div class="notary-placeholder"><h2>NOTARY SECTION</h2></div>`;
 document.getElementById('paper').innerHTML=html;window.SafeNotarizeDocumentJourney?.record('document_preview_ready');return true}
@@ -166,32 +143,55 @@ function splitUserParagraphs(value){
 function documentParagraphs(){
   const p=[];
   if(type==='custom')p.push(...splitUserParagraphs(value('custom-body')));
-  if(type==='affidavit')p.push(`I, ${value('name')}, residing at ${value('address')}, declare under oath or affirmation that the following statements are true to the best of my personal knowledge:`,...splitUserParagraphs(value('facts')),`Dated: ${value('date')}`);
-  if(type==='child-travel-consent')p.push(`I, ${value('parent')}, am the parent or legal guardian of ${value('child')}, born ${value('dob')}. I authorize the child to travel with ${value('traveler')} to ${value('destination')} during ${value('dates')}.`,...optionalParagraphs('details'));
-  if(type==='proof-of-residency')p.push(`I, ${value('declarant')}, state that ${value('resident')} resides at ${value('address')} and has lived at this address since ${value('since')}.`,...optionalParagraphs('details'));
-  if(type==='letter-of-authorization')p.push(`I, ${value('grantor')}, authorize ${value('agent')} to perform the following action on my behalf:`,...splitUserParagraphs(value('action')),`This authorization begins ${value('start')}${has('end')?` and expires ${value('end')}`:''}.`);
+  if(type==='affidavit')p.push(`I, ${value('name')}, residing at ${value('address')}, make this affidavit to place the following facts on the record. I declare under oath or affirmation that the statements set forth below are true and correct to the best of my personal knowledge:`,...splitUserParagraphs(value('facts')),`Dated: ${value('date')}`);
+  if(type==='child-travel-consent')p.push(`I, ${value('parent')}, am the parent or legal guardian of the minor child ${value('child')}, whose date of birth is ${value('dob')}. I hereby give my consent for the child to travel accompanied by ${value('traveler')} to ${value('destination')} during the following travel period: ${value('dates')}. This letter serves as written evidence of my permission for the travel described.`,...optionalParagraphs('details'));
+  if(type==='proof-of-residency')p.push(`I, ${value('declarant')}, provide this written confirmation of residence for ${value('resident')}. The residence being confirmed is located at ${value('address')}. To the best of my knowledge, ${value('resident')} has resided at this address since ${value('since')}. This statement is furnished to document the residency information stated herein.`,...optionalParagraphs('details'));
+  if(type==='letter-of-authorization')p.push(`I, ${value('grantor')}, hereby give written authorization to ${value('agent')} to act on my behalf for the specific purpose set out below. I request that the recipient recognize this authorization solely for the following action or matter:`,...splitUserParagraphs(value('action')),`This authorization takes effect on ${value('start')}${has('end')?` and expires on ${value('end')}`:''}. The authority granted is limited to the matter described in this letter.`);
   if(type==='financial-support'){
-    p.push(`I, ${value('supporter')}, confirm that I provide financial support to ${value('recipient')}, who is my ${value('relationship')}.`,...splitUserParagraphs(value('support')),`Support period: ${value('period')}`);
+    p.push(`I, ${value('supporter')}, furnish this written statement to confirm the financial support I provide to ${value('recipient')}. My relationship to the recipient is ${value('relationship')}. The nature, amount or frequency, and duration of that support are described below:`,...splitUserParagraphs(value('support')),`Support period: ${value('period')}`);
     if(has('support_contact'))p.push('Supporter contact information:',...optionalParagraphs('support_contact'));
   }
-  if(type==='general-consent'){p.push(`I, ${value('giver')}, voluntarily give my consent to ${value('recipient')} for the following activity or action:`,...splitUserParagraphs(value('activity')));if(has('conditions'))p.push(`Conditions or limitations:`,...optionalParagraphs('conditions'));p.push(`Effective date: ${value('date')}`);}
-  if(type==='information-release'){p.push(`I, ${value('authorizer')}, authorize ${value('holder')} to release the following records or information to ${value('recipient')}:`,...splitUserParagraphs(value('records')),`Purpose: ${value('purpose')}`);if(has('expiration'))p.push(`This authorization expires: ${value('expiration')}`);}
-  if(type==='vehicle-release')p.push(`I, ${value('owner')}, authorize ${value('recipient')} to receive and take possession of my vehicle from ${value('holder')}.`,`Vehicle: ${value('vehicle')}`,`VIN or license plate: ${value('vin')}`,...optionalParagraphs('items'));
+  if(type==='general-consent'){p.push(`I, ${value('giver')}, voluntarily provide this written consent to ${value('recipient')} regarding the specific activity or action stated below. My consent is given for the following purpose and is limited to the details and any conditions specified in this document:`,...splitUserParagraphs(value('activity')));if(has('conditions'))p.push(`Conditions or limitations:`,...optionalParagraphs('conditions'));p.push(`Effective date: ${value('date')}`);}
+  if(type==='information-release'){p.push(`I, ${value('authorizer')}, hereby authorize ${value('holder')} to disclose the records or information specified below to ${value('recipient')}. This written authorization is limited to the identified records and the purpose stated herein:`,...splitUserParagraphs(value('records')),`Purpose: ${value('purpose')}`);if(has('expiration'))p.push(`This authorization expires: ${value('expiration')}`);}
+  if(type==='vehicle-release')p.push(`To Whom It May Concern: I, ${value('owner')}, hereby authorize ${value('recipient')} to collect and take possession of the motor vehicle identified below, which is currently held by ${value('holder')}. Please recognize this letter as my express permission to release the described vehicle to the authorized individual, subject to the facility’s identification and release requirements.`,`Vehicle: ${value('vehicle')}`,`VIN or license plate: ${value('vin')}`,...optionalParagraphs('items'));
   if(type==='vehicle-use'){
-    p.push(`I, ${value('owner')}, authorize ${value('driver')} to use the following vehicle: ${value('vehicle')}.`,`VIN or plate number: ${value('vin')}`);
+    p.push(`I, ${value('owner')}, hereby grant written permission to ${value('driver')} to use the motor vehicle described below, subject to the scope, period, and limitations stated in this document. Vehicle description: ${value('vehicle')}.`,`VIN or plate number: ${value('vin')}`);
     if(has('use_period'))p.push(`Permission period: ${value('use_period')}`);
     if(has('use_area'))p.push(`Permitted area: ${value('use_area')}`);
     p.push(...splitUserParagraphs(value('use')));
   }
-  if(type==='identity-affidavit')p.push(`I, ${value('name')}, born ${value('dob')} and residing at ${value('address')}, declare that the following identification information and facts are true:`,`Identification: ${value('id')}`,...splitUserParagraphs(value('statement')));
+  if(type==='identity-affidavit')p.push(`I, ${value('name')}, born ${value('dob')} and presently residing at ${value('address')}, make this sworn statement for the purpose of confirming my identity. I declare that the identification information and supporting facts stated below are true and correct to the best of my knowledge:`,`Identification: ${value('id')}`,...splitUserParagraphs(value('statement')));
   if(type==='name-affidavit'){
-    p.push(`I, ${value('name')}, declare that I am also known as ${value('other')}, and that both names identify the same person.`);
+    p.push(`I, ${value('name')}, make this sworn statement to clarify the different names appearing in my records. I declare that I am also known as ${value('other')} and that these names refer to one and the same person, namely myself.`);
     const additionalNames=value('additional_names').split(/\r?\n/).map(name=>name.trim()).filter(Boolean);
     if(additionalNames.length)p.push('Additional names that identify me:',...additionalNames);
     p.push(...optionalParagraphs('reason'),`Date of birth: ${value('dob')}`);
   }
-  if(type==='medical-consent')p.push(`I, ${value('giver')}, authorize ${value('provider')} to obtain, arrange, or consent to the following care for ${value('patient')}:`,...splitUserParagraphs(value('care')),`Effective dates: ${value('dates')}`);
-  if(type==='travel-authorization')p.push(`I, ${value('giver')}, authorize ${value('traveler')} to travel to ${value('destination')} during ${value('dates')}.`,...splitUserParagraphs(value('purpose')));
+  if(type==='medical-consent')p.push(`I, ${value('giver')}, give written permission to ${value('provider')} to obtain, arrange, or consent to the medical care described below for ${value('patient')}. The permission is limited to the care and effective period expressly stated in this authorization:`,...splitUserParagraphs(value('care')),`Effective dates: ${value('dates')}`);
+  if(type==='travel-authorization')p.push(`I, ${value('giver')}, hereby provide written authorization for ${value('traveler')} to travel to ${value('destination')} during the following period: ${value('dates')}. This letter documents my permission for the specific trip and purpose described below.`,...splitUserParagraphs(value('purpose')));
+  const closure={
+    'affidavit':'I make this declaration voluntarily for the purposes stated above.',
+    'vehicle-release':'This authorization relates only to release of the vehicle described herein and does not transfer ownership or waive the holder’s applicable release requirements.',
+    'identity-affidavit':'I provide this affidavit to confirm the identity information supplied above.',
+    'name-affidavit':'I make this declaration so that the recipient can identify the records described above as belonging to me.',
+    'travel-authorization':'This authorization is provided as evidence of my consent and is subject to the requirements of the receiving organization.',
+    'child-travel-consent':'This document records my consent for the specified travel. The traveler must still comply with applicable passport, border, airline and destination requirements.',
+    'medical-consent':'This authorization does not replace any consent form or other requirements of the treating medical provider.',
+    'general-consent':'This letter is furnished as a record of the consent described above.',
+    'information-release':'This authorization covers only the information expressly identified in this document.',
+    'financial-support':'This statement describes the financial support specified above and is provided for the recipient’s review.',
+    'affidavit-of-support':'I declare that the information in this affidavit is true and correct to the best of my knowledge. This general statement does not replace a required government sponsorship form.',
+    'business-authorization-letter':'The recipient may rely on this letter as evidence of the specific authorization stated above, subject to any additional verification requirements.',
+    'child-passport-consent':'This letter documents the consent stated above and does not replace any required official passport application or consent form.',
+    'employment-verification-letter':'This verification is furnished based on the employment information described above. Please direct any request for confirmation to the employer contact listed.',
+    'invitation-letter':'This letter is furnished to explain the planned visit and does not guarantee permission to enter any country.',
+    'minor-medical-consent':'The permission granted is limited to the care and dates described above and does not transfer legal guardianship.',
+    'proof-of-residency-affidavit':'I make this affidavit to confirm the residency details and supporting facts described above and declare that they are true and correct to the best of my personal knowledge.',
+    'temporary-guardianship-authorization':'The authority granted is limited to the stated dates and permissions and is not a court order establishing legal guardianship.',
+    'vehicle-bill-of-sale':'This document records the transaction described above and does not replace official title transfer, registration, or odometer disclosure requirements.',
+    'vehicle-gift-affidavit':'This affidavit documents the gift described above and does not replace any required title, registration, or tax documentation.'
+  }[type];
+  if(closure)p.push(closure);
   return p.filter(Boolean);
 }
 let snDocRevision=0;

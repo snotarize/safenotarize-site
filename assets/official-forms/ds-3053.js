@@ -1,3 +1,4 @@
+import {officialWizard,splitGridFieldset} from './official-wizard.js?v=20261221-2';
 import { documentBookingUrl, selectedService } from '../document-service-links.js?v=20261217-choices';
 import { buildConsentPdf, passportDate } from './ds-3053-pdf.js';
 
@@ -111,9 +112,9 @@ function showReview(values) {
   download.href = URL.createObjectURL(pdf);
   form.hidden = true;
   review.hidden = false;
-  next.hidden = !handoff?.enabled();
-  manualUpload.hidden = !next.hidden;
-  handoffStatus.textContent = next.hidden
+  next.hidden = false;
+  manualUpload.hidden = true;
+  handoffStatus.textContent = !handoff?.enabled()
     ? text('Download your PDF to continue.', 'Telechaje PDF ou a pou w kontinye.') : '';
   byId('review-title').focus();
 }
@@ -182,6 +183,7 @@ form.addEventListener('submit', async event => {
 });
 
 edit.addEventListener('click', () => {
+  handoff?.clearPending?.();
   URL.revokeObjectURL(download.href);
   download.removeAttribute('href');
   pdf = null;
@@ -193,6 +195,7 @@ edit.addEventListener('click', () => {
 next.addEventListener('click', async () => {
   if (next.disabled || !pdf) return;
   window.SafeNotarizeFormAnalytics?.continueBooking(documentType);
+  if(!handoff?.enabled()){manualUpload.hidden=false;handoffStatus.textContent=text('Download the PDF, then continue with your downloaded copy.','Telechaje PDF la epi kontinye ak kopi ou a.');return;}
   next.disabled = edit.disabled = true;
   handoffStatus.textContent = text('Sending your PDF securely…', 'N ap voye PDF ou a an sekirite…');
   try {
@@ -215,4 +218,13 @@ window.addEventListener('pageshow', event => {
   if (event.persisted) handoffStatus.textContent = '';
 });
 updateSections();
+const parentGroup=form.querySelectorAll(':scope > fieldset')[2];
+const second=byId('second-parent').closest('label');
+const secondDetails=byId('second-details');
+const passport=byId('passport').closest('.passport-choice');
+function moveGroup(title,...nodes){const f=document.createElement('fieldset'),l=document.createElement('legend');l.textContent=title;f.append(l,...nodes);return f;}
+parentGroup.after(moveGroup(text('Second parent, if applicable','Dezyèm paran, si sa aplikab'),second,secondDetails),moveGroup(text('Passport consent','Konsantman pou paspò'),passport));
+splitGridFieldset(parentGroup,3,ht);
+officialWizard(form,review,ht);
+byId('editor-loading').hidden=true;
 form.hidden = false;

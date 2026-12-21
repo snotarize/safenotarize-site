@@ -72,3 +72,16 @@ test('county editor rejects unknown forms and formats an optional date', () => {
   assert.equal(countyForm('constructor'), undefined);
   assert.equal(countyDate('2027-04-08'), '04/08/2027');
 });
+
+test('USPS Form 1583 uses the published two-page PDF, prints applicant details and leaves signature boxes untouched', async () => {
+  const definition=countyForm('ps-1583');
+  const source=await readTemplate(definition);
+  const values={last:'TEST',first:'Avery',homeStreet:'123 Example Street',service:'personal',photoType:'passport',addressType:'lease',photoNumber:'TEST-12345'};
+  const bytes=await buildCountyPdf(source,definition,values,pdfLib);
+  const blank=await PDFDocument.load(source),filled=await PDFDocument.load(bytes);
+  assert.equal(filled.getPageCount(),2);
+  assert.deepEqual(pageContents(filled.getPage(1)).map(x=>Buffer.from(x.getContents())),pageContents(blank.getPage(1)).map(x=>Buffer.from(x.getContents())));
+  const overlay=Buffer.from(decodePDFRawStream(pageContents(filled.getPage(0)).at(-1)).decode()).toString('ascii');
+  const font=await filled.embedFont(StandardFonts.Helvetica);
+  for(const value of ['TEST','Avery','123 Example Street','TEST-12345'])assert.ok(overlay.includes(font.encodeText(value).toString()));
+});

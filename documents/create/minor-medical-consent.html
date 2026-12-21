@@ -66,7 +66,7 @@ function blocks(){return [
  {heading:'Authorization',paragraphs:[`I, ${req('parent_name')}, residing at ${req('parent_address')}, am the parent or legal guardian of ${req('child_name')}, born ${dateValue('child_dob')}. I authorize ${req('caregiver_name')}, the child’s ${req('caregiver_relationship')}, to obtain, arrange, and consent to the care described below when I am unavailable or cannot be reached.`]},
  {heading:'Contact Information',paragraphs:[`Parent or guardian contact: ${req('parent_contact')}`, optional('Child address', 'child_address'), optional('Caregiver contact', 'caregiver_contact'), `Alternate emergency contact: ${req('emergency_contact')}`]},
  {heading:'Medical and Insurance Information',paragraphs:[optional('Preferred providers', 'providers'), optional('Insurance information', 'insurance'), optional('Allergies', 'allergies'), optional('Medications', 'medications'), optional('Medical conditions or history', 'conditions')]},
- {heading:'Authorized Care',paragraphs:[...requiredParagraphs('authorized_care'), optional('Special instructions or limits', 'special_instructions')]},
+ {heading:'Authorized Care',paragraphs:['The medical care authorized under this document is limited to the following:',...requiredParagraphs('authorized_care'), optional('Special instructions or limits', 'special_instructions')]},
  {heading:'Effective Period',paragraphs:[`This authorization is effective from ${dateValue('effective_start')} through ${dateValue('effective_end')}, unless revoked earlier in writing.`]},
  {heading:'Acknowledgment',paragraphs:[`I understand that a medical provider may require its own consent form and may decide what treatment can be provided. This document does not transfer legal guardianship.`]}
 ];}

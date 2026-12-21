@@ -63,10 +63,10 @@ function dateValue(id){const value=opt(id);if(!value)return '___________________
 function optional(label,id,isDate=false){const value=opt(id);if(!value)return '';return `${label}: ${isDate?dateValue(id):value}`}
 function esc(value){return String(value||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
 function blocks(){return [
- {heading:'Affiant Statement',paragraphs:[`I, ${req('affiant_name')}, residing at ${req('affiant_address')}, declare that I have personal knowledge of the residency facts stated in this affidavit. My relationship to the resident is ${req('relationship')}.`]},
- {heading:'Residency Confirmation',paragraphs:[`${req('resident_name')} resides at ${req('residence_address')} and has lived at that address since ${dateValue('residency_start')}.`, optional('Residency status', 'residency_status')]},
- {heading:'Supporting Evidence',paragraphs:requiredParagraphs('supporting_evidence')},
- {heading:'Purpose',paragraphs:requiredParagraphs('reason')},
+ {heading:'Affiant Statement',paragraphs:[`I, ${req('affiant_name')}, residing at ${req('affiant_address')}, make this sworn statement to confirm the residence of the individual identified below. I have personal knowledge of the residency circumstances described herein. My relationship to the resident is ${req('relationship')}.`]},
+ {heading:'Residency Confirmation',paragraphs:[`I confirm that ${req('resident_name')} maintains a residence at ${req('residence_address')}. To the best of my knowledge, this individual has lived at the stated address since ${dateValue('residency_start')}.`, optional('Residency status', 'residency_status')]},
+ {heading:'Supporting Evidence',paragraphs:['The following information is provided in support of this residency confirmation:',...requiredParagraphs('supporting_evidence')]},
+ {heading:'Purpose',paragraphs:['This affidavit is furnished for the following purpose:',...requiredParagraphs('reason')]},
  {heading:'Additional Statements',paragraphs:userParagraphs('additional_statements')},
  {heading:'Declaration',paragraphs:[`I declare that the statements above are true and correct to the best of my personal knowledge. Date of affidavit: ${dateValue('statement_date')}.`, optional('Contact information', 'affiant_contact')]}
 ];}

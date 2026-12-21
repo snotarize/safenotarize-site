@@ -1,3 +1,4 @@
+import {ps1583} from './ps-1583-forms.js';
 // Positions are x, baseline from the top of the page, and available width in points.
 // Keep the county's original instructions, signature lines, and notary certificates intact.
 function field(id, label, slot, options = {}) {
@@ -216,7 +217,8 @@ const termination = {
 const forms = new Map([
   ['declaration-of-domicile', domicile],
   ['notice-of-commencement', commencement],
-  ['notice-of-termination', termination]
+  ['notice-of-termination', termination],
+  ['ps-1583',ps1583]
 ]);
 
 export function countyForm(type) {
@@ -231,7 +233,7 @@ export function countyDate(isoDate) {
 export async function buildCountyPdf(source, definition, values, pdfLib) {
   const { PDFDocument, PDFName, StandardFonts, rgb } = pdfLib;
   const pdf = await PDFDocument.load(source, { updateMetadata: false });
-  if (pdf.getPageCount() !== 1) throw new Error('Unexpected county template');
+  if (pdf.getPageCount() !== (definition.pageCount||1)) throw new Error('Unexpected county template');
   const page = pdf.getPage(0);
   if (page.getWidth() !== 612 || page.getHeight() !== 792) throw new Error('Unexpected county page size');
 
@@ -256,10 +258,15 @@ export async function buildCountyPdf(source, definition, values, pdfLib) {
   const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December'];
   for (const group of [...definition.groups, ...(definition.optionalGroups ?? [])]) {
-    for (const { id, slot, yearSlot } of group.fields) {
+    for (const { id, slot, yearSlot, options } of group.fields) {
       const value = values[id];
       if (!value) continue;
-      if (yearSlot) {
+      if(options){
+        const option=options.find(o=>o.value===value);if(!option)throw new Error('Invalid option');
+        const [x,top]=option.box,y=792-top;
+        page.drawLine({start:{x:x-2,y},end:{x,y:y-2},thickness:1,color:black});
+        page.drawLine({start:{x,y:y-2},end:{x:x+3,y:y+3},thickness:1,color:black});
+      } else if (yearSlot) {
         const [month, day, year] = value.split('/');
         drawField(id, slot, `${monthNames[Number(month) - 1]} ${Number(day)}`);
         drawField(id, yearSlot, year);
