@@ -198,6 +198,21 @@ try{
   const prepared=await page.locator('#continue').getAttribute('href');
   assert.equal(new URL(prepared,origin).pathname,'/start-fr.html');
   assert.equal(new URL(prepared,origin).searchParams.get('booking_type'),'other');
+  if(viewport.width===320||viewport.width===390||viewport.width===1440){
+   for(const path of ['international-online-notary.html','online-notary-with-witnesses.html','documents/vehicle-bill-of-sale.html','documents/medical-consent.html','documents/ht/travel-authorization.html']){
+    await page.goto(origin+'/'+path);
+    const section=page.locator('.sn-preparation-note');
+    assert.equal(await section.count(),1,path);
+    const layout=await section.evaluate(n=>{
+     const rect=n.getBoundingClientRect(),g=n.querySelector('.sn-preparation-checks');
+     return {x:rect.x,right:rect.right,width:rect.width,scrollWidth:n.scrollWidth,clientWidth:n.clientWidth,columns:getComputedStyle(g).gridTemplateColumns.split(' ').length,embedded:n.classList.contains('sn-preparation-embedded'),y:rect.y,heading:n.querySelector('h2').innerText,links:[...n.querySelectorAll('a')].map(a=>({width:a.getBoundingClientRect().width,right:a.getBoundingClientRect().right})),heroBottom:document.querySelector('#sn-service-actions')?.getBoundingClientRect().bottom};
+    });
+    assert.ok(layout.x>=-1&&layout.right<=viewport.width+1&&layout.scrollWidth<=layout.clientWidth+1,path+' guidance overflow '+JSON.stringify(layout));
+    assert.equal(layout.columns,viewport.width<=720||layout.embedded?1:3,path+' responsive guidance columns');
+    assert.ok(layout.heading&&layout.links.length===2&&layout.links.every(l=>l.width>0&&l.right<=viewport.width+1),path+' readable links');
+    if(layout.heroBottom!==undefined)assert.ok(layout.y>=layout.heroBottom-1,path+' guidance must follow conversion choices');
+   }
+  }
   await context.close();
  }
  console.log('CHOICE_MEASUREMENTS '+JSON.stringify(measurements));
