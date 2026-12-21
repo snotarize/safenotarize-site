@@ -65,9 +65,9 @@ function esc(value){return String(value||'').replace(/[&<>"']/g,m=>({'&':'&amp;'
 function blocks(){return [
  {heading:'Invitation',paragraphs:[`I, ${req('host_name')}, residing at ${req('host_address')}, invite ${req('visitor_name')}, residing at ${req('visitor_address')}, to visit from ${dateValue('arrival_date')} through ${dateValue('departure_date')}. My relationship to the visitor is ${req('relationship')}.`]},
  {heading:'Host and Visitor Details',paragraphs:[`Host contact: ${req('host_contact')}`, optional('Host status or business role', 'host_status'), optional('Visitor date of birth', 'visitor_dob', true), optional('Visitor passport or identification details', 'visitor_passport')]},
- {heading:'Purpose of Invitation',paragraphs:requiredParagraphs('purpose')},
- {heading:'Accommodation',paragraphs:requiredParagraphs('accommodation')},
- {heading:'Financial Responsibility',paragraphs:requiredParagraphs('financial_responsibility')},
+ {heading:'Purpose of Invitation',paragraphs:['The purpose and planned activities of the visit are as follows:',...requiredParagraphs('purpose')]},
+ {heading:'Accommodation',paragraphs:['The accommodation arrangements for the visitor are as follows:',...requiredParagraphs('accommodation')]},
+ {heading:'Financial Responsibility',paragraphs:['The following describes the financial arrangements for the visit:',...requiredParagraphs('financial_responsibility')]},
  {heading:'Additional Details',paragraphs:userParagraphs('additional_details')},
  {heading:'Statement',paragraphs:[`This letter is provided to explain the invitation and planned visit. It does not guarantee visa approval, entry, travel permission, or acceptance by any authority. Date of letter: ${dateValue('letter_date')}.`]}
 ];}

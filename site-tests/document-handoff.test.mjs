@@ -76,7 +76,7 @@ test('every library creation path has a booking-supported document type',()=>{
    }
   }
  }
- assert.equal(paths.size,56,'All English and Creole document choices must be covered');
+ assert.equal(paths.size,58,'All English and Creole document choices must be covered');
 });
 
 test('all standard PDFs omit generated-by branding and retain a local PDF-copy option',()=>{

@@ -125,3 +125,17 @@ footer { margin-top: 26px; }
   .fields, .fields-child, .review-grid { grid-template-columns: minmax(0, 1fr); }
   .actions .primary { width: 100%; }
 }
+/* Official form steps share SafeNotarize's mobile-first editor styling. */
+.official-progress{margin:0 0 16px;scroll-margin-top:85px}
+.official-count{margin:0 0 7px;font-weight:700;font-size:14px}
+.official-bar{display:block;width:100%;height:9px;accent-color:var(--green);border-radius:8px}
+.official-step>fieldset,.official-step>details{margin:0 0 16px;padding:18px 20px;min-width:0;border:1px solid var(--line);border-radius:14px;background:white}
+.official-step legend{padding:0 6px;font-size:1.125rem;font-weight:720}
+.official-step label{overflow-wrap:anywhere}
+.official-step input:not([type=checkbox]),.official-step select,.official-step textarea{font-size:16px;min-height:48px}
+.official-step textarea{width:100%;padding:10px;border:1px solid #aebfcd;border-radius:8px;font:inherit}
+.official-step .fields{min-width:0}
+.intro #library-link{display:inline-block;margin:0 12px 6px 0}
+form .actions .primary{flex:1}
+#county-resources a,#editor-loading a{font-weight:650}
+@media(max-width:560px){main{padding:18px 12px 32px}.official-step>fieldset,.official-step>details{padding:14px 12px}.actions button,.actions a{min-height:48px}.actions .primary{width:auto}.review .actions{display:grid;grid-template-columns:1fr}.review .actions a,.review .actions button{width:100%}}

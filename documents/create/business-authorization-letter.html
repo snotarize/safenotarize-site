@@ -65,9 +65,9 @@ function esc(value){return String(value||'').replace(/[&<>"']/g,m=>({'&':'&amp;'
 function blocks(){return [
  {heading:'Business Authorization',paragraphs:[`${req('business_name')}${opt('business_type') ? ' ('+opt('business_type')+')' : ''}, located at ${req('business_address')}, authorizes ${req('representative_name')} to act as described in this letter. This authorization is given by ${req('signer_name')}, ${req('signer_title')}.`]},
  {heading:'Contact Information',paragraphs:[`Business contact: ${req('business_contact')}`,optional('Representative title or relationship', 'representative_title'),optional('Representative address', 'representative_address'),`Representative contact: ${req('representative_contact')}`,optional('Recipient', 'recipient')]},
- {heading:'Scope of Authority',paragraphs:requiredParagraphs('scope')},
+ {heading:'Scope of Authority',paragraphs:['The specific authority granted to the representative is as follows:',...requiredParagraphs('scope')]},
  {heading:'Effective Dates',paragraphs:[`This authorization begins on ${dateValue('effective_start')} and expires on ${dateValue('effective_end')}, unless revoked earlier in writing by the business.`]},
- {heading:'Restrictions',paragraphs:requiredParagraphs('restrictions')},
+ {heading:'Restrictions',paragraphs:['This authorization is subject to the following restrictions or limitations:',...requiredParagraphs('restrictions')]},
  {heading:'Supporting Records and Additional Terms',paragraphs:[...userParagraphs('supporting_records'),...userParagraphs('additional_terms')]},
  {heading:'Limitation',paragraphs:[`This letter grants only the authority specifically stated above. A recipient may require additional business records, a corporate resolution, a power of attorney, or its own authorization form.`]}
 ];}

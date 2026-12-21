@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, follow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://challenges.cloudflare.com https://safenotarize-phase-c-premium-production.karlberryj.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com https://safenotarize-standard-production-handoff.karlberryj.workers.dev https://safenotarize-phase-c-premium-production.karlberryj.workers.dev; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'none'">
+  <title>Fill out USPS Form 1583 | SafeNotarize</title>
+  <link rel="stylesheet" href="/assets/official-forms/ds-3053.css?v=20261221-2">
+  <link rel="stylesheet" href="/assets/official-forms/orange-county.css?v=20261221-2">
+  <script src="/assets/document-handoff-config.js?v=20261107-4" defer></script>
+  <script src="https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/scheduled/v1/config.js" defer></script>
+<script src="/assets/document-handoff.js?v=20261217-choices" defer></script>
+  <script type="module" src="/assets/official-forms/orange-county-editor.js?v=20261221-2"></script>
+<script src="/assets/scheduled-route.js?v=20261217-choices" defer></script>
+<link rel="stylesheet" href="/assets/brand-refresh.css?v=20261218-brand-v1">
+<script src="/assets/brand-refresh.js?v=20261218-brand-v1" defer></script>
+</head>
+<body>
+  <header class="sn-unified-header"><div class="sn-brand-inner"><a id="home-link" class="sn-unified-logo" href="/" aria-label="SafeNotarize"><img src="/assets/brand-photos/brand-logo.webp" alt="" width="38" height="38"><span>SafeNotarize</span></a><nav class="sn-unified-navigation" aria-label="Open menu"><a href="/">Home</a><a href="/online-notary.html">Online Notary</a><a href="/documents/library.html">Document Library</a><a href="/#pricing-block">Pricing</a><a href="/#faq">FAQ</a></nav><a class="sn-unified-phone" href="tel:+14074942083" aria-label="Call SafeNotarize (407) 494-2083"><small>Call SafeNotarize</small><strong>(407) 494-2083</strong></a><details class="sn-brand-nav-menu"><summary aria-label="Open menu">☰</summary><nav aria-label="Open menu"><a href="/">Home</a><a href="/online-notary.html">Online Notary</a><a href="/documents/library.html">Document Library</a><a href="/#pricing-block">Pricing</a><a href="/#faq">FAQ</a></nav></details></div></header>
+  <main>
+    <div class="intro">
+      <a id="library-link" href="/documents/library.html" data-ht="Retounen nan bibliyotèk la">← Document Library</a>
+      <h1 id="form-title" data-ht="Ranpli Fòm USPS 1583">Fill out USPS Form 1583</h1>
+      <p id="form-intro" data-ht="Ranpli aplikasyon bwat postal prive ou a.">Complete your private mailbox application.</p>
+      <p id="termination-rules" class="country-note" hidden>
+        <span data-ht="Fòm konte a soti an 2020. Apre sa, Florida te ajoute yon kondisyon pou yon deklarasyon sou avi bay sèten moun ki gen dwa privilèj apre anrejistreman.">The county’s 2020 form predates Florida’s requirement for a statement about serving certain lienors after recording.</span>
+        <a href="https://www.leg.state.fl.us/Statutes/index.cfm?App_mode=Display_Statute&amp;URL=0700-0799/0713/Sections/0713.132.html" target="_blank" rel="noopener" data-ht="Li lwa Florida anvan ou siyen.">Read the current law before signing.</a>
+      </p>
+    </div>
+    <section id="county-chooser" class="note"><p data-ht="Si fòm sou entènèt la pa parèt, sèvi ak PDF USPS la.">If the online form does not appear, use the original USPS PDF.</p><a href="https://about.usps.com/forms/ps1583.pdf" target="_blank" rel="noopener">USPS official PDF</a></section>
+<div id="county-resources" class="note" hidden><a id="official-pdf" href="https://www.occompt.com/174/Forms-Publications" target="_blank" rel="noopener" data-ht="Louvri PDF ofisyèl la">Open official PDF</a><a id="recording-link" href="https://www.occompt.com/161/Official-Records" target="_blank" rel="noopener" data-ht="Enstriksyon USPS">USPS instructions</a><a id="completed-form-link" href="/start.html?document_source=official" data-sn-service-modal="1" data-ht="Mwen gen fòm mwen an">I already have my form</a></div>
+    <noscript><p>Enable JavaScript to fill out your form online. <a href="https://www.occompt.com/174/Forms-Publications">Get a form from the county</a>.</p></noscript>
+
+    <form id="county-form" autocomplete="off" hidden>
+      <p class="privacy" data-ht="Enfòmasyon ou rete nan navigatè sa a pandan w ap ranpli fòm nan. N ap voye PDF la an sekirite lè ou chwazi kontinye pou notarye.">Your details stay in this browser while you fill out the form. The PDF is sent securely when you choose to continue to notarization.</p>
+      <div class="actions" id="form-actions">
+        <button class="primary" id="review-button" type="submit" data-ht="Verifye enfòmasyon yo">Review your details</button>
+        <p id="form-status" role="status" class="status"></p>
+      </div>
+    </form>
+
+    <section class="review" id="review" aria-labelledby="review-title" hidden>
+      <h2 id="review-title" tabindex="-1" data-ht="Verifye enfòmasyon yo">Review your details</h2>
+      <div class="review-grid" id="review-details"></div>
+      <div class="note">
+        <p data-ht="Tann notè a pou w siyen. Swiv enstriksyon founisè bwat postal la pou voye fòm nan ak de pyès idantite yo.">Leave the signature fields blank until instructed by the notary. Follow the mailbox provider’s instructions for submitting the completed application and two IDs.</p>
+        <p id="bond-note" data-ht="Si gen yon garanti peman, mete yon kopi ladan lè w ap anrejistre fòm nan." hidden>If there is a payment bond, include a copy when recording the notice.</p>
+      </div>
+      <div class="actions">
+        <button class="primary" type="button" id="continue-button" data-ht="Kontinye pou notarye">Continue to notarization</button>
+        <a class="secondary" id="pdf-copy" data-ht="Telechaje PDF la">Download PDF</a>
+        <button class="text-button" id="edit-button" type="button" data-ht="Modifye enfòmasyon yo">Edit details</button>
+      </div>
+      <div id="sn-handoff-turnstile" data-fit-widget></div>
+      <p id="handoff-status" role="status" class="status"></p>
+      <p id="manual-upload" hidden><a id="upload-link" data-sn-service-modal="1" data-ht="Kontinye ak yon PDF ou telechaje">Continue with a downloaded PDF</a></p>
+    </section>
+
+    </main>
+    <footer class="sn-unified-footer"><div class="sn-unified-footer-grid"><div class="sn-footer-brand"><a class="sn-unified-logo" href="/"><img src="/assets/brand-photos/brand-logo.webp" alt="" width="38" height="38"><span>SafeNotarize</span></a><p>Secure online notarization from your phone or computer.</p><a href="tel:+14074942083">(407) 494-2083</a></div><div><h4>Services</h4><ul><li><a href="/online-notary.html">Online Notary</a></li><li><a href="/affidavit-notary.html">Affidavit Notary</a></li><li><a href="/power-of-attorney-notary.html">Power of Attorney Notary</a></li><li><a href="/partner.html">Partner &amp; Referral</a></li></ul></div><div><h4>Document resources</h4><ul><li><a href="/documents/library.html">Document Library</a></li><li><a href="/documents/child-travel-consent.html">Child travel consent</a></li><li><a href="/documents/proof-of-residency-letter.html">Proof of residency</a></li><li><a href="/documents/letter-of-authorization.html">Authorization letters</a></li><li><a href="/documents/official/ds-3053.html">Official forms</a></li></ul></div><div><h4>Company &amp; support</h4><ul><li><a href="/#pricing-block">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/">English</a></li><li><a href="/ht.html">Creole</a></li><li><a href="/fr.html">Français</a></li></ul></div></div><div class="sn-footer-end"><span>© 2026 SafeNotarize</span><a href="/legal.html">Privacy &amp; terms</a><a href="mailto:info@safenotarize.com">Email support</a><a href="tel:+14074942083">(407) 494-2083</a></div></footer>
+</body>
+</html>

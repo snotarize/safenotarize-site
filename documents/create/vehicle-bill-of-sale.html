@@ -65,8 +65,8 @@ function optional(label,id,isDate=false){const value=opt(id);if(!value)return ''
 function esc(value){return String(value||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
 function blocks(){return [
  {heading:'Parties',paragraphs:[`Seller: ${req('seller_name')}, ${req('seller_address')}`,optional('Seller contact','seller_contact'),`Buyer: ${req('buyer_name')}, ${req('buyer_address')}`,optional('Buyer contact','buyer_contact')]},
- {heading:'Vehicle',paragraphs:[`The seller transfers to the buyer the following vehicle: ${req('year')} ${req('make')} ${req('model')}; VIN ${req('vin')}; odometer reading ${req('odometer')} miles.`,optional('Color','color'),optional('Title number','title_number')]},
- {heading:'Purchase Price and Sale Date',paragraphs:[`Purchase price: ${req('purchase_price')}. Sale date: ${dateValue('sale_date')}.`]},
+ {heading:'Vehicle',paragraphs:[`This Bill of Sale records the transfer from the seller to the buyer of the motor vehicle described herein: ${req('year')} ${req('make')} ${req('model')}; VIN ${req('vin')}; odometer reading ${req('odometer')} miles.`,optional('Color','color'),optional('Title number','title_number')]},
+ {heading:'Purchase Price and Sale Date',paragraphs:[`The parties record the agreed purchase price as ${req('purchase_price')} and the date of sale as ${dateValue('sale_date')}.`]},
  {heading:'Payment Terms',paragraphs:userParagraphs('payment_terms')},
  {heading:'Additional Terms and Condition',paragraphs:userParagraphs('additional_terms')},
  {heading:'Transfer Statement',paragraphs:['The seller states that the vehicle is transferred to the buyer under the terms written above. The buyer acknowledges the purchase and accepts responsibility for title, registration, taxes, insurance, and other requirements after the sale, subject to applicable law and agency rules.']},

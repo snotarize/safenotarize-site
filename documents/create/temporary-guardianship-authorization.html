@@ -67,11 +67,11 @@ function blocks(){return [
  {heading:'Authorization',paragraphs:[`I, ${req('parent_name')}, residing at ${req('parent_address')}, temporarily authorize ${req('guardian_name')}, residing at ${req('guardian_address')}, to care for and act for ${req('child_name')}, born on ${dateValue('child_dob')}, only as described in this document.`]},
  {heading:'Contact and Relationship Information',paragraphs:[`Parent or guardian contact: ${req('parent_contact')}`,`Temporary guardian contact: ${req('guardian_contact')}`,`Temporary guardian relationship to child: ${req('guardian_relationship')}`,optional('Child address','child_address')]},
  {heading:'Effective Period',paragraphs:[`This authorization begins on ${dateValue('effective_start')} and ends on ${dateValue('effective_end')}, unless revoked earlier in writing by the parent or guardian.`]},
- {heading:'Emergency Contacts',paragraphs:requiredParagraphs('emergency_contacts')},
- {heading:'Medical Permissions',paragraphs:requiredParagraphs('medical_permissions')},
- {heading:'School Permissions',paragraphs:requiredParagraphs('school_permissions')},
+ {heading:'Emergency Contacts',paragraphs:['The following people should be contacted in an emergency:',...requiredParagraphs('emergency_contacts')]},
+ {heading:'Medical Permissions',paragraphs:['The temporary caregiver has the following medical permissions:',...requiredParagraphs('medical_permissions')]},
+ {heading:'School Permissions',paragraphs:['The temporary caregiver has the following school-related permissions:',...requiredParagraphs('school_permissions')]},
  {heading:'Activity and Travel Permissions',paragraphs:userParagraphs('activity_permissions')},
- {heading:'Limitations',paragraphs:requiredParagraphs('limitations')},
+ {heading:'Limitations',paragraphs:['The authority granted is subject to the following limitations:',...requiredParagraphs('limitations')]},
  {heading:'Additional Instructions',paragraphs:userParagraphs('additional_instructions')},
  {heading:'Important Notice',paragraphs:['This document grants only the limited temporary authority stated above. It does not create court-appointed guardianship and may not satisfy every school, provider, agency, or jurisdiction.']}
 ];}

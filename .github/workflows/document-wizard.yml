@@ -7,6 +7,8 @@ on:
       - 'documents/library*.html'
       - 'assets/document-wizard.*'
       - 'assets/document-library.*'
+      - 'assets/official-forms/**'
+      - 'site-tests/browser/official-form-wizard.mjs'
       - 'site-tests/browser/document-wizard.mjs'
       - '.github/workflows/document-wizard.yml'
 permissions:
@@ -31,7 +33,9 @@ jobs:
         env:
           SN_PLAYWRIGHT_MODULE: ${{ runner.temp }}/sn-wizard-browser/node_modules/playwright/index.mjs
           SN_SCREENSHOTS: ${{ runner.temp }}/sn-wizard-screenshots
-        run: node site-tests/browser/document-wizard.mjs
+        run: |
+          node site-tests/browser/document-wizard.mjs
+          node site-tests/browser/official-form-wizard.mjs
       - name: Save layout screenshots
         if: always()
         uses: actions/upload-artifact@v4
