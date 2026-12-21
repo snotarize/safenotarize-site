@@ -157,6 +157,18 @@ for (const [kind, list] of Object.entries(lists)) {
   list.replaceChildren(...group.map(entry => entry.row));
 }
 
+// Keep the most-used templates easy to reach, without hiding any result
+// during a search or removing the complete directory.
+formsPanel.before(templatesPanel);
+const popularTemplates = new Set(entries.filter(entry => entry.kind === 'template')
+  .sort((a,b) => templateRank(a)-templateRank(b) || a.title.localeCompare(b.title,language)).slice(0,8));
+const moreTemplates = document.createElement('button');
+moreTemplates.type='button';
+moreTemplates.className='library-more';
+moreTemplates.setAttribute('aria-controls','template-links');
+templatesPanel.append(moreTemplates);
+let showEveryTemplate=false;
+
 function updateResults() {
   const query = normalize(search.value);
   const terms = query ? query.split(/\s+/) : [];
@@ -167,11 +179,16 @@ function updateResults() {
   for (const entry of entries) {
     const visible = exactForm ? entry === exactForm :
       (searching || entry.kind !== 'guide') && terms.every(term => entry.searchable.includes(term));
-    entry.row.hidden = !visible;
+    entry.row.hidden = !visible || (!searching && entry.kind === 'template' && !showEveryTemplate && !popularTemplates.has(entry));
     if (visible) matches[entry.kind]++;
   }
 
   const count = matches.form + matches.template + matches.guide + Number(customMatch);
+  moreTemplates.hidden = searching || matches.template <= popularTemplates.size;
+  moreTemplates.setAttribute('aria-expanded',String(showEveryTemplate));
+  moreTemplates.textContent = showEveryTemplate ?
+    (ht ? 'Montre modèl popilè yo sèlman' : 'Show fewer templates') :
+    (ht ? 'Gade tout '+matches.template+' modèl yo' : 'View all '+matches.template+' templates');
   panels.classList.toggle('searching', searching);
   upload.hidden = searching;
   ownPanel.hidden = searching && !customMatch;
@@ -191,6 +208,7 @@ function clearSearch() {
   search.focus();
 }
 
+moreTemplates.addEventListener('click',()=>{showEveryTemplate=!showEveryTemplate;updateResults();});
 search.addEventListener('input', updateResults);
 search.addEventListener('search', updateResults);
 clear.addEventListener('click', clearSearch);

@@ -211,3 +211,29 @@ h1 { margin: 0 0 18px; color: var(--navy); font-size: clamp(2rem, 4.8vw, 3rem); 
   h1 { margin-bottom: 14px; }
   .filters button { padding-inline: 10px; }
 }
+
+/* Mobile-first discovery: show popular templates before the long official
+   form list. All remaining templates are available via search or View all. */
+.library-more {
+  display:block; width:100%; min-height:46px; padding:11px 12px; margin-top:12px;
+  color:#00274d; background:#f0f5f8; border:1px solid #b8cad8; border-radius:8px;
+  font-size:.9rem; font-weight:700; text-align:center;
+}
+.library-more:hover { background:#e2edf4; }
+.document-link { gap:7px; justify-content:space-between; }
+.document-link::after { content:'›'; color:#527285; flex:none; font-size:20px; font-weight:400; }
+@media(min-width:970px) {
+  .document-panels:not(.searching) {grid-template-columns:minmax(0,.82fr) minmax(0,1.22fr) minmax(0,.96fr);}
+}
+@media(max-width:780px) {
+  .document-panels {gap:10px;}
+  .own-panel {padding:12px;}
+  .own-panel-upload {display:grid;gap:8px;margin-bottom:8px;}
+  .own-panel p {margin:0;font-size:.85rem;}
+  .own-panel .btn {width:100%;min-height:44px;}
+  .document-guide {padding:12px;}
+  .document-panel {padding:12px;}
+  .template-links {grid-template-columns:1fr;}
+  .document-link {min-height:46px;padding:8px 5px;font-size:.95rem;}
+  .search-field input {font-size:16px;}
+}
