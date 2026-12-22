@@ -93,10 +93,10 @@
 }
 /* Reuse the two-choice hero at the existing vehicle-release guide URL. The
    original template, example, recipient requirements and FAQ remain below. */
-body.sn-vehicle-landing main{max-width:1120px;padding-top:0}
-.sn-vehicle-landing .sn-top{background:transparent;border:0}
-.sn-vehicle-landing .sn-top-grid{padding-left:0;padding-right:0}
-.sn-vehicle-landing .sn-top-grid>.hero{display:block;max-width:none;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+body:is(.sn-vehicle-landing,.sn-document-ad-landing) main{max-width:1120px;padding-top:0}
+:is(.sn-vehicle-landing,.sn-document-ad-landing) .sn-top{background:transparent;border:0}
+:is(.sn-vehicle-landing,.sn-document-ad-landing) .sn-top-grid{padding-left:0;padding-right:0}
+:is(.sn-vehicle-landing,.sn-document-ad-landing) .sn-top-grid>.hero{display:block;max-width:none;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 .sn-vehicle-landing .sn-vehicle-resources{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:22px;background:#f4f9fc;border:1px solid #d6e5ee;border-radius:14px;margin:0 0 24px}
 .sn-vehicle-landing .sn-vehicle-resources h2{margin:0 0 10px;color:#00274d;font-size:20px;line-height:1.3}
 .sn-vehicle-landing .sn-vehicle-resources p,.sn-vehicle-landing .sn-vehicle-resources blockquote{margin:0 0 12px;line-height:1.55;color:#42566b}
@@ -104,5 +104,11 @@ body.sn-vehicle-landing main{max-width:1120px;padding-top:0}
 .sn-vehicle-landing .sn-vehicle-resources .btn{font-size:14px}
 @media(max-width:800px){
  .sn-vehicle-landing .sn-vehicle-resources{grid-template-columns:1fr;padding:16px;gap:16px}
- .sn-vehicle-landing .sn-top-grid{padding-top:10px}
+ :is(.sn-vehicle-landing,.sn-document-ad-landing) .sn-top-grid{padding-top:10px}
 }
+
+/* Specialist document guide: preserve the original recipient checklist below the first actions. */
+.sn-document-ad-landing .sn-document-preparation{background:#f4f9fc;border:1px solid #d6e5ee;border-radius:14px;padding:20px;margin:0 0 24px;color:#42566b}
+.sn-document-ad-landing .sn-document-preparation h2{font-size:20px;color:#00274d;margin:0 0 8px}
+.sn-document-ad-landing .sn-document-preparation ol{padding-left:22px;margin:0;line-height:1.6}
+@media(max-width:800px){.sn-document-ad-landing .sn-document-preparation{padding:16px}}
