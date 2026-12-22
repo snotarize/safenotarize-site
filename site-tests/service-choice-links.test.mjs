@@ -122,3 +122,25 @@ test('all service entry pages expose working native choices without remote confi
     }
   }
 });
+
+test('specialist residency and travel landing pages preserve the selected document type and native booking routes', () => {
+  for (const slug of ['proof-of-residency-affidavit', 'child-travel-consent']) {
+    const html = read('documents/' + slug + '.html');
+    assert.match(html, new RegExp('data-sn-document-type="' + slug + '"'));
+    const now = html.indexOf('data-sn-choice-service="premium"');
+    const later = html.indexOf('data-sn-choice-service="regular"');
+    assert.ok(now > 0 && later > now);
+    assert.match(html, new RegExp('href="/premium.html\\?service=premium&amp;document_source=own&amp;document_type=' + slug + '"'));
+    assert.match(html, new RegExp('href="/schedule.html\\?service=regular&amp;document_source=own&amp;document_ready=1&amp;document_type=' + slug + '"'));
+    assert.match(html, /sn-choice-library/);
+    const { links } = render('/documents/' + slug + '.html?gclid=fixture-click-123&utm_content=specialist&document_type=other&email=private@example.test', { pageType: slug });
+    for (const link of links.filter(link => link.choice === 'own')) {
+      const url = new URL(link.href, origin);
+      assert.equal(url.searchParams.get('document_type'), slug);
+      assert.equal(url.searchParams.get('gclid'), 'fixture-click-123');
+      assert.equal(url.searchParams.get('utm_content'), 'specialist');
+      assert.equal(url.searchParams.get('document_source'), 'own');
+      assert.doesNotMatch(url.href, /private/);
+    }
+  }
+});
