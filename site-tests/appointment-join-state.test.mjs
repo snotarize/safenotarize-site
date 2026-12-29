@@ -101,10 +101,12 @@ test('payment remains optional and selecting pay later does not disable the butt
 test('past appointment offers authorized reschedule with a support fallback; a stale join URL cannot reopen it',async()=>{
   const p=await fixture({now:start+2*3600000+1,patch:{joinUrl:safeLink,canJoinAsSigner:true,rescheduleUrl:'https://calendly.com/reschedulings/fixture'}});
   assert.equal(get(p.panel(),'appointment-join-cta'),undefined);
-  assert.equal(get(p.panel(),'appointment-reschedule').href,'https://calendly.com/reschedulings/fixture');
+  assert.match(get(p.panel(),'appointment-reschedule').href,/^mailto:info@safenotarize.com/);
+  const upcoming=await fixture({patch:{rescheduleUrl:'https://calendly.com/reschedulings/fixture'}});
+  assert.equal(get(upcoming.panel(),'appointment-reschedule').href,'https://calendly.com/reschedulings/fixture');
   assert.match(allText(p.panel()),/8:45 AM.*11:00 AM/);
   const q=await fixture({now:start+2*3600000+1,patch:{rescheduleUrl:'https://calendly.com.evil.test/fixture'}});
-  assert.equal(get(q.panel(),'appointment-reschedule').href,'tel:+14074942083');
+  assert.match(get(q.panel(),'appointment-reschedule').href,/^mailto:info@safenotarize.com/);
 });
 test('document delivery is separate, role-authorized, and does not show uploads, joins, or rebooking controls after completion',async()=>{
   const p=await fixture({role:'d0',patch:{serviceCompleted:true,canDownload:true,balanceCents:0,paidCents:2500,rescheduleUrl:'https://calendly.com/reschedulings/fixture'}});
