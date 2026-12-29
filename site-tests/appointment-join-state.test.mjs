@@ -17,7 +17,7 @@ const descendants = el => [el, ...el.children.flatMap(descendants)];
 const get = (el, name) => descendants(el).find(x => x.className?.split(' ').includes(name));
 const allText = el => descendants(el).map(x=>x.textContent).join(' ');
 async function fixture({role='primary', now=start-15*60_000-5000, lang='en', patch={}}={}) {
-  let time=now, interval, statusRequests=0, paymentRequests=0, selected=[], current = {
+  let time=now, interval, statusRequests=0, paymentRequests=0, deliveryRequests=0, selected=[], current = {
     id, confirmed:true, state:'confirmed', startTime:new Date(start).toISOString(),timeZone:'America/New_York',
     totalCents:2500, paidCents:0, refundedCents:0, balanceCents:2500, canPay:true, documentStatus:'received',
     documentCount:1, serviceCompleted:false, sessionPrepared:false, ...patch
@@ -32,13 +32,13 @@ async function fixture({role='primary', now=start-15*60_000-5000, lang='en', pat
       querySelectorAll:()=>selected,activeElement:null},
     sessionStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},
     URL,URLSearchParams,Intl,Date:Clock,FormData,AbortSignal,crypto,setTimeout,setInterval:(fn)=>{interval=fn;},
-    fetch:async (u)=>{if(u.endsWith('/status'))statusRequests++;if(u.endsWith('/payment'))paymentRequests++;return{ok:true,json:async()=>({...current})}}
+    fetch:async (u)=>{if(u.endsWith('/status'))statusRequests++;if(u.endsWith('/payment'))paymentRequests++;if(u.endsWith('/delivery/list')){deliveryRequests++;return{ok:true,json:async()=>({documents:[{id:'fixture',filename:'final.pdf'}]})}}return{ok:true,json:async()=>({...current})}}
   });
   const flush=()=>new Promise(resolve=>setImmediate(resolve));
   await flush();
   return {el, panel:()=>get(el('appointment-details'),'appointment-join-panel'), update:v=>Object.assign(current,v),
     tick:async ms=>{time+=ms;interval();await flush();}, select:file=>{selected=[file];},
-    get statusRequests(){return statusRequests;}, get paymentRequests(){return paymentRequests;}};
+    get statusRequests(){return statusRequests;}, get paymentRequests(){return paymentRequests;}, get deliveryRequests(){return deliveryRequests;}};
 }
 test('signer sees countdown, joining opens 15 minutes early, automatic poll reveals only server-authorized link',async()=>{
   const p=await fixture(), panel=p.panel();
@@ -96,4 +96,34 @@ test('payment remains optional and selecting pay later does not disable the butt
   assert.ok(button);await button.listeners.get('click')();
   assert.equal(p.paymentRequests,1);
   assert.equal(button.disabled,false);
+});
+
+test('past appointment offers authorized reschedule with a support fallback; a stale join URL cannot reopen it',async()=>{
+  const p=await fixture({now:start+2*3600000+1,patch:{joinUrl:safeLink,canJoinAsSigner:true,rescheduleUrl:'https://calendly.com/reschedulings/fixture'}});
+  assert.equal(get(p.panel(),'appointment-join-cta'),undefined);
+  assert.equal(get(p.panel(),'appointment-reschedule').href,'https://calendly.com/reschedulings/fixture');
+  assert.match(allText(p.panel()),/8:45 AM.*11:00 AM/);
+  const q=await fixture({now:start+2*3600000+1,patch:{rescheduleUrl:'https://calendly.com.evil.test/fixture'}});
+  assert.equal(get(q.panel(),'appointment-reschedule').href,'tel:+14074942083');
+});
+test('document delivery is separate, role-authorized, and does not show uploads, joins, or rebooking controls after completion',async()=>{
+  const p=await fixture({role:'d0',patch:{serviceCompleted:true,canDownload:true,balanceCents:0,paidCents:2500,rescheduleUrl:'https://calendly.com/reschedulings/fixture'}});
+  assert.equal(p.deliveryRequests,1);
+  assert.equal(p.el('appointment-delivery').hidden,false);
+  assert.match(allText(p.el('appointment-delivery')),/Download final document/);
+  assert.equal(p.el('appointment-documents').hidden,true);
+  assert.equal(p.el('appointment-payment').hidden,true);
+  assert.equal(p.panel().hidden,true);
+  const q=await fixture({patch:{serviceCompleted:true,canDownload:false,balanceCents:2500}});
+  assert.equal(q.deliveryRequests,0);
+  assert.match(allText(q.el('appointment-delivery')),/after payment and verification/);
+  assert.match(allText(q.el('appointment-payment')),/Pay now/);
+  assert.doesNotMatch(allText(q.el('appointment-payment')),/Pay later/);
+  assert.equal(q.el('appointment-documents').hidden,true);
+});
+test('separate booker and additional signer see only permitted session actions',async()=>{
+  const p=await fixture({role:'booker',patch:{canJoinAsSigner:true}});
+  assert.ok(get(p.panel(),'appointment-countdown'));
+  const q=await fixture({role:'s1',patch:{canJoinAsSigner:true,rescheduleUrl:'https://calendly.com/reschedulings/fixture'}});
+  assert.equal(get(q.panel(),'appointment-reschedule'),undefined);
 });
