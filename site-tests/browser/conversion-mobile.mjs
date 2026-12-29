@@ -221,7 +221,7 @@ try{
   const context=await browser.newContext({viewport,serviceWorkers:'block'});
   const endpoint='https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/scheduled/v1';
   const booking='11111111-1111-4111-8111-111111111111';
-  const fixture={id:booking,state:'confirmed',confirmed:true,startTime:'2026-12-29T14:00:00Z',timeZone:'America/New_York',totalCents:2500,paidCents:0,refundedCents:0,balanceCents:2500,canPay:true,documentStatus:'received',documentCount:1,sessionPrepared:false,serviceCompleted:false};
+  const fixture={id:booking,state:'confirmed',confirmed:true,startTime:'2026-12-29T14:00:00Z',timeZone:'America/New_York',totalCents:2500,paidCents:0,refundedCents:0,balanceCents:2500,canPay:true,documentStatus:'received',documentCount:1,sessionPrepared:false,serviceCompleted:false,canJoinAsSigner:true,rescheduleUrl:'https://calendly.com/reschedulings/fixture'};
   const headers={'access-control-allow-origin':origin,'access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'content-type'};
   await context.route('**/*',async route=>{
    const request=route.request(),url=request.url();
@@ -229,6 +229,8 @@ try{
    if(url===endpoint+'/config.js')return route.fulfill({contentType:'application/javascript',body:'window.SN_SCHEDULED='+JSON.stringify({enabled:true,endpoint})});
    if(url.startsWith(endpoint+'/')&&request.method()==='OPTIONS')return route.fulfill({status:204,headers});
    if(url===endpoint+'/status')return route.fulfill({json:fixture,headers});
+   if(url===endpoint+'/delivery/list')return route.fulfill({json:{documents:[{id:'fixture',filename:'final.pdf'}]},headers});
+   if(url===endpoint+'/delivery/file')return route.fulfill({body:Buffer.from('%PDF-1.4 synthetic final'),contentType:'application/pdf',headers});
    return route.abort();
   });
   const page=await context.newPage();
@@ -260,6 +262,21 @@ try{
   const joinRect=await join.boundingBox(),payment=await page.locator('#appointment-payment').boundingBox();
   assert.ok(joinRect&&payment&&joinRect.height>=44&&joinRect.y+joinRect.height<payment.y,'join is the first action');
   await checkLayout();await page.screenshot({path:out+'/appointment-ready-'+viewport.width+'.png',fullPage:false});
+  await file.setInputFiles([]);
+  await page.clock.fastForward(3*3600000);
+  await page.getByText('The joining window has ended',{exact:true}).waitFor();
+  assert.equal(await join.count(),0);
+  assert.match(await page.getByRole('link',{name:'Request a new time'}).getAttribute('href'),/^mailto:info@safenotarize.com/);
+  await checkLayout();await page.screenshot({path:out+'/appointment-expired-'+viewport.width+'.png',fullPage:false});
+  fixture.serviceCompleted=true;fixture.canDownload=true;fixture.balanceCents=0;fixture.paidCents=2500;
+  await page.clock.fastForward(61000);
+  const download=page.getByRole('button',{name:'Download final document'});
+  await download.waitFor();
+  assert.equal(await page.locator('#appointment-documents').isVisible(),false);
+  assert.equal(await page.getByRole('link',{name:'Request a new time'}).count(),0);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  const event=page.waitForEvent('download');await download.click();assert.equal((await event).suggestedFilename(),'final.pdf');
+  await page.screenshot({path:out+'/appointment-completed-'+viewport.width+'.png',fullPage:false});
   await context.close();
  }
  console.log('CHOICE_MEASUREMENTS '+JSON.stringify(measurements));
