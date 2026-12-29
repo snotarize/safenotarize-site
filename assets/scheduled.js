@@ -84,19 +84,19 @@
     days: 'd', hours: 'h', minutes: 'm', seconds: 's'
   };
   const management = locale === 'ht' ? {
-    completed:'Notarizasyon fini', canceled:'Randevou anile', reschedule:'Chanje randevou', cancel:'Anile randevou', missed:'Ou rate randevou ou?', missedNote:'Chwazi yon lòt lè pou menm randevou a. Si sa pa mache, rele nou. Pa kreye yon lòt randevou.',
+    completed:'Notarizasyon fini', canceled:'Randevou anile', reschedule:'Chanje randevou', cancel:'Anile randevou', missed:'Ou rate randevou ou?', missedNote:'Mande nou yon lòt lè pou menm randevou a. Nou pral ede w chanje li san kreye yon lòt randevou.', requestReschedule:'Mande yon lòt lè', requestSubject:'Chanje randevou mwen', requestBody:'Bonjou, mwen ta renmen chanje lè randevou mwen. Nimewo randevou:', preferred:'Nouvo lè mwen prefere:',
     contactReschedule:'Rele pou chanje randevou', contactBooker:'Kontakte moun ki te pran randevou a oswa rele nou.', window:'Lyen an disponib', aim:'Eseye antre 10 minit bonè. Si ou anreta, rele nou; notè a ka pa disponib ankò.',
     delivery:'Dokiman notarize ou', ready:'Dokiman final ou pare pou telechaje.', download:'Telechaje dokiman final la', preparing:'N ap finalize dokiman yo. Moun ki gen otorizasyon an ap resevwa yon imèl lè yo pare.', recipient:'Dokiman final yo poko disponib nan lyen sa a. Moun ki gen otorizasyon ap resevwa yon imèl lè yo pare. Rele nou si sa nesesè.', awaitingPayment:'Dokiman final la ap disponib apre peman ak verifikasyon.', downloadError:'Telechajman an pa t reyisi. Eseye ankò oswa rele nou.', checkFiles:'Tcheke dokiman yo',
     payment:'Peman', total:'Total', received:'Resevwa', balance:'Balans', paid:'Peman resevwa', finalBalance:'Peye balans lan pou resevwa dokiman final ou.', invoice:'N ap voye fakti pou balans lan lè li pare.', refund:'Si randevou a anile, n ap verifye peman davans ki pa itilize pou ranbousman.', paymentError:'Peman an pa fini. Randevou ou pa chanje.', payLaterSaved:'Ou chwazi peye pita.',
     documents:'Dokiman pou randevou a', receivedDocs:'Nou resevwa dokiman ou.', needsDocs:'Ajoute dokiman ou anvan randevou a.', uploadHelp:'PDF, Word, JPG oswa PNG; 5 MB pou chak fichye.', recipientBefore:'Moun ki gen otorizasyon an ap resevwa dokiman final yo lè yo pare.'
   } : locale === 'fr' ? {
-    completed:'Notarisation terminée', canceled:'Rendez-vous annulé', reschedule:'Reporter le rendez-vous', cancel:'Annuler le rendez-vous', missed:'Vous avez manqué votre rendez-vous ?', missedNote:'Choisissez une autre heure pour le même rendez-vous. Si le lien ne fonctionne pas, appelez-nous. Ne créez pas une nouvelle réservation.',
+    completed:'Notarisation terminée', canceled:'Rendez-vous annulé', reschedule:'Reporter le rendez-vous', cancel:'Annuler le rendez-vous', missed:'Vous avez manqué votre rendez-vous ?', missedNote:'Demandez une nouvelle heure pour ce rendez-vous. Nous vous aiderons à le reporter sans créer une deuxième réservation.', requestReschedule:'Demander un nouveau créneau', requestSubject:'Reporter mon rendez-vous', requestBody:'Bonjour, je souhaite reporter mon rendez-vous. Référence :', preferred:'Nouveau créneau souhaité :',
     contactReschedule:'Appeler pour reporter', contactBooker:'Contactez la personne qui a réservé ou appelez-nous.', window:'Période de connexion', aim:'Connectez-vous 10 minutes à l’avance. En cas de retard, appelez-nous : le notaire pourrait ne plus être disponible.',
     delivery:'Vos documents notariés', ready:'Vos documents finaux sont prêts à télécharger.', download:'Télécharger le document final', preparing:'Nous finalisons vos documents. Le destinataire autorisé recevra un courriel lorsqu’ils seront prêts.', recipient:'Les documents finaux ne sont pas encore disponibles via ce lien. Les destinataires autorisés recevront un courriel dès qu’ils seront prêts. Contactez-nous si nécessaire.', awaitingPayment:'Le document final sera disponible après paiement et vérification.', downloadError:'Le téléchargement a échoué. Réessayez ou appelez-nous.', checkFiles:'Vérifier les documents',
     payment:'Paiement', total:'Total', received:'Reçu', balance:'Solde', paid:'Paiement reçu', finalBalance:'Réglez le solde pour recevoir vos documents finaux.', invoice:'La facture du solde sera envoyée dès qu’elle sera prête.', refund:'En cas d’annulation, les avances non utilisées sont examinées en vue d’un remboursement.', paymentError:'Le paiement n’a pas abouti. Votre rendez-vous reste inchangé.', payLaterSaved:'Vous avez choisi de payer plus tard.',
     documents:'Documents du rendez-vous', receivedDocs:'Vos documents ont été reçus.', needsDocs:'Ajoutez vos documents avant le rendez-vous.', uploadHelp:'PDF, Word, JPG ou PNG ; 5 Mo par fichier.', recipientBefore:'Le destinataire autorisé recevra les documents finaux dès qu’ils seront prêts.'
   } : {
-    completed:'Notarization completed', canceled:'Appointment canceled', reschedule:'Reschedule appointment', cancel:'Cancel appointment', missed:'Missed your appointment?', missedNote:'Choose a new time for this booking. If the scheduling link does not allow changes, call us. Please do not create a second booking.',
+    completed:'Notarization completed', canceled:'Appointment canceled', reschedule:'Reschedule appointment', cancel:'Cancel appointment', missed:'Missed your appointment?', missedNote:'Request a new time for this booking. We will help you reschedule without creating a second booking.', requestReschedule:'Request a new time', requestSubject:'Reschedule my appointment', requestBody:'Hello, I would like to reschedule my existing appointment. Booking reference:', preferred:'My preferred new time:',
     contactReschedule:'Call to reschedule', contactBooker:'Contact the person who booked or call us.', window:'Joining window', aim:'Please join 10 minutes early. If you are running late, call us; the notary may no longer be available.',
     delivery:'Your notarized documents', ready:'Your final documents are ready to download.', download:'Download final document', preparing:'Your final documents are being prepared. We will email the authorized recipient when they are ready.', recipient:'The final documents are not available through this link yet. Authorized recipients will receive an email when they are ready. If you expected access, contact us.', awaitingPayment:'Your final documents will be available after payment and verification.', downloadError:'The download could not be completed. Please try again or call us.', checkFiles:'Check for documents',
     payment:'Payment', total:'Total', received:'Received', balance:'Balance due', paid:'Payment received', finalBalance:'Pay the remaining balance to receive your final documents.', invoice:'We will send the invoice for the remaining balance when it is ready.', refund:'Unused prepayments are reviewed for refund if the appointment is canceled. No new cancellation fee applies.', paymentError:'Payment was not completed. Your appointment has not changed.', payLaterSaved:'You chose to pay later.',
@@ -430,14 +430,19 @@
       return link;
     }
     function rescheduleAction(result, primary = false) {
-      const url = mayManage && safeCalendarLink(result.rescheduleUrl);
-      return appointmentLink(url ? management.reschedule : management.contactReschedule, url || 'tel:+14074942083',
-        'schedule-button appointment-reschedule' + (primary ? '' : ' secondary'));
+      // Calendly's normal reschedule link may reject appointments after the start time.
+      // A request after the start is for staff assistance with the existing booking, not a new appointment.
+      const url = mayManage && Date.now() < Date.parse(result.startTime) && safeCalendarLink(result.rescheduleUrl);
+      if (url) return appointmentLink(management.reschedule, url, 'schedule-button appointment-reschedule secondary');
+      if (!mayManage) return appointmentLink(management.contactReschedule, 'tel:+14074942083', 'schedule-button appointment-reschedule' + (primary ? '' : ' secondary'));
+      const mail = 'mailto:info@safenotarize.com?subject=' + encodeURIComponent(management.requestSubject) +
+        '&body=' + encodeURIComponent(management.requestBody + ' ' + id + '\n\n' + management.preferred + ' ');
+      return appointmentLink(management.requestReschedule, mail, 'schedule-button appointment-reschedule' + (primary ? '' : ' secondary'));
     }
     function renderJoinPanel(result) {
       if (!panel) return;
       const { phase, link } = joinState(result), start = Date.parse(result.startTime);
-      const key = JSON.stringify([phase, link || '', result.startTime, result.timeZone, phase === 'waiting' && Date.now() >= start, result.rescheduleUrl]);
+      const key = JSON.stringify([phase, link || '', result.startTime, result.timeZone, Date.now() >= start, result.rescheduleUrl]);
       if (panelKey !== key) {
         panelKey = key; countdown = null; panel.hidden = phase === 'none';
         panel.className = 'appointment-join-panel' + (phase === 'ready' ? ' is-ready' : '');
@@ -458,7 +463,7 @@
           add(appointmentCopy.expired, 'appointment-join-state');
           add(mayManage ? management.missedNote : management.contactBooker);
           if (Number.isFinite(start)) add(management.window + ': ' + openingTime(result) + ' – ' + openingTime(result, joinDuration), 'appointment-window');
-          panel.append(rescheduleAction(result, true)); if (mayManage && safeCalendarLink(result.rescheduleUrl)) call();
+          panel.append(rescheduleAction(result, true)); if (mayManage) call();
         } else {
           if (phase === 'early') {
             add(appointmentCopy.openAt + ' ' + openingTime(result), 'appointment-join-state');
