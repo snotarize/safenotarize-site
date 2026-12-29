@@ -1,0 +1,99 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+const source = readFileSync(new URL('../assets/scheduled.js', import.meta.url), 'utf8');
+const id = '11111111-1111-4111-8111-111111111111', start = Date.parse('2026-12-29T14:00:00Z');
+const safeLink = 'https://app.bluenotary.us/session/synthetic';
+class Element {
+  constructor(tag = 'div') { this.tag = tag; this.children = []; this.files = []; this.attributes = {}; this.listeners = new Map(); this.textContent = ''; this.hidden = false; }
+  append(...children) { this.children.push(...children); }
+  replaceChildren(...children) { this.children = [...children]; }
+  setAttribute(k,v) { this.attributes[k] = v; }
+  addEventListener(k,v) { this.listeners.set(k,v); }
+  blur() {}
+}
+const descendants = el => [el, ...el.children.flatMap(descendants)];
+const get = (el, name) => descendants(el).find(x => x.className?.split(' ').includes(name));
+const allText = el => descendants(el).map(x=>x.textContent).join(' ');
+async function fixture({role='primary', now=start-15*60_000-5000, lang='en', patch={}}={}) {
+  let time=now, interval, statusRequests=0, paymentRequests=0, selected=[], current = {
+    id, confirmed:true, state:'confirmed', startTime:new Date(start).toISOString(),timeZone:'America/New_York',
+    totalCents:2500, paidCents:0, refundedCents:0, balanceCents:2500, canPay:true, documentStatus:'received',
+    documentCount:1, serviceCompleted:false, sessionPrepared:false, ...patch
+  };
+  const elements = new Map(), el = name => {if (!elements.has(name)) elements.set(name,new Element());return elements.get(name);};
+  const storage = new Map([['sn_scheduled_access_'+id,JSON.stringify(role==='booker'?'a'.repeat(64):'v1.'+role+'.synthetic')]]);
+  class Clock extends Date { static now(){return time;} constructor(...args){super(...(args.length?args:[time]));} }
+  const window = { SN_SCHEDULED:{enabled:true,endpoint:'https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/scheduled/v1'},addEventListener(){} };
+  runInNewContext(source,{
+    window, location:{pathname:'/appointment.html',search:'?booking='+id+'&lang='+lang,hash:'',origin:'https://safenotarize.com'},
+    document:{documentElement:{lang},getElementById:el,createElement:tag=>new Element(tag),visibilityState:'visible',addEventListener(){},
+      querySelectorAll:()=>selected,activeElement:null},
+    sessionStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},
+    URL,URLSearchParams,Intl,Date:Clock,FormData,AbortSignal,crypto,setTimeout,setInterval:(fn)=>{interval=fn;},
+    fetch:async (u)=>{if(u.endsWith('/status'))statusRequests++;if(u.endsWith('/payment'))paymentRequests++;return{ok:true,json:async()=>({...current})}}
+  });
+  const flush=()=>new Promise(resolve=>setImmediate(resolve));
+  await flush();
+  return {el, panel:()=>get(el('appointment-details'),'appointment-join-panel'), update:v=>Object.assign(current,v),
+    tick:async ms=>{time+=ms;interval();await flush();}, select:file=>{selected=[file];},
+    get statusRequests(){return statusRequests;}, get paymentRequests(){return paymentRequests;}};
+}
+test('signer sees countdown, joining opens 15 minutes early, automatic poll reveals only server-authorized link',async()=>{
+  const p=await fixture(), panel=p.panel();
+  assert.match(allText(panel),/Joining opens at 8:45 AM/);
+  assert.match(get(panel,'appointment-countdown').textContent,/Opens in 0m [1-5]s/);
+  assert.equal(get(panel,'appointment-join-cta'),undefined);
+  const before=p.statusRequests;
+  await p.tick(5000);
+  assert.match(allText(panel),/Your session is being prepared/);
+  assert.equal(p.statusRequests,before+1);
+  const docs=p.el('appointment-documents'), file=descendants(docs).find(x=>x.type==='file');
+  file.files=[{name:'synthetic.pdf'}];p.select(file);
+  p.update({joinUrl:safeLink,sessionPrepared:true});
+  await p.tick(15000);
+  assert.equal(get(panel,'appointment-join-cta').href,safeLink);
+  assert.equal(get(panel,'appointment-join-cta').referrerPolicy,'no-referrer');
+  assert.equal(descendants(docs).find(x=>x.type==='file'),file);
+  assert.equal(file.files.length,1);
+});
+test('booker receives management instructions without claiming access; self-booker can still use a server-authorized join link',async()=>{
+  const p=await fixture({role:'booker'});
+  assert.match(allText(p.panel()),/Manage your booking/);
+  assert.match(allText(p.panel()),/each signer must use their personal link/);
+  assert.equal(get(p.panel(),'appointment-join-cta'),undefined);
+  p.update({joinUrl:safeLink});await p.tick(5000);
+  assert.equal(get(p.panel(),'appointment-join-cta').href,safeLink);
+});
+test('manual check cannot expose an unsafe URL and shows the safe link when supplied',async()=>{
+  const p=await fixture({now:start-10*60_000,patch:{joinUrl:'https://app.bluenotary.us.evil.test/fixture'}});
+  assert.equal(get(p.panel(),'appointment-join-cta'),undefined);
+  assert.ok(get(p.panel(),'appointment-check'));
+  p.update({joinUrl:safeLink});
+  await get(p.panel(),'appointment-check').listeners.get('click')();
+  assert.equal(get(p.panel(),'appointment-join-cta').href,safeLink);
+  assert.equal(p.statusRequests,2);
+});
+test('join panel does not survive cancellation or an expired join window',async()=>{
+  const p=await fixture({now:start+2*60*60_000+1000});
+  assert.match(allText(p.panel()),/joining window has ended/);
+  assert.equal(get(p.panel(),'appointment-join-cta'),undefined);
+  p.update({state:'canceled',confirmed:false});await p.tick(60000);
+  assert.equal(p.panel().hidden,true);
+  assert.equal(p.el('appointment-payment').hidden,true);
+  assert.equal(p.el('appointment-documents').hidden,true);
+});
+test('English, French and Creole signers see localized countdowns',async()=>{
+  for(const [lang,phrase] of [['en','Opens in'],['fr','Ouverture dans'],['ht','Tan ki rete']]) {
+    const p=await fixture({lang});
+    assert.ok(get(p.panel(),'appointment-countdown').textContent.includes(phrase));
+  }
+});
+test('payment remains optional and selecting pay later does not disable the button permanently',async()=>{
+  const p=await fixture({now:start-600000});
+  const button=descendants(p.el('appointment-payment')).find(x=>x.textContent==='Pay later');
+  assert.ok(button);await button.listeners.get('click')();
+  assert.equal(p.paymentRequests,1);
+  assert.equal(button.disabled,false);
+});

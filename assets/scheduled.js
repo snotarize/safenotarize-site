@@ -42,6 +42,47 @@
     joinLate: 'Having trouble joining? Call us for help or to reschedule.', call: 'Call SafeNotarize',
     empty: 'No available times this week.', error: 'We couldn’t finish. Your details remain on this page. Try again or call us.'
   };
+  // Appointment-only copy. The existing booking flow and server authorization are unchanged.
+  const appointmentCopy = locale === 'ht' ? {
+    joinHeading: 'Antre nan sesyon notè ou', openAt: 'Ou kapab antre apati', opensIn: 'Tan ki rete anvan ou antre',
+    opening: 'N ap prepare sesyon ou', ready: 'Sesyon ou pare', expired: 'Lè pou antre a fini',
+    early: 'Bouton pou antre a ap parèt isit la depi sesyon an pare, 15 minit anvan randevou ou.',
+    wait: 'Randevou ou konfime. Bouton pou antre a ap parèt otomatikman depi sesyon an pare.',
+    auto: 'Kite paj sa a ouvè. Li mete ajou otomatikman; ou pa bezwen rekòmanse.',
+    id: 'Prepare yon pyès idantite ak foto. Sèvi ak lyen pèsonèl ou; ou pa bezwen kreye yon kont.',
+    check: 'Tcheke kounye a', checking: 'N ap tcheke…', help: 'Bezwen èd? Rele nou', late: 'Si ou poko kapab antre, rele nou pou jwenn èd.',
+    booker: 'Jere randevou a', bookerNote: 'Si ou pran randevou pou yon lòt moun, chak siyatè dwe sèvi ak lyen pèsonèl ki nan imèl konfimasyon li.',
+    bookerSelf: 'Si ou se siyatè prensipal la tou, ouvè lyen pèsonèl nan imèl ou. Bouton pou antre a kapab parèt isit la tou lè sesyon an pare.',
+    bookerActions: 'Ou ka jere dokiman, peman ak chanjman randevou sou paj sa a.',
+    unavailable: 'Nou pa t kapab tcheke sesyon an. Eseye ankò oswa rele nou. Randevou ou pa chanje.',
+    days: 'j', hours: 'è', minutes: 'min', seconds: 's'
+  } : locale === 'fr' ? {
+    joinHeading: 'Rejoindre votre séance de notarisation', openAt: 'Accès possible à partir de', opensIn: 'Ouverture dans',
+    opening: 'Nous préparons votre séance', ready: 'Votre séance est prête', expired: 'La période de connexion est terminée',
+    early: 'Le bouton de connexion apparaîtra ici dès que la séance sera prête, à partir de 15 minutes avant le rendez-vous.',
+    wait: 'Votre rendez-vous est confirmé. Le bouton apparaîtra automatiquement dès que la séance sera prête.',
+    auto: 'Gardez cette page ouverte. Elle se met à jour automatiquement, sans nouvelle réservation.',
+    id: 'Préparez votre pièce d’identité avec photo. Utilisez votre lien personnel; aucun compte à créer.',
+    check: 'Vérifier maintenant', checking: 'Vérification…', help: 'Besoin d’aide ? Appelez-nous', late: 'Si vous ne pouvez toujours pas rejoindre la séance, appelez-nous.',
+    booker: 'Gérer le rendez-vous', bookerNote: 'Si vous avez réservé pour une autre personne, chaque signataire doit utiliser le lien personnel de son courriel de confirmation.',
+    bookerSelf: 'Si vous êtes également le signataire principal, ouvrez votre lien personnel dans votre courriel. Le bouton de connexion peut aussi apparaître ici lorsque la séance est prête.',
+    bookerActions: 'Gérez vos documents, votre paiement et les modifications de rendez-vous sur cette page.',
+    unavailable: 'Impossible de vérifier la séance. Réessayez ou appelez-nous. Votre rendez-vous n’a pas été modifié.',
+    days: 'j', hours: 'h', minutes: 'min', seconds: 's'
+  } : {
+    joinHeading: 'Join your notary session', openAt: 'Joining opens at', opensIn: 'Opens in',
+    opening: 'Your session is being prepared', ready: 'Your session is ready', expired: 'The joining window has ended',
+    early: 'Your Join button will appear here when your session is ready, starting 15 minutes before your appointment.',
+    wait: 'Your appointment is confirmed. The Join button will appear here automatically as soon as your session is ready.',
+    auto: 'Keep this page open. It updates automatically; you do not need to book again.',
+    id: 'Have your photo ID ready. Use your own personal link; no account is needed.',
+    check: 'Check now', checking: 'Checking…', help: 'Need help? Call us', late: 'If you still cannot join, call us for help.',
+    booker: 'Manage your booking', bookerNote: 'If you booked for someone else, each signer must use their personal link from their confirmation email.',
+    bookerSelf: 'If you are also the primary signer, use your personal email link. Your Join button can also appear here when the session is ready.',
+    bookerActions: 'Use this page to manage your documents, payment and appointment changes.',
+    unavailable: 'We could not check your session. Try again or call us. Your appointment has not changed.',
+    days: 'd', hours: 'h', minutes: 'm', seconds: 's'
+  };
   const draftKey = 'sn_scheduled_v1_draft', accessKey = id => 'sn_scheduled_access_' + id;
   const isBooking = /^\/book(?:-ht)?(?:\.html)?$/.test(location.pathname);
   const active = isBooking && params.get('flow') === 'scheduled_v1';
@@ -331,29 +372,117 @@
     const auth = { id, access }, status = document.getElementById('schedule-status');
     if (!/^[a-f0-9-]{36}$/.test(id || '') || typeof access !== 'string') { status.textContent = 'Open the secure booking link in your confirmation email.'; return; }
     const role = access.length === 64 ? 'booker' : access.split('.')[1];
+    // The server alone authorizes the join URL. Local time is used only for the visible countdown and polling.
+    const joinEarly = 15 * 60_000, joinDuration = 2 * 60 * 60_000;
     let attempts = 0, refreshing = false, paymentBusy = false, uploadBusy = false;
+    let latest = null, panel = null, countdown = null, panelKey = '', detailsKey = '', contentKey = '', nextRefreshAt = 0;
+    function openingTime(result) {
+      const options = { timeZone: validZone(result.timeZone), hour: 'numeric', minute: '2-digit', timeZoneName: 'short' };
+      return new Intl.DateTimeFormat(locale === 'fr' ? 'fr-CA' : 'en-US', options).format(new Date(Date.parse(result.startTime) - joinEarly));
+    }
+    function countdownText(ms) {
+      const total = Math.max(0, Math.ceil(ms / 1000));
+      const days = Math.floor(total / 86400), hours = Math.floor(total % 86400 / 3600), minutes = Math.floor(total % 3600 / 60), seconds = total % 60;
+      return [days && days + appointmentCopy.days, (days || hours) && hours + appointmentCopy.hours, minutes + appointmentCopy.minutes,
+        !days && !hours && seconds + appointmentCopy.seconds].filter(Boolean).join(' ');
+    }
+    function joinState(result) {
+      const start = Date.parse(result.startTime), now = Date.now(), link = safeSessionLink(result.joinUrl);
+      if (!result.confirmed || result.serviceCompleted) return { phase: 'none' };
+      if (link) return { phase: 'ready', link };
+      // A booker can be the primary signer or a contact for someone else. Never claim the latter can join.
+      if (role === 'booker') return { phase: 'booker' };
+      if (role !== 'primary' && !/^s\d+$/.test(role || '')) return { phase: 'booker' };
+      if (!Number.isFinite(start)) return { phase: 'waiting' };
+      if (now < start - joinEarly) return { phase: 'early' };
+      if (now > start + joinDuration) return { phase: 'expired' };
+      return { phase: 'waiting' };
+    }
+    function renderJoinPanel(result) {
+      if (!panel) return;
+      const { phase, link } = joinState(result), start = Date.parse(result.startTime);
+      const key = JSON.stringify([phase, link || '', result.startTime, result.timeZone, phase === 'waiting' && Date.now() >= start]);
+      if (panelKey !== key) {
+        panelKey = key; countdown = null; panel.hidden = phase === 'none';
+        panel.className = 'appointment-join-panel' + (phase === 'ready' ? ' is-ready' : '');
+        panel.replaceChildren();
+        if (phase === 'none') return;
+        const heading = phase === 'booker' ? appointmentCopy.booker : appointmentCopy.joinHeading;
+        panel.append(node('h2', heading));
+        const add = (text, className = 'appointment-join-note') => panel.append(node('p', text, className));
+        const call = () => { const a = node('a', appointmentCopy.help, 'appointment-join-help'); a.href = 'tel:+14074942083'; panel.append(a); };
+        if (phase === 'booker') {
+          add(appointmentCopy.bookerNote); add(appointmentCopy.bookerSelf); add(appointmentCopy.bookerActions); call();
+        } else if (phase === 'ready') {
+          add(appointmentCopy.ready, 'appointment-join-state');
+          const join = node('a', copy.join, 'schedule-button appointment-join-cta');
+          join.href = link; join.rel = 'noopener noreferrer'; join.referrerPolicy = 'no-referrer'; panel.append(join);
+          add(appointmentCopy.id); call();
+        } else if (phase === 'expired') {
+          add(appointmentCopy.expired, 'appointment-join-state'); add(appointmentCopy.late); call();
+        } else {
+          if (phase === 'early') {
+            add(appointmentCopy.openAt + ' ' + openingTime(result), 'appointment-join-state');
+            countdown = node('p', '', 'appointment-countdown'); countdown.setAttribute('role', 'timer');
+            countdown.setAttribute('aria-live', 'off'); panel.append(countdown);
+            add(appointmentCopy.early);
+          } else {
+            add(appointmentCopy.opening, 'appointment-join-state'); add(appointmentCopy.wait);
+            if (Date.now() >= start) add(appointmentCopy.late);
+          }
+          add(appointmentCopy.auto); add(appointmentCopy.id);
+          const check = node('button', appointmentCopy.check, 'schedule-button secondary appointment-check');
+          check.type = 'button'; check.addEventListener('click', async () => {
+            check.disabled = true; check.textContent = appointmentCopy.checking;
+            try { await refresh(); } finally { check.disabled = false; check.textContent = appointmentCopy.check; }
+          }); panel.append(check); call();
+        }
+      }
+      if (countdown) { const text = appointmentCopy.opensIn + ' ' + countdownText(start - joinEarly - Date.now()); if (countdown.textContent !== text) countdown.textContent = text; }
+    }
+    function updateDetails(result) {
+      const details = document.getElementById('appointment-details'); details.hidden = false;
+      const key = JSON.stringify([result.startTime, result.timeZone, result.confirmed, result.state, result.serviceCompleted, result.rescheduleUrl, result.cancelUrl]);
+      if (key !== detailsKey) {
+        detailsKey = key; panelKey = ''; countdown = null;
+        const summary = node('p', result.startTime ? format(result.startTime, result.timeZone) + ' (' + result.timeZone + ')' : copy.pending, 'schedule-summary');
+        panel = node('div', '', 'appointment-join-panel'); panel.hidden = true;
+        details.replaceChildren(summary, panel);
+        if (result.confirmed) for (const [name, url] of [['Reschedule', result.rescheduleUrl], ['Cancel appointment', result.cancelUrl]]) if (url) {
+          const link = node('a', name, 'schedule-button secondary'); link.href = url; details.append(link);
+        }
+      }
+      renderJoinPanel(result);
+    }
+    function refreshDelay(result) {
+      const start = Date.parse(result?.startTime), now = Date.now(), opening = start - joinEarly;
+      if (!result?.confirmed && !['canceled', 'draft'].includes(result?.state)) return 10000;
+      if (!result?.confirmed || result.serviceCompleted || !Number.isFinite(start)) return 60000;
+      // Refresh just as the 15-minute window opens, then every 15 seconds while waiting near the appointment.
+      if (now < opening) return Math.max(1000, Math.min(60000, opening - now));
+      return now <= start + 10 * 60_000 && !safeSessionLink(result.joinUrl) ? 15000 : 60000;
+    }
     async function refresh() {
       if (refreshing || paymentBusy || uploadBusy) return;
       refreshing = true;
       try {
         const result = await request('/status', auth);
-        const details = document.getElementById('appointment-details'); details.hidden = false;
-        details.replaceChildren(node('p', result.startTime ? format(result.startTime, result.timeZone) + ' (' + result.timeZone + ')' : copy.pending, 'schedule-summary'));
+        latest = result; nextRefreshAt = Date.now() + refreshDelay(result);
+        updateDetails(result);
         document.getElementById('appointment-title').textContent = result.serviceCompleted ? 'Notarization completed' : result.confirmed ? copy.confirmed : result.state === 'canceled' ? 'Appointment canceled' : copy.pending;
         status.textContent = result.confirmed ? '' : result.state === 'canceled' ? 'Contact SafeNotarize about any unused prepayment.' : copy.pending;
-        if (!result.confirmed) { if (!['canceled', 'draft'].includes(result.state) && attempts++ < 12) setTimeout(refresh, 10000); return; }
-        const draft = read(draftKey); if (draft?.id === id) sessionStorage.removeItem(draftKey);
-        if (!result.serviceCompleted) details.append(node('p', copy.instructions));
-        const sessionLink = safeSessionLink(result.joinUrl);
-        if (sessionLink && !result.serviceCompleted) {
-          const join = node('a', copy.join, 'schedule-button'); join.href = sessionLink;
-          join.rel = 'noopener noreferrer'; join.referrerPolicy = 'no-referrer'; details.append(join);
-        } else if (!result.serviceCompleted) {
-          const late = Number.isFinite(Date.parse(result.startTime)) && Date.now() >= Date.parse(result.startTime);
-          details.append(node('p', late ? copy.joinLate : copy.joinWaiting, 'schedule-note'));
-          if (late) { const call = node('a', copy.call, 'schedule-button'); call.href = 'tel:+14074942083'; details.append(call); }
+        if (!result.confirmed) {
+          document.getElementById('appointment-payment').hidden = true;
+          document.getElementById('appointment-documents').hidden = true; contentKey = '';
+          if (['canceled', 'draft'].includes(result.state) || attempts++ >= 12) nextRefreshAt = Date.now() + 60000;
+          return;
         }
-        for (const [name, url] of [['Reschedule', result.rescheduleUrl], ['Cancel appointment', result.cancelUrl]]) if (url) { const link = node('a', name, 'schedule-button secondary'); link.href = url; details.append(link); }
+        const draft = read(draftKey); if (draft?.id === id) sessionStorage.removeItem(draftKey);
+        // Poll the join state even while a customer has selected files. Do not replace the interactive fields.
+        const choosingFile = [...document.querySelectorAll('#appointment-documents input[type="file"]')].some(input => input.files?.length);
+        if (choosingFile || document.activeElement?.closest?.('#appointment-payment, #appointment-documents')) return;
+        const nextContentKey = JSON.stringify([result.totalCents, result.paidCents, result.refundedCents, result.balanceCents, result.canPay, result.paymentState, result.paymentChoice, result.documentStatus, result.documentCount, result.serviceCompleted, result.canDownload]);
+        if (nextContentKey === contentKey) return;
         const payment = document.getElementById('appointment-payment'); payment.hidden = false;
         payment.replaceChildren(node('h2', 'Payment'), node('p', `Total: ${money(result.totalCents)} · Received: ${money(result.paidCents - result.refundedCents)} · Balance: ${money(result.balanceCents)}`), node('p', copy.quote, 'schedule-note'));
         if (result.paymentState === 'invoice_pending' && result.balanceCents > 0)
@@ -364,7 +493,7 @@
             button.disabled = choice === 'pay_now' && !result.canPay;
             button.addEventListener('click', async () => { button.disabled = true; paymentBusy = true; try { const response = await request('/payment', { ...auth, choice });
               if (response.checkoutUrl) { const url = new URL(response.checkoutUrl); if (!['https://checkout.stripe.com', 'https://invoice.stripe.com'].includes(url.origin) || url.username || url.password) throw Error('unsafe_checkout'); location.assign(url.href); }
-              else { status.textContent = copy.payLater; paymentBusy = false; refresh(); }
+              else { status.textContent = copy.payLater; button.disabled = false; button.blur?.(); paymentBusy = false; contentKey = ''; refresh(); }
             } catch { status.textContent = 'Your appointment is still confirmed. Payment was not completed. You can pay later.'; button.disabled = false; }
             finally { paymentBusy = false; } }); payment.append(button);
           }
@@ -377,7 +506,7 @@
           const button = node('button', copy.upload, 'schedule-button secondary');
           button.addEventListener('click', async () => { button.disabled = true; uploadBusy = true; try { for (const selected of file.files) {
             if (selected.size > 5000000) throw Error('unsupported_document'); const form = new FormData(); form.append('id', id); form.append('access', access); form.append('file', selected); await request('/documents', form);
-          } uploadBusy = false; refresh(); } catch { status.textContent = copy.error; button.disabled = false; }
+          } file.value = ''; button.disabled = false; button.blur?.(); uploadBusy = false; contentKey = ''; refresh(); } catch { status.textContent = copy.error; button.disabled = false; }
           finally { uploadBusy = false; } }); docs.append(file, button);
         }
         if (result.canDownload) {
@@ -388,13 +517,19 @@
             } catch { status.textContent = copy.error; } finally { button.disabled = false; }
           }); docs.append(button); }
         }
-      } catch { status.textContent = copy.error; }
+        contentKey = nextContentKey;
+      } catch { status.textContent = appointmentCopy.unavailable; nextRefreshAt = Date.now() + 15000; }
       finally { refreshing = false; }
     }
+    function tick() {
+      if (document.visibilityState !== 'visible') return;
+      if (latest) renderJoinPanel(latest);
+      if (Date.now() >= nextRefreshAt) refresh();
+    }
     refresh();
-    setInterval(() => {
-      const choosingFile = [...document.querySelectorAll('#appointment-documents input[type="file"]')].some(input => input.files.length > 0);
-      if (document.visibilityState === 'visible' && !choosingFile) refresh();
-    }, 60000);
+    setInterval(tick, 1000);
+    document.addEventListener?.('visibilitychange', () => { if (document.visibilityState === 'visible') { nextRefreshAt = 0; tick(); } });
+    window.addEventListener?.('focus', () => { nextRefreshAt = 0; tick(); });
   }
 })();
+
