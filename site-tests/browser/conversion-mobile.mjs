@@ -266,14 +266,14 @@ try{
   await page.clock.fastForward(3*3600000);
   await page.getByText('The joining window has ended',{exact:true}).waitFor();
   assert.equal(await join.count(),0);
-  assert.equal(await page.getByRole('link',{name:'Reschedule appointment'}).getAttribute('href'),fixture.rescheduleUrl);
+  assert.match(await page.getByRole('link',{name:'Request a new time'}).getAttribute('href'),/^mailto:info@safenotarize.com/);
   await checkLayout();await page.screenshot({path:out+'/appointment-expired-'+viewport.width+'.png',fullPage:false});
   fixture.serviceCompleted=true;fixture.canDownload=true;fixture.balanceCents=0;fixture.paidCents=2500;
   await page.clock.fastForward(61000);
   const download=page.getByRole('button',{name:'Download final document'});
   await download.waitFor();
   assert.equal(await page.locator('#appointment-documents').isVisible(),false);
-  assert.equal(await page.getByRole('link',{name:'Reschedule appointment'}).count(),0);
+  assert.equal(await page.getByRole('link',{name:'Request a new time'}).count(),0);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   const event=page.waitForEvent('download');await download.click();assert.equal((await event).suggestedFilename(),'final.pdf');
   await page.screenshot({path:out+'/appointment-completed-'+viewport.width+'.png',fullPage:false});
