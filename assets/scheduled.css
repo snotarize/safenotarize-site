@@ -47,3 +47,28 @@ body:has(.schedule-shell){margin:0;background:#f5f8fa;color:#15314c;font:16px/1.
 .appointment-join-panel.is-ready .appointment-join-help{display:block}
 .appointment-join-panel a:focus-visible,.appointment-join-panel button:focus-visible{outline:3px solid #236da5;outline-offset:3px}
 @media(max-width:520px){.appointment-join-panel{padding:14px;margin:12px 0}.appointment-join-panel .appointment-check{min-height:44px}.appointment-join-panel .appointment-join-cta{width:100%}.appointment-join-panel .appointment-join-note{font-size:14px}}
+
+/* Appointment management: one clear next action, then compact payment and document cards. */
+.appointment-management.schedule-shell{max-width:690px;padding:24px;box-sizing:border-box;box-shadow:0 6px 24px #00274d08}
+.appointment-management h1{font-size:clamp(24px,5.5vw,32px);margin:0 0 14px;letter-spacing:-.025em}
+.appointment-management #schedule-status:empty,.appointment-management [role=status]:empty{display:none}
+.appointment-management #schedule-status:not(:empty){padding:10px 12px;border-radius:8px;background:#f1f7fc;font-size:14px}
+.appointment-management section{margin:14px 0}
+.appointment-management .schedule-summary{font-size:15px;font-weight:600;padding:12px 14px;margin:0 0 12px;border-radius:5px;line-height:1.5}
+.appointment-management .appointment-join-panel{margin:0;padding:15px}
+.appointment-management .appointment-join-panel h2,.appointment-management .appointment-section h2{font-size:19px;line-height:1.3;margin:0 0 8px;color:#00274d;letter-spacing:-.012em}
+.appointment-management .appointment-join-panel p,.appointment-management .appointment-section p{margin:5px 0 9px;line-height:1.45}
+.appointment-management .appointment-window{font-size:13px;color:#455b70;background:#edf4f8;border-radius:6px;padding:8px 10px;margin-top:10px!important}
+.appointment-management .appointment-reschedule{display:block;text-align:center;margin:9px 0 3px;min-height:44px;box-sizing:border-box}
+.appointment-management .appointment-cancel{display:inline-block;font-size:13px;margin:10px 0 0;color:#455b70}
+.appointment-management .appointment-section{border:1px solid #dce4ea;border-radius:12px;padding:15px}
+.appointment-management .appointment-delivery.is-ready{border-color:#a3d4be;background:#f2faf5}
+.appointment-management .appointment-download{display:block;width:100%;box-sizing:border-box;text-align:center;margin:8px 0 0;overflow-wrap:anywhere}
+.appointment-management .appointment-amounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.appointment-management .appointment-amounts>div{background:#f2f6f9;border-radius:7px;padding:9px 8px;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.appointment-management .appointment-amounts span{font-size:12px;color:#455b70}
+.appointment-management .appointment-amounts strong{font-size:17px;color:#00274d;font-variant-numeric:tabular-nums}
+.appointment-management input[type=file]{box-sizing:border-box;width:100%;max-width:100%;font-size:14px;border:1px solid #cbd5df;border-radius:7px;padding:8px}
+.appointment-management .appointment-support{font-size:13px;margin:12px 0 0}
+.appointment-management a:focus-visible,.appointment-management button:focus-visible{outline:3px solid #236da5;outline-offset:3px}
+@media(max-width:520px){body.sn-customer-page>main.appointment-management{margin:12px auto;width:calc(100% - 20px);padding:15px;border-radius:12px}.appointment-management .appointment-section,.appointment-management .appointment-join-panel{padding:12px}.appointment-management h1{margin-bottom:12px}.appointment-management .appointment-amounts strong{font-size:16px}.appointment-management .schedule-button{font-size:14px;padding:11px 13px}.appointment-management .appointment-join-help{margin:4px 0}.appointment-management .appointment-join-panel .appointment-check{margin:5px 8px 4px 0}}
