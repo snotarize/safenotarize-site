@@ -215,7 +215,55 @@ try{
   }
   await context.close();
  }
+
+ // Exercise the private appointment using synthetic data and a fixed clock. No live appointment or payment is created.
+ for(const viewport of [{width:320,height:568},{width:390,height:700},{width:1440,height:900}]){
+  const context=await browser.newContext({viewport,serviceWorkers:'block'});
+  const endpoint='https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/scheduled/v1';
+  const booking='11111111-1111-4111-8111-111111111111';
+  const fixture={id:booking,state:'confirmed',confirmed:true,startTime:'2026-12-29T14:00:00Z',timeZone:'America/New_York',totalCents:2500,paidCents:0,refundedCents:0,balanceCents:2500,canPay:true,documentStatus:'received',documentCount:1,sessionPrepared:false,serviceCompleted:false};
+  const headers={'access-control-allow-origin':origin,'access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'content-type'};
+  await context.route('**/*',async route=>{
+   const request=route.request(),url=request.url();
+   if(url.startsWith(origin))return route.continue();
+   if(url===endpoint+'/config.js')return route.fulfill({contentType:'application/javascript',body:'window.SN_SCHEDULED='+JSON.stringify({enabled:true,endpoint})});
+   if(url.startsWith(endpoint+'/')&&request.method()==='OPTIONS')return route.fulfill({status:204,headers});
+   if(url===endpoint+'/status')return route.fulfill({json:fixture,headers});
+   return route.abort();
+  });
+  const page=await context.newPage();
+  await page.clock.install({time:new Date('2026-12-29T13:44:55Z')});
+  await page.goto(origin+'/appointment.html?booking='+booking+'#resume=v1.primary.synthetic');
+  await page.locator('.appointment-countdown').waitFor();
+  assert.match(await page.locator('.appointment-join-state').innerText(),/8:45 AM/);
+  assert.equal(await page.locator('.appointment-join-cta').count(),0);
+  const checkLayout=async()=>{
+   const panel=await page.locator('.appointment-join-panel').boundingBox();
+   assert.ok(panel&&panel.x>=-1&&panel.x+panel.width<=viewport.width+1,'appointment join panel fits '+viewport.width);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'appointment page has no horizontal overflow '+viewport.width);
+  };
+  await checkLayout();
+  await page.screenshot({path:out+'/appointment-countdown-'+viewport.width+'.png',fullPage:false});
+  const file=page.locator('#appointment-documents input[type=file]');
+  await file.setInputFiles({name:'synthetic.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4 synthetic')});
+  await page.clock.fastForward(6000);
+  await page.getByText('Your session is being prepared',{exact:true}).waitFor();
+  // Allow the status refresh at opening to settle before supplying a ready response.
+  await page.waitForTimeout(100);
+  fixture.sessionPrepared=true;fixture.joinUrl='https://app.bluenotary.us/session/synthetic';
+  await page.clock.fastForward(16000);
+  const join=page.locator('.appointment-join-cta');
+  await join.waitFor();
+  assert.equal(await join.getAttribute('href'),fixture.joinUrl);
+  assert.equal(await join.getAttribute('referrerpolicy'),'no-referrer');
+  assert.equal(await file.evaluate(n=>n.files.length),1,'file selection survived join refresh');
+  const joinRect=await join.boundingBox(),payment=await page.locator('#appointment-payment').boundingBox();
+  assert.ok(joinRect&&payment&&joinRect.height>=44&&joinRect.y+joinRect.height<payment.y,'join is the first action');
+  await checkLayout();await page.screenshot({path:out+'/appointment-ready-'+viewport.width+'.png',fullPage:false});
+  await context.close();
+ }
  console.log('CHOICE_MEASUREMENTS '+JSON.stringify(measurements));
  assert.deepEqual(problems,[]);
  console.log('Mobile choices, appointment hours, add-ons, desktop order, library and legacy handoffs passed.');
 }finally{await browser.close();await new Promise(r=>server.close(r));}
+
