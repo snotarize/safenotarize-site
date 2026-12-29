@@ -83,6 +83,25 @@
     unavailable: 'We could not check your session. Try again or call us. Your appointment has not changed.',
     days: 'd', hours: 'h', minutes: 'm', seconds: 's'
   };
+  const management = locale === 'ht' ? {
+    completed:'Notarizasyon fini', canceled:'Randevou anile', reschedule:'Chanje randevou', cancel:'Anile randevou', missed:'Ou rate randevou ou?', missedNote:'Chwazi yon lòt lè pou menm randevou a. Si sa pa mache, rele nou. Pa kreye yon lòt randevou.',
+    contactReschedule:'Rele pou chanje randevou', contactBooker:'Kontakte moun ki te pran randevou a oswa rele nou.', window:'Lyen an disponib', aim:'Eseye antre 10 minit bonè. Si ou anreta, rele nou; notè a ka pa disponib ankò.',
+    delivery:'Dokiman notarize ou', ready:'Dokiman final ou pare pou telechaje.', download:'Telechaje dokiman final la', preparing:'N ap finalize dokiman yo. Moun ki gen otorizasyon an ap resevwa yon imèl lè yo pare.', recipient:'Dokiman final yo poko disponib nan lyen sa a. Moun ki gen otorizasyon ap resevwa yon imèl lè yo pare. Rele nou si sa nesesè.', awaitingPayment:'Dokiman final la ap disponib apre peman ak verifikasyon.', downloadError:'Telechajman an pa t reyisi. Eseye ankò oswa rele nou.', checkFiles:'Tcheke dokiman yo',
+    payment:'Peman', total:'Total', received:'Resevwa', balance:'Balans', paid:'Peman resevwa', finalBalance:'Peye balans lan pou resevwa dokiman final ou.', invoice:'N ap voye fakti pou balans lan lè li pare.', refund:'Si randevou a anile, n ap verifye peman davans ki pa itilize pou ranbousman.', paymentError:'Peman an pa fini. Randevou ou pa chanje.', payLaterSaved:'Ou chwazi peye pita.',
+    documents:'Dokiman pou randevou a', receivedDocs:'Nou resevwa dokiman ou.', needsDocs:'Ajoute dokiman ou anvan randevou a.', uploadHelp:'PDF, Word, JPG oswa PNG; 5 MB pou chak fichye.', recipientBefore:'Moun ki gen otorizasyon an ap resevwa dokiman final yo lè yo pare.'
+  } : locale === 'fr' ? {
+    completed:'Notarisation terminée', canceled:'Rendez-vous annulé', reschedule:'Reporter le rendez-vous', cancel:'Annuler le rendez-vous', missed:'Vous avez manqué votre rendez-vous ?', missedNote:'Choisissez une autre heure pour le même rendez-vous. Si le lien ne fonctionne pas, appelez-nous. Ne créez pas une nouvelle réservation.',
+    contactReschedule:'Appeler pour reporter', contactBooker:'Contactez la personne qui a réservé ou appelez-nous.', window:'Période de connexion', aim:'Connectez-vous 10 minutes à l’avance. En cas de retard, appelez-nous : le notaire pourrait ne plus être disponible.',
+    delivery:'Vos documents notariés', ready:'Vos documents finaux sont prêts à télécharger.', download:'Télécharger le document final', preparing:'Nous finalisons vos documents. Le destinataire autorisé recevra un courriel lorsqu’ils seront prêts.', recipient:'Les documents finaux ne sont pas encore disponibles via ce lien. Les destinataires autorisés recevront un courriel dès qu’ils seront prêts. Contactez-nous si nécessaire.', awaitingPayment:'Le document final sera disponible après paiement et vérification.', downloadError:'Le téléchargement a échoué. Réessayez ou appelez-nous.', checkFiles:'Vérifier les documents',
+    payment:'Paiement', total:'Total', received:'Reçu', balance:'Solde', paid:'Paiement reçu', finalBalance:'Réglez le solde pour recevoir vos documents finaux.', invoice:'La facture du solde sera envoyée dès qu’elle sera prête.', refund:'En cas d’annulation, les avances non utilisées sont examinées en vue d’un remboursement.', paymentError:'Le paiement n’a pas abouti. Votre rendez-vous reste inchangé.', payLaterSaved:'Vous avez choisi de payer plus tard.',
+    documents:'Documents du rendez-vous', receivedDocs:'Vos documents ont été reçus.', needsDocs:'Ajoutez vos documents avant le rendez-vous.', uploadHelp:'PDF, Word, JPG ou PNG ; 5 Mo par fichier.', recipientBefore:'Le destinataire autorisé recevra les documents finaux dès qu’ils seront prêts.'
+  } : {
+    completed:'Notarization completed', canceled:'Appointment canceled', reschedule:'Reschedule appointment', cancel:'Cancel appointment', missed:'Missed your appointment?', missedNote:'Choose a new time for this booking. If the scheduling link does not allow changes, call us. Please do not create a second booking.',
+    contactReschedule:'Call to reschedule', contactBooker:'Contact the person who booked or call us.', window:'Joining window', aim:'Please join 10 minutes early. If you are running late, call us; the notary may no longer be available.',
+    delivery:'Your notarized documents', ready:'Your final documents are ready to download.', download:'Download final document', preparing:'Your final documents are being prepared. We will email the authorized recipient when they are ready.', recipient:'The final documents are not available through this link yet. Authorized recipients will receive an email when they are ready. If you expected access, contact us.', awaitingPayment:'Your final documents will be available after payment and verification.', downloadError:'The download could not be completed. Please try again or call us.', checkFiles:'Check for documents',
+    payment:'Payment', total:'Total', received:'Received', balance:'Balance due', paid:'Payment received', finalBalance:'Pay the remaining balance to receive your final documents.', invoice:'We will send the invoice for the remaining balance when it is ready.', refund:'Unused prepayments are reviewed for refund if the appointment is canceled. No new cancellation fee applies.', paymentError:'Payment was not completed. Your appointment has not changed.', payLaterSaved:'You chose to pay later.',
+    documents:'Documents for your appointment', receivedDocs:'Your document has been received.', needsDocs:'Upload your documents before your appointment.', uploadHelp:'PDF, Word, JPG or PNG; up to 5 MB per file.', recipientBefore:'The authorized recipient will receive the final documents when they are ready.'
+  };
   const draftKey = 'sn_scheduled_v1_draft', accessKey = id => 'sn_scheduled_access_' + id;
   const isBooking = /^\/book(?:-ht)?(?:\.html)?$/.test(location.pathname);
   const active = isBooking && params.get('flow') === 'scheduled_v1';
@@ -375,10 +394,11 @@
     // The server alone authorizes the join URL. Local time is used only for the visible countdown and polling.
     const joinEarly = 15 * 60_000, joinDuration = 2 * 60 * 60_000;
     let attempts = 0, refreshing = false, paymentBusy = false, uploadBusy = false;
-    let latest = null, panel = null, countdown = null, panelKey = '', detailsKey = '', contentKey = '', nextRefreshAt = 0;
-    function openingTime(result) {
+    let latest = null, panel = null, countdown = null, panelKey = '', detailsKey = '', contentKey = '', deliveryKey = '', nextRefreshAt = 0;
+    const mayManage = ['booker', 'primary'].includes(role), recipientOnly = /^d\d+$/.test(role || '');
+    function openingTime(result, offset = -joinEarly) {
       const options = { timeZone: validZone(result.timeZone), hour: 'numeric', minute: '2-digit', timeZoneName: 'short' };
-      return new Intl.DateTimeFormat(locale === 'fr' ? 'fr-CA' : 'en-US', options).format(new Date(Date.parse(result.startTime) - joinEarly));
+      return new Intl.DateTimeFormat(locale === 'fr' ? 'fr-CA' : 'en-US', options).format(new Date(Date.parse(result.startTime) + offset));
     }
     function countdownText(ms) {
       const total = Math.max(0, Math.ceil(ms / 1000));
@@ -389,19 +409,35 @@
     function joinState(result) {
       const start = Date.parse(result.startTime), now = Date.now(), link = safeSessionLink(result.joinUrl);
       if (!result.confirmed || result.serviceCompleted) return { phase: 'none' };
-      if (link) return { phase: 'ready', link };
-      // A booker can be the primary signer or a contact for someone else. Never claim the latter can join.
-      if (role === 'booker') return { phase: 'booker' };
-      if (role !== 'primary' && !/^s\d+$/.test(role || '')) return { phase: 'booker' };
-      if (!Number.isFinite(start)) return { phase: 'waiting' };
-      if (now < start - joinEarly) return { phase: 'early' };
+      const signer = result.canJoinAsSigner === true || (result.canJoinAsSigner == null && (role === 'primary' || /^s\d+$/.test(role || '') || !!link));
+      if (recipientOnly) return { phase: 'none' };
+      if (!Number.isFinite(start)) return { phase: signer ? 'waiting' : 'booker' };
       if (now > start + joinDuration) return { phase: 'expired' };
+      if (!signer) return { phase: 'booker' };
+      if (now < start - joinEarly) return { phase: 'early' };
+      if (link) return { phase: 'ready', link };
       return { phase: 'waiting' };
+    }
+    function safeCalendarLink(value) {
+      try {
+        const url = new URL(value);
+        return url.protocol === 'https:' && url.hostname === 'calendly.com' && !url.username && !url.password && !url.port ? url.href : null;
+      } catch { return null; }
+    }
+    function appointmentLink(label, url, className) {
+      const link = node('a', label, className);
+      link.href = url; link.rel = 'noopener noreferrer'; link.referrerPolicy = 'no-referrer';
+      return link;
+    }
+    function rescheduleAction(result, primary = false) {
+      const url = mayManage && safeCalendarLink(result.rescheduleUrl);
+      return appointmentLink(url ? management.reschedule : management.contactReschedule, url || 'tel:+14074942083',
+        'schedule-button appointment-reschedule' + (primary ? '' : ' secondary'));
     }
     function renderJoinPanel(result) {
       if (!panel) return;
       const { phase, link } = joinState(result), start = Date.parse(result.startTime);
-      const key = JSON.stringify([phase, link || '', result.startTime, result.timeZone, phase === 'waiting' && Date.now() >= start]);
+      const key = JSON.stringify([phase, link || '', result.startTime, result.timeZone, phase === 'waiting' && Date.now() >= start, result.rescheduleUrl]);
       if (panelKey !== key) {
         panelKey = key; countdown = null; panel.hidden = phase === 'none';
         panel.className = 'appointment-join-panel' + (phase === 'ready' ? ' is-ready' : '');
@@ -412,20 +448,23 @@
         const add = (text, className = 'appointment-join-note') => panel.append(node('p', text, className));
         const call = () => { const a = node('a', appointmentCopy.help, 'appointment-join-help'); a.href = 'tel:+14074942083'; panel.append(a); };
         if (phase === 'booker') {
-          add(appointmentCopy.bookerNote); add(appointmentCopy.bookerSelf); add(appointmentCopy.bookerActions); call();
+          add(appointmentCopy.bookerNote); add(appointmentCopy.bookerActions); call();
         } else if (phase === 'ready') {
           add(appointmentCopy.ready, 'appointment-join-state');
           const join = node('a', copy.join, 'schedule-button appointment-join-cta');
           join.href = link; join.rel = 'noopener noreferrer'; join.referrerPolicy = 'no-referrer'; panel.append(join);
           add(appointmentCopy.id); call();
         } else if (phase === 'expired') {
-          add(appointmentCopy.expired, 'appointment-join-state'); add(appointmentCopy.late); call();
+          add(appointmentCopy.expired, 'appointment-join-state');
+          add(mayManage ? management.missedNote : management.contactBooker);
+          if (Number.isFinite(start)) add(management.window + ': ' + openingTime(result) + ' – ' + openingTime(result, joinDuration), 'appointment-window');
+          panel.append(rescheduleAction(result, true)); if (mayManage && safeCalendarLink(result.rescheduleUrl)) call();
         } else {
           if (phase === 'early') {
             add(appointmentCopy.openAt + ' ' + openingTime(result), 'appointment-join-state');
             countdown = node('p', '', 'appointment-countdown'); countdown.setAttribute('role', 'timer');
             countdown.setAttribute('aria-live', 'off'); panel.append(countdown);
-            add(appointmentCopy.early);
+            add(management.aim);
           } else {
             add(appointmentCopy.opening, 'appointment-join-state'); add(appointmentCopy.wait);
             if (Date.now() >= start) add(appointmentCopy.late);
@@ -437,6 +476,11 @@
             try { await refresh(); } finally { check.disabled = false; check.textContent = appointmentCopy.check; }
           }); panel.append(check); call();
         }
+        if (phase !== 'expired' && Number.isFinite(start)) {
+          add(management.window + ': ' + openingTime(result) + ' – ' + openingTime(result, joinDuration), 'appointment-window');
+          if (phase === 'ready') add(management.aim);
+        }
+        if (phase !== 'expired' && mayManage) panel.append(rescheduleAction(result));
       }
       if (countdown) { const text = appointmentCopy.opensIn + ' ' + countdownText(start - joinEarly - Date.now()); if (countdown.textContent !== text) countdown.textContent = text; }
     }
@@ -445,12 +489,11 @@
       const key = JSON.stringify([result.startTime, result.timeZone, result.confirmed, result.state, result.serviceCompleted, result.rescheduleUrl, result.cancelUrl]);
       if (key !== detailsKey) {
         detailsKey = key; panelKey = ''; countdown = null;
-        const summary = node('p', result.startTime ? format(result.startTime, result.timeZone) + ' (' + result.timeZone + ')' : copy.pending, 'schedule-summary');
+        const summary = node('p', result.startTime ? format(result.startTime, result.timeZone) + ' · ' + new Intl.DateTimeFormat(locale === 'fr' ? 'fr-CA' : 'en-US', {timeZone:validZone(result.timeZone),timeZoneName:'short',hour:'numeric'}).formatToParts(new Date(result.startTime)).find(p=>p.type==='timeZoneName')?.value : copy.pending, 'schedule-summary');
         panel = node('div', '', 'appointment-join-panel'); panel.hidden = true;
         details.replaceChildren(summary, panel);
-        if (result.confirmed) for (const [name, url] of [['Reschedule', result.rescheduleUrl], ['Cancel appointment', result.cancelUrl]]) if (url) {
-          const link = node('a', name, 'schedule-button secondary'); link.href = url; details.append(link);
-        }
+        const cancel = safeCalendarLink(result.cancelUrl);
+        if (result.confirmed && !result.serviceCompleted && role === 'booker' && cancel) details.append(appointmentLink(management.cancel, cancel, 'appointment-cancel'));
       }
       renderJoinPanel(result);
     }
@@ -462,6 +505,50 @@
       if (now < opening) return Math.max(1000, Math.min(60000, opening - now));
       return now <= start + 10 * 60_000 && !safeSessionLink(result.joinUrl) ? 15000 : 60000;
     }
+    async function updateDelivery(result) {
+      let delivery = document.getElementById('appointment-delivery');
+      if (!delivery) { delivery = node('section'); delivery.id = 'appointment-delivery'; document.getElementById('appointment-payment').before(delivery); }
+      const visible = result.confirmed && (result.serviceCompleted || recipientOnly);
+      delivery.hidden = !visible;
+      if (!visible) { deliveryKey = ''; delivery.replaceChildren(); return; }
+      const next = JSON.stringify([result.serviceCompleted, result.canDownload, result.balanceCents, role]);
+      if (deliveryKey === next) return;
+      delivery.className = 'appointment-section appointment-delivery' + (result.canDownload ? ' is-ready' : '');
+      delivery.replaceChildren(node('h2', management.delivery));
+      if (!result.canDownload) {
+        delivery.append(node('p', !result.serviceCompleted ? management.recipientBefore : result.balanceCents > 0 ? management.awaitingPayment : management.recipient, 'schedule-note'));
+        deliveryKey = next; return;
+      }
+      try {
+        const files = (await request('/delivery/list', auth)).documents;
+        if (!Array.isArray(files) || !files.length) {
+          delivery.append(node('p', management.preparing, 'schedule-note'));
+          deliveryKey = ''; return;
+        }
+        delivery.append(node('p', management.ready, 'schedule-note'));
+        const notice = node('p', '', 'schedule-note'); notice.setAttribute('role','status');
+        for (const file of files) {
+          const button = node('button', files.length === 1 ? management.download : management.download + ' – ' + file.filename, 'schedule-button appointment-download');
+          button.type = 'button';
+          button.addEventListener('click', async () => {
+            button.disabled = true; notice.textContent = '';
+            try {
+              const blob = await request('/delivery/file', { ...auth, documentId: file.id }, { binary: true });
+              const url = URL.createObjectURL(blob), link = node('a'); link.href = url; link.download = file.filename;
+              document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+            } catch { notice.textContent = management.downloadError; }
+            finally { button.disabled = false; }
+          });
+          delivery.append(button);
+        }
+        delivery.append(notice); deliveryKey = next;
+      } catch {
+        delivery.append(node('p', management.downloadError, 'schedule-note'));
+        const retry = node('button', management.checkFiles, 'schedule-button secondary'); retry.type = 'button';
+        retry.addEventListener('click', () => { deliveryKey = ''; refresh(); }); delivery.append(retry);
+        deliveryKey = '';
+      }
+    }
     async function refresh() {
       if (refreshing || paymentBusy || uploadBusy) return;
       refreshing = true;
@@ -469,8 +556,9 @@
         const result = await request('/status', auth);
         latest = result; nextRefreshAt = Date.now() + refreshDelay(result);
         updateDetails(result);
-        document.getElementById('appointment-title').textContent = result.serviceCompleted ? 'Notarization completed' : result.confirmed ? copy.confirmed : result.state === 'canceled' ? 'Appointment canceled' : copy.pending;
+        document.getElementById('appointment-title').textContent = result.serviceCompleted ? management.completed : result.confirmed ? copy.confirmed : result.state === 'canceled' ? management.canceled : copy.pending;
         status.textContent = result.confirmed ? '' : result.state === 'canceled' ? 'Contact SafeNotarize about any unused prepayment.' : copy.pending;
+        await updateDelivery(result);
         if (!result.confirmed) {
           document.getElementById('appointment-payment').hidden = true;
           document.getElementById('appointment-documents').hidden = true; contentKey = '';
@@ -483,39 +571,36 @@
         if (choosingFile || document.activeElement?.closest?.('#appointment-payment, #appointment-documents')) return;
         const nextContentKey = JSON.stringify([result.totalCents, result.paidCents, result.refundedCents, result.balanceCents, result.canPay, result.paymentState, result.paymentChoice, result.documentStatus, result.documentCount, result.serviceCompleted, result.canDownload]);
         if (nextContentKey === contentKey) return;
-        const payment = document.getElementById('appointment-payment'); payment.hidden = false;
-        payment.replaceChildren(node('h2', 'Payment'), node('p', `Total: ${money(result.totalCents)} · Received: ${money(result.paidCents - result.refundedCents)} · Balance: ${money(result.balanceCents)}`), node('p', copy.quote, 'schedule-note'));
+        const payment = document.getElementById('appointment-payment'); payment.hidden = recipientOnly; payment.className = 'appointment-section';
+        const amounts = node('div', '', 'appointment-amounts');
+        for (const [label, value] of [[management.total,result.totalCents],[management.received,result.paidCents-result.refundedCents],[management.balance,result.balanceCents]]) {
+          const row = node('div'); row.append(node('span',label),node('strong',money(value))); amounts.append(row);
+        }
+        payment.replaceChildren(node('h2', management.payment), amounts);
+        payment.append(node('p', result.balanceCents === 0 ? management.paid : result.serviceCompleted ? management.finalBalance : copy.quote, 'schedule-note'));
         if (result.paymentState === 'invoice_pending' && result.balanceCents > 0)
-          payment.append(node('p', 'Your final price is confirmed. SafeNotarize will send an invoice for the remaining balance.', 'schedule-note'));
+          payment.append(node('p', management.invoice, 'schedule-note'));
         if (['booker', 'primary'].includes(role) && result.balanceCents > 0) {
-          for (const [choice, label] of [['pay_now', copy.pay], ['pay_later', copy.payLater]]) {
+          for (const [choice, label] of result.serviceCompleted ? [['pay_now', copy.pay]] : [['pay_now', copy.pay], ['pay_later', copy.payLater]]) {
             const button = node('button', label, 'schedule-button' + (choice === 'pay_later' ? ' secondary' : ''));
             button.disabled = choice === 'pay_now' && !result.canPay;
             button.addEventListener('click', async () => { button.disabled = true; paymentBusy = true; try { const response = await request('/payment', { ...auth, choice });
               if (response.checkoutUrl) { const url = new URL(response.checkoutUrl); if (!['https://checkout.stripe.com', 'https://invoice.stripe.com'].includes(url.origin) || url.username || url.password) throw Error('unsafe_checkout'); location.assign(url.href); }
-              else { status.textContent = copy.payLater; button.disabled = false; button.blur?.(); paymentBusy = false; contentKey = ''; refresh(); }
-            } catch { status.textContent = 'Your appointment is still confirmed. Payment was not completed. You can pay later.'; button.disabled = false; }
+              else { status.textContent = management.payLaterSaved; button.disabled = false; button.blur?.(); paymentBusy = false; contentKey = ''; refresh(); }
+            } catch { status.textContent = management.paymentError; button.disabled = false; }
             finally { paymentBusy = false; } }); payment.append(button);
           }
-          payment.append(node('p', 'Unused prepayments are reviewed for refund if the appointment is canceled. No new cancellation fee applies.', 'schedule-note'));
+          if (!result.serviceCompleted) payment.append(node('p', management.refund, 'schedule-note'));
         }
-        const docs = document.getElementById('appointment-documents'); docs.hidden = false; docs.replaceChildren(node('h2', 'Documents'));
-        docs.append(node('p', result.documentStatus === 'received' ? 'Your document has been received.' : 'Your document is still needed. Upload it before your appointment.'));
+        const docs = document.getElementById('appointment-documents'); docs.hidden = result.serviceCompleted || recipientOnly; docs.className = 'appointment-section'; docs.replaceChildren(node('h2', management.documents));
+        docs.append(node('p', result.documentStatus === 'received' ? management.receivedDocs : management.needsDocs));
         if (['booker', 'primary'].includes(role) && !result.serviceCompleted) {
           const file = node('input'); file.type = 'file'; file.multiple = true; file.accept = '.pdf,.doc,.docx,.jpg,.jpeg,.png'; file.setAttribute('aria-label', copy.upload);
           const button = node('button', copy.upload, 'schedule-button secondary');
           button.addEventListener('click', async () => { button.disabled = true; uploadBusy = true; try { for (const selected of file.files) {
             if (selected.size > 5000000) throw Error('unsupported_document'); const form = new FormData(); form.append('id', id); form.append('access', access); form.append('file', selected); await request('/documents', form);
           } file.value = ''; button.disabled = false; button.blur?.(); uploadBusy = false; contentKey = ''; refresh(); } catch { status.textContent = copy.error; button.disabled = false; }
-          finally { uploadBusy = false; } }); docs.append(file, button);
-        }
-        if (result.canDownload) {
-          const files = (await request('/delivery/list', auth)).documents;
-          for (const file of files) { const button = node('button', 'Download ' + file.filename, 'schedule-button'); button.addEventListener('click', async () => {
-            button.disabled = true; try { const blob = await request('/delivery/file', { ...auth, documentId: file.id }, { binary: true });
-              const url = URL.createObjectURL(blob), link = node('a'); link.href = url; link.download = file.filename; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
-            } catch { status.textContent = copy.error; } finally { button.disabled = false; }
-          }); docs.append(button); }
+          finally { uploadBusy = false; } }); docs.append(file, node('p',management.uploadHelp,'schedule-note'), button);
         }
         contentKey = nextContentKey;
       } catch { status.textContent = appointmentCopy.unavailable; nextRefreshAt = Date.now() + 15000; }
