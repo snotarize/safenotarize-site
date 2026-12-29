@@ -31,3 +31,19 @@ body:has(.schedule-shell){margin:0;background:#f5f8fa;color:#15314c;font:16px/1.
 .schedule-shell section{margin:20px 0}.schedule-shell button{min-height:44px}
 .schedule-shell [hidden],.schedule-upload[hidden]{display:none!important}
 @media(max-width:520px){.schedule-shell{margin:8px;padding:18px;border-radius:12px}.schedule-header{padding:16px}.schedule-picker-fields{display:block}.schedule-picker-fields label{display:block;margin:12px 0}.schedule-slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Signer appointment: keep the next action above payment and document controls. */
+.appointment-join-panel{box-sizing:border-box;border:1px solid #c9dce7;border-radius:14px;background:linear-gradient(180deg,#f2f7fb 0%,#fff 100%);padding:18px;margin:16px 0;color:#15314c}
+.appointment-join-panel.is-ready{border-color:#8ac8af;background:linear-gradient(180deg,#f0faf5 0%,#fff 100%)}
+.appointment-join-panel h2{font-size:clamp(19px,4vw,23px);line-height:1.3;margin:0 0 9px;color:#00274d}
+.appointment-join-panel p{margin:7px 0;line-height:1.5}
+.appointment-join-panel .appointment-join-state{font-weight:700;color:#00274d}
+.appointment-join-note{font-size:14px;color:#36536a}
+.appointment-countdown{font-size:clamp(21px,5vw,28px);font-variant-numeric:tabular-nums;font-weight:750;color:#00274d}
+.appointment-join-panel .appointment-join-cta{display:block;margin:12px 0 10px;text-align:center;padding:14px 16px;min-height:44px;box-sizing:border-box;background:#087f5b;border-color:#087f5b;color:white!important}
+.appointment-join-panel .appointment-check{margin:10px 12px 4px 0}
+.appointment-join-help{display:inline-block;font-size:14px;line-height:1.5;margin:7px 0;overflow-wrap:anywhere}
+.appointment-join-panel.is-ready .appointment-join-help{display:block}
+.appointment-join-panel a:focus-visible,.appointment-join-panel button:focus-visible{outline:3px solid #236da5;outline-offset:3px}
+@media(max-width:520px){.appointment-join-panel{padding:14px;margin:12px 0}.appointment-join-panel .appointment-check{min-height:44px}.appointment-join-panel .appointment-join-cta{width:100%}.appointment-join-panel .appointment-join-note{font-size:14px}}
