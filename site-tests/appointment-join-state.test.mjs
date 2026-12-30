@@ -90,9 +90,9 @@ test('English, French and Creole signers see localized countdowns',async()=>{
     assert.ok(get(p.panel(),'appointment-countdown').textContent.includes(phrase));
   }
 });
-test('payment remains optional and selecting pay later does not disable the button permanently',async()=>{
+test('advance payment remains optional and selecting pay at appointment does not disable the button permanently',async()=>{
   const p=await fixture({now:start-600000});
-  const button=descendants(p.el('appointment-payment')).find(x=>x.textContent==='Pay later');
+  const button=descendants(p.el('appointment-payment')).find(x=>x.textContent==='Pay at appointment');
   assert.ok(button);await button.listeners.get('click')();
   assert.equal(p.paymentRequests,1);
   assert.equal(button.disabled,false);
@@ -120,7 +120,7 @@ test('document delivery is separate, role-authorized, and does not show uploads,
   assert.equal(q.deliveryRequests,0);
   assert.match(allText(q.el('appointment-delivery')),/after payment and verification/);
   assert.match(allText(q.el('appointment-payment')),/Pay now/);
-  assert.doesNotMatch(allText(q.el('appointment-payment')),/Pay later/);
+  assert.doesNotMatch(allText(q.el('appointment-payment')),/Pay at appointment/);
   assert.equal(q.el('appointment-documents').hidden,true);
 });
 test('separate booker and additional signer see only permitted session actions',async()=>{

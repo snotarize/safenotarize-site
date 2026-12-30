@@ -48,7 +48,7 @@
     'Open the secure booking link in your confirmation email.':'Ouvrez le lien personnel dans votre e-mail de confirmation.',
     'Your final price is confirmed. SafeNotarize will send an invoice for the remaining balance.':'Votre prix final est confirmé. SafeNotarize vous enverra une facture pour le solde.',
     'Unused prepayments are reviewed for refund if the appointment is canceled. No new cancellation fee applies.':'En cas d’annulation, les avances non utilisées sont examinées en vue d’un remboursement. Aucun nouveau frais d’annulation ne s’applique.',
-    'Your appointment is still confirmed. Payment was not completed. You can pay later.':'Votre rendez-vous reste confirmé. Le paiement n’a pas abouti ; vous pouvez payer plus tard.'
+    'Your appointment is still confirmed. Payment was not completed. Please pay before or during your appointment.':'Votre rendez-vous reste confirmé. Le paiement n’a pas abouti ; veuillez payer avant ou pendant votre rendez-vous.'
   }));
   function translate(value) {
     const key = value.trim();
