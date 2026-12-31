@@ -6,13 +6,13 @@
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#00274d">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/scheduled/v1/config.js; connect-src https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/scheduled/v1/; style-src 'self'; img-src 'self' data:">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://challenges.cloudflare.com; script-src 'self' https://challenges.cloudflare.com https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/scheduled/v1/config.js; connect-src https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/scheduled/v1/; style-src 'self'; img-src 'self' data:">
   <title>Client portal | SafeNotarize</title>
   <link rel="icon" href="/assets/brand-photos/brand-logo.webp">
   <link rel="stylesheet" href="/assets/customer-header.css?v=20261215-1">
   <link rel="stylesheet" href="/assets/brand-refresh.css?v=20261218-brand-v1">
-  <link rel="stylesheet" href="/assets/scheduled-portal.css?v=20261230-1">
-  <script src="/assets/scheduled-portal.js?v=20261230-1" defer></script>
+  <link rel="stylesheet" href="/assets/scheduled-portal.css?v=20261231-email">
+  <script src="/assets/scheduled-portal.js?v=20261231-email" defer></script>
   <script src="https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/scheduled/v1/config.js" defer></script>
   <script src="/assets/scheduled.js?v=20261230-1" defer></script>
 </head>
@@ -35,26 +35,34 @@
     </div>
   </header>
   <main class="schedule-shell appointment-management">
-    <noscript>Turn on JavaScript to open your personal link, or call (407) 494-2083.</noscript>
+    <noscript>Turn on JavaScript to open your portal, or call (407) 494-2083.</noscript>
     <section class="entry" id="portal-entry" hidden>
       <div class="entry-content">
         <div class="overline"><i class="mark lock" aria-hidden="true"></i><span data-copy="portal">Client portal</span></div>
-        <h1 data-copy="open">Open your appointment</h1>
-        <p data-copy="intro">Tap the personal link in your SafeNotarize email, or paste it here. No account needed.</p>
-        <label for="portal-link" data-copy="yourLink">Your personal link</label>
-        <input id="portal-link" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="1400" placeholder="https://…" aria-describedby="portal-error">
+        <h1 id="entry-heading" tabindex="-1">Open your session</h1>
+        <p id="entry-intro">Enter the email you used for your session. We’ll send you a private link. No password needed.</p>
+        <form id="portal-form" novalidate method="post">
+          <label for="portal-email" data-copy="yourEmail">Email address</label>
+          <input id="portal-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="254" placeholder="you@example.com" required aria-describedby="portal-error">
+          <div id="portal-check"></div>
+          <button type="submit" id="portal-open" class="schedule-button">Email me a link</button>
+        </form>
         <p id="portal-error" role="alert"></p>
-        <button type="button" id="portal-open" class="schedule-button" data-copy="access">Open client portal</button>
-        <details class="entry-help"><summary data-copy="lost">Can’t find your link?</summary>
-          <p data-copy="help">Search your inbox and spam folder for SafeNotarize. If you still need help, contact us with the email you used to book.</p>
+        <div id="portal-sent" hidden>
+          <p id="portal-inbox" role="status"></p>
+          <button type="button" id="portal-resend" class="schedule-button secondary">Resend email</button>
+          <button type="button" id="portal-change" data-copy="change">Use another email</button>
+        </div>
+        <details class="entry-help" id="entry-help"><summary data-copy="lost">Didn’t get an email?</summary>
+          <p data-copy="help">Check your spam folder and make sure you used the same email as your booking. If someone booked for you, use your own signer email.</p>
           <a href="mailto:info@safenotarize.com">info@safenotarize.com</a>
         </details>
       </div>
       <aside class="entry-illustration">
         <img src="/assets/scheduled-letter.svg?v=20261230-1" alt="" width="330" height="226">
-        <h2 data-copy="accessTitle">One link for your visit</h2>
-        <p data-copy="features">Join your session, reschedule, pay your invoice and download your notarized documents.</p>
-        <p class="privacy"><i class="mark shield" aria-hidden="true"></i><span data-copy="privacy">Keep your personal link private.</span></p>
+        <h2 data-copy="accessTitle">Your session in one place</h2>
+        <p data-copy="features">Join your session, check payment and download your notarized documents.</p>
+        <p class="privacy"><i class="mark shield" aria-hidden="true"></i><span data-copy="privacy">Keep your link private.</span></p>
       </aside>
     </section>
     <div id="portal-session">

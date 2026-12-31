@@ -84,10 +84,20 @@ h2 .mark { color:var(--teal) }
 .entry-content { padding:clamp(28px,4.5vw,56px); min-width:0; align-self:center }
 .entry h1 { font-size:clamp(1.9rem, 3.2vw, 2.55rem); margin:14px 0 }
 .entry label { display:block; font-size:.9375rem; font-weight:650; margin:26px 0 7px }
-#portal-link { width:100%; min-height:50px; padding:10px 14px; border:1px solid #adc3d2; border-radius:10px; color:var(--ink) }
-#portal-link[aria-invalid=true] { border-color:#ad3434 }
+#portal-email { width:100%; min-height:50px; padding:10px 14px; border:1px solid #adc3d2; border-radius:10px; color:var(--ink) }
+#portal-email[aria-invalid=true] { border-color:#ad3434 }
 #portal-error { font-size:.9375rem; color:#a23232; margin-top:8px }
-#portal-open { width:100%; margin:14px 0 6px }
+#portal-open,#portal-resend { width:100%; margin:14px 0 6px }
+#portal-email { font:inherit; font-size:1rem; background:white }
+#portal-email::placeholder { color:#687e8d }
+#entry-heading:focus { outline:none }
+#portal-check:not(:empty) { margin-top:10px; display:flex; justify-content:center; min-height:1px }
+#entry-intro,#portal-error,#portal-inbox { overflow-wrap:anywhere }
+#portal-inbox { background:#edf9f4; padding:13px 15px; border:1px solid #c9ebdf; border-radius:10px; margin:18px 0; color:#125740; font-size:.94rem }
+#portal-change { display:block; color:#125171; font-weight:640; min-height:44px; margin:0 auto; font-size:.94rem }
+#portal-change:hover { text-decoration:underline }
+#portal-sent:not([hidden]) + .entry-help { border-top:1px solid var(--line); margin-top:6px }
+@media(max-width:375px) { #portal-check:not(:empty) { margin-inline:-16px } }
 summary { display:flex; align-items:center; justify-content:flex-start; color:#125171; min-height:44px; font-size:.9375rem; font-weight:620; list-style:none }
 summary::-webkit-details-marker { display:none }
 details[open]>summary::after { transform:rotate(225deg); margin-top:4px }

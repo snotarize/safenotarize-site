@@ -9,6 +9,7 @@ const id = '11111111-1111-4111-8111-111111111111';
 const token = '1999999999.'+'b'.repeat(64);
 const invitation = 'https://app.onenotary.us/acts/fixture';
 const link = host+'/premium-complete.html?order='+id+'#resume='+token;
+const entry = 'https://safenotarize.com/appointment.html?service=premium';
 const active = {state:'waiting',stage:'identity',rejoin:true,fresh:true};
 function node() {
   return {hidden:true,removeAttribute(key){delete this[key]},setAttribute(k,v){this[k]=v},
@@ -61,7 +62,7 @@ test('a stale link does not open a locked, finished, unavailable or unrecognized
   for(const info of [401,{...active,stage:'locked'},{...active,stage:'unknown'},{state:'processing'},{state:'review'}]) {
     for(const suffix of ['&go=join','&go=fresh']) {
       const {navigations,get}=await render(info===401?401:{...info,joinUrl:invitation},suffix);
-      assert.deepEqual(navigations,[]);
+      assert.deepEqual(navigations,info===401?[entry]:[]);
       for(const k of ['join','restart','premium-final-pay'])assert.equal(get(k).hidden,true);
     }
   }
@@ -76,10 +77,10 @@ test('a separate order never carries an existing document, order id or access ke
   assert.deepEqual(next.seen.map(x=>x[1].action),['fresh']);
   assert.deepEqual((await render({...active,stage:'live'},'&go=fresh')).navigations,[]);
 });
-test('missing access shows help only and the public alias relays just the signed order to the private origin',async()=>{
+test('missing access opens the email form without private data and the public alias relays just the signed order to the private origin',async()=>{
   for (const url of [host+'/premium-complete.html',link.split('#')[0]+'#resume=bad']) {
     const page=await render(active,'',url);assert.equal(page.get('recover').hidden,false);
-    assert.equal(page.seen.length,0);assert.equal(page.navigations.length,0);
+    assert.equal(page.seen.length,0);assert.deepEqual(page.navigations,[entry]);
   }
   const page=await render(active,'&go=join',link.replace(host,'https://safenotarize.com'));
   assert.deepEqual(page.navigations,[link]);assert.equal(page.seen.length,0);
