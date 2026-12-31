@@ -1,0 +1,36 @@
+/* Keep choices ahead of the phone-sized photograph. */
+.hero.sn-drive {
+  display:grid; grid-template-columns:minmax(0,1.13fr) minmax(0,1fr); align-items:center;
+  gap:clamp(20px,3vw,48px); padding:clamp(20px,3vw,42px); text-align:left;
+  color:#163951; background:#fff; border:1px solid #d9e5ec; border-radius:20px;
+}
+.sn-drive .sn-drive-copy {min-width:0}
+.sn-drive h1 {font-size:clamp(30px,3.5vw,46px); line-height:1.09; margin:14px 0; letter-spacing:-.032em; color:#00274d; text-wrap:balance}
+.sn-drive .tag {color:#0f6234; background:#e6f6eb; padding:7px 12px; font-size:14px; font-weight:700; border-radius:22px}
+.sn-drive p, .sn-drive .lead {font-size:17px; line-height:1.5; color:#334e63; margin:0 0 16px}
+.sn-drive .sn-drive-actions p {font-size:15px; margin:0 0 10px}
+.sn-drive-services {display:flex; flex-wrap:wrap; gap:10px}
+.sn-drive .sn-drive-services a, .sn-drive .sn-drive-create {
+  text-align:center; display:flex; justify-content:center; gap:8px; align-items:center;
+  min-height:50px; flex:1 0 auto; font-size:16px; font-weight:700;
+  padding:12px 14px; border:1px solid #13733a; border-radius:10px; color:white; text-decoration:none; background:#13733a;
+}
+.sn-drive .sn-drive-services a:nth-child(2) {color:#00274d; border-color:#7d9cb5; background:white}
+.sn-drive .sn-drive-create {background:#edf4fb; color:#003960; border:1px solid #c9ddeb}
+.sn-drive a.sn-drive-upload {display:inline-flex; align-items:center; min-height:44px; font-size:15px; font-weight:600}
+.sn-drive a {color:#004b78; text-underline-offset:3px}
+.sn-drive a:focus-visible {outline:3px solid #2778bc; outline-offset:3px}
+.sn-drive .sn-drive-services a:hover,.sn-drive a.sn-drive-create:hover {background:#00274d; color:white}
+.sn-drive .sn-drive-pickup {padding-top:16px; margin:0; font-size:15px}
+.sn-drive .sn-brand-doc-media {margin:0 auto}
+@media(max-width:820px) {
+ .hero.sn-drive {display:block; padding:20px; border-radius:16px}
+ .sn-drive .sn-brand-doc-media {margin-top:22px}
+ .sn-drive h1 {font-size:clamp(27px,7vw,34px)}
+ .sn-drive .lead {font-size:16px}
+}
+@media(max-width:500px) {
+ .hero.sn-drive {padding:17px}
+ .sn-drive .sn-drive-services {display:grid; gap:8px}
+ .sn-drive .sn-drive-services a,.sn-drive .sn-drive-create {min-height:46px}
+}

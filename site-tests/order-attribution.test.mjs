@@ -278,3 +278,34 @@ for (const route of ['standard','premium']) {
     assert.doesNotMatch(JSON.stringify(requests[0].body),/email|phone|filename|clientName/);
   });
 }
+
+for (const engine of ['google','bing']) for (const source of ['library','own']) {
+  test(engine+' entry survives a '+source+' handoff on scheduled and instant routes', async () => {
+    const storage=new Map(),requests=[];
+    browser({path:'/documents/vehicle-use-authorization.html?secret=private',referrer:'https://www.'+engine+'.com/search?q=private',storage,requests});
+    browser({path:'/start.html',referrer:origin+'/documents/create.html',storage,requests});
+    const book=browser({path:'/book.html?document_type=vehicle-use',storage,requests,referrer:origin+'/start.html'});
+    const scheduled=await book.scheduledContext();
+    const checkout=browser({path:'/premium.html?document_type=vehicle-use&access=private',storage,requests,referrer:origin+'/start.html'});
+    await checkout.premium(premiumId,access,source);
+    const instant=requests[0].body;
+    assert.equal(instant.documentSource,source);
+    for(const item of [scheduled,instant]){
+      assert.equal(item.source,'organic_search');
+      assert.equal(item.journey.page,'/documents/vehicle-use-authorization.html');
+      assert.equal(item.journey.type,'vehicle-use');
+      assert.equal(item.journey.engine,engine);
+      assert.doesNotMatch(JSON.stringify(item),/private|access|secret|search\?/);
+    }
+  });
+}
+test('private pages and arbitrary document labels stay out of acquisition reports',async()=>{
+  const storage=new Map();
+  const unknown=await browser({path:'/appointment.html?booking=private',storage}).scheduledContext();
+  assert.equal(unknown.journey,undefined);
+  const saved=await browser({path:'/documents/library.html?document_type=private',referrer:'https://partner.example/',storage}).scheduledContext();
+  assert.equal(saved.source,'referral');
+  assert.equal(saved.journey.type,'unknown');
+  assert.equal(saved.journey.engine,'unknown');
+  assert.doesNotMatch(JSON.stringify(saved),/private|partner/);
+});
