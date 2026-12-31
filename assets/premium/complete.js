@@ -13,9 +13,9 @@
     hours: ['Phone support is available Mon–Fri 9 AM–8 PM and Sat 10 AM–5 PM Eastern.','Rele lendi rive vandredi ant 9 AM ak 8 PM oswa samdi ant 10 AM ak 5 PM, lè lès Etazini.','Par téléphone du lundi au vendredi de 9 h à 20 h et le samedi de 10 h à 17 h, heure de l’Est.'],
     email: ['Email support','Ekri nou','Nous écrire'],
     privacy: ['Privacy & terms','Vi prive ak kondisyon','Confidentialité et conditions'],
-    find: ['Open a private link','Ouvri yon lyen prive','Ouvrir un lien privé'],
-    access: ['Open your invitation email','Ouvri imèl envitasyon ou a','Ouvrez votre e-mail d’invitation'],
-    resume: ['Use the private link in your latest SafeNotarize email to see your session. If it has expired, contact us for help.','Sèvi ak lyen prive nan dènye imèl SafeNotarize la pou wè sesyon ou. Si li ekspire, kontakte nou.','Utilisez le lien privé du dernier e-mail de SafeNotarize pour voir votre séance. S’il a expiré, contactez-nous.'],
+    find: ['Email me a link','Voye lyen an pou mwen','Recevoir un lien'],
+    access: ['Open your session','Ouvri sesyon ou','Accédez à votre séance'],
+    resume: ['Enter your booking email on the next page to get a new private link.','Antre imèl ou te itilize a nan pwochen paj la pou jwenn yon nouvo lyen.','Indiquez votre adresse e-mail sur la page suivante pour recevoir un nouveau lien privé.'],
     ready: ['Your session is ready','Sesyon ou a pare','Votre séance est prête'],
     readyInfo: ['Have your ID and document ready. Your session opens in a new tab.','Prepare pyès idantite ou ak dokiman ou. Sesyon an ap ouvri nan yon lòt onglet.','Préparez votre pièce d’identité et votre document. La séance s’ouvre dans un nouvel onglet.'],
     identity: ['Finish verifying your ID','Fini verifye idantite ou','Terminez la vérification d’identité'],
@@ -102,10 +102,15 @@
     heading.textContent = title;
     status.textContent = description;
   }
+  const entryUrl = 'https://safenotarize.com/appointment.html?service=premium' +
+    (language === 'en' ? '' : '&lang=' + language);
   function missing() {
     message(text.access, text.resume);
     show(recover,true);
     show(refresh,false);
+    // Only the public email form is shown for a missing or expired grant.
+    // No order, private fragment or provider URL travels to that form.
+    location.replace(entryUrl);
   }
   function portalURL(lang, grant, action) {
     const url = new URL('/premium-complete.html',host);
@@ -116,7 +121,7 @@
   }
   for (const el of document.querySelectorAll?.('[data-label]') || []) el.textContent = text[el.dataset.label];
   if (location.hash && location.pathname) history.replaceState(null, '', location.pathname + location.search);
-  if (recover) recover.href = 'https://safenotarize.com/appointment.html' + (language === 'en' ? '' : '?lang=' + language);
+  if (recover) recover.href = entryUrl;
   if (languageControl) {
     languageControl.value = language;
     languageControl.addEventListener('change', () => {
