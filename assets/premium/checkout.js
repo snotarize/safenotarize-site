@@ -284,6 +284,23 @@
     if (authorized.error || authorized.paymentIntent?.status !== 'requires_capture') throw Error('card_authorization_failed');
   }
 
+  // The browser receives only the primary signer's order-scoped return link.
+  // Reconstruct it from a fixed origin and verified fields before navigation.
+  function portalFor(session, id) {
+    if (!live || session.portalUrl === undefined) return null; // Older deployments.
+    const host = 'https://safenotarize-phase-c-premium-production.karlberryj.workers.dev';
+    const target = new URL(session.portalUrl);
+    const resume = new URLSearchParams(target.hash.slice(1)).get('resume');
+    if (target.origin !== host || target.username || target.password ||
+        target.pathname !== '/premium-complete.html' || target.searchParams.get('order') !== id ||
+        !/^\d{10}\.[a-f0-9]{64}$/.test(resume || '')) throw Error('unsafe_link');
+    const destination = new URL('/premium-complete.html',host);
+    destination.searchParams.set('order',id);
+    if (ht || params.get('lang') === 'fr') destination.searchParams.set('lang', ht ? 'ht' : 'fr');
+    destination.hash = 'resume=' + resume;
+    return destination;
+  }
+
   async function continueToNotary(event) {
     event.preventDefault();
     if (busy || !challenge) return;
@@ -328,15 +345,24 @@
       if (link.protocol !== 'https:' || link.host !== 'app.onenotary.us' || link.username || link.password) {
         throw Error('unsafe_link');
       }
+      const portal = portalFor(session, id);
       sessionStorage.setItem('sn_premium_access_' + id, access);
       form.hidden = true;
-      el('join').href = link.href;
+      if (portal) el('join').textContent = ht ? 'Ouvri pòtay sesyon an' : 'Open session portal';
+      el('join').href = (portal || link).href;
       el('join').hidden = false;
       status.textContent = '';
       joined = true;
       window.SafeNotarizeAnalytics?.bookingStep?.('premium', 'session_ready');
-      if (live) await window.SafeNotarizeFormAnalytics?.confirmPremiumBooking(params.get('document_type'), id);
-      location.assign(link.href);
+      if (live) {
+        try { await window.SafeNotarizeFormAnalytics?.confirmPremiumBooking(params.get('document_type'), id); }
+        catch { /* An analytics outage must never strand an authorized signer. */ }
+      }
+      if (portal) {
+        // Only retire this checkout's draft once its private portal exists.
+        if (storedOrder()?.id === id) sessionStorage.removeItem(storageKey);
+        location.replace(portal.href);
+      } else location.assign(link.href);
     } catch (error) {
       const code = error.message;
       if (code === 'price_quote_expired') {
