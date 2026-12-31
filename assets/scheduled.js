@@ -386,16 +386,82 @@
 
   if (isReceipt) {
     const id = params.get('booking'), fragment = new URLSearchParams(location.hash.slice(1));
-    let access = fragment.get('resume') || read(accessKey(id));
-    if (fragment.has('resume')) { save(accessKey(id), access); history.replaceState(null, '', location.pathname + location.search); }
-    const auth = { id, access }, status = document.getElementById('schedule-status');
-    if (!/^[a-f0-9-]{36}$/.test(id || '') || typeof access !== 'string') { status.textContent = 'Open the secure booking link in your confirmation email.'; return; }
-    const role = access.length === 64 ? 'booker' : access.split('.')[1];
-    // The server alone authorizes the join URL. Local time is used only for the visible countdown and polling.
+    const portal = window.SafeNotarizePortal;
+    const status = document.getElementById('schedule-status');
+    const invalid = () => {
+      status.textContent = 'Open the secure booking link in your confirmation email.';
+      portal?.showEntry(!!id || fragment.has('resume'));
+    };
+    // A link supplied on this visit always supersedes remembered access for this booking.
+    const access = fragment.has('resume') ? fragment.get('resume') : read(accessKey(id));
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id || '') ||
+        params.getAll('booking').length !== 1 || !access || typeof access !== 'string') return invalid();
+    const role = /^[a-f0-9]{64}$/.test(access) ? 'booker' : access.split('.')[1];
+    if (!/^(booker|primary|d[01]|s[123])$/.test(role || '')) return invalid();
+    const auth = { id, access };
+    if (fragment.has('resume')) {
+      try { save(accessKey(id), access); } catch { /* Keep the personal link usable in memory. */ }
+    }
+    const mayManage = ['booker', 'primary'].includes(role), recipientOnly = /^d[01]$/.test(role);
     const joinEarly = 15 * 60_000, joinDuration = 2 * 60 * 60_000;
-    let attempts = 0, refreshing = false, paymentBusy = false, uploadBusy = false;
-    let latest = null, panel = null, countdown = null, panelKey = '', detailsKey = '', contentKey = '', deliveryKey = '', nextRefreshAt = 0;
-    const mayManage = ['booker', 'primary'].includes(role), recipientOnly = /^d\d+$/.test(role || '');
+    let attempts = 0, refreshing = false, paymentBusy = false, uploadBusy = false, revoked = false;
+    let latest = null, panel = null, countdown = null, panelKey = '', detailsKey = '', deliveryKey = '', nextRefreshAt = 0;
+    let paymentKey = '', documentKey = '', laterSaved = false, uploadNote = '';
+    const details = document.getElementById('appointment-details'), payment = document.getElementById('appointment-payment');
+    const docs = document.getElementById('appointment-documents'), refreshButton = document.getElementById('portal-refresh');
+    const t = (en, ht, fr) => (locale === 'ht' ? ht : locale === 'fr' ? fr : en);
+    const dateLocale = locale === 'fr' ? 'fr-FR' : 'en-US';
+    const text = {
+      video:t('Video session','Sesyon videyo','Séance vidéo'),
+      id:t('Have your photo ID ready. Join 10 minutes early for verification.',
+        'Prepare pyès idantite w ak foto. Antre 10 minit bonè pou verifikasyon an.',
+        'Préparez votre pièce d’identité avec photo. Connectez-vous 10 minutes à l’avance.'),
+      stay:t('Your video call opens in a new tab. Keep this tab open for payment.',
+        'Apèl videyo a ap ouvri nan yon lòt onglet. Kenbe paj sa a ouvè pou peman an.',
+        'La vidéo s’ouvre dans un autre onglet. Gardez cette page ouverte pour le paiement.'),
+      auto:t('The join button will appear here when the notary is ready.',
+        'Bouton pou antre a ap parèt isit la lè notè a pare.',
+        'Le bouton pour rejoindre la séance apparaîtra ici dès que le notaire sera prêt.'),
+      estimate:t('Estimate','Estimasyon','Estimation'),
+      invoice:t('Pay invoice','Peye fakti a','Payer la facture'),
+      pending:t('Your notary is confirming the invoice. This page updates automatically.',
+        'Notè a ap konfime fakti a. Paj la ap mete ajou poukont li.',
+        'Le notaire confirme la facture. Cette page se met à jour automatiquement.'),
+      check:t('We’re checking the balance. Refresh before trying to pay.',
+        'N ap verifye balans lan. Rafrechi paj la anvan ou eseye peye.',
+        'Vérification du solde en cours. Actualisez la page avant de payer.'),
+      mustPay:t('Please pay the balance before the notary signs or stamps your document.',
+        'Peye balans lan anvan notè a siyen oswa mete so sou dokiman an.',
+        'Réglez le solde avant la signature ou le sceau du notaire.'),
+      paid:t('Payment received','Peman resevwa','Paiement reçu'),
+      prepaid:t('Prepayment received. Your notary will confirm the final total.',
+        'Nou resevwa peman davans ou. Notè a ap konfime total la.',
+        'Avance reçue. Le notaire confirmera le montant final.'),
+      adding:t('Uploading…','N ap voye fichye yo…','Envoi en cours…'),
+      add:t('Add documents','Ajoute dokiman','Ajouter des documents'),
+      received:t('Files received','Fichye nou resevwa','Fichiers reçus'),
+      failed:t('Check the file types, sizes and number received before retrying.',
+        'Verifye kalite, gwosè ak kantite fichye nou resevwa anvan ou eseye ankò.',
+        'Vérifiez les formats, la taille et le nombre de fichiers reçus avant de réessayer.'),
+      uploaded:t('Upload complete.','Nou resevwa dokiman yo.','Envoi terminé.'),
+      canceled:t('Contact SafeNotarize about any unused prepayment.',
+        'Kontakte SafeNotarize pou nenpòt peman davans ou pa itilize.',
+        'Contactez SafeNotarize au sujet de toute avance non utilisée.'),
+      refreshing:t('Checking payment…','N ap verifye peman an…','Vérification du paiement…'),
+      retry:t('Try again','Eseye ankò','Réessayer'),
+      awaiting:t('The authorized recipient will be able to download the final PDF here after verification.',
+        'Apre verifikasyon an, moun ki gen otorizasyon an ap kapab telechaje PDF final la isit la.',
+        'Après vérification, le destinataire autorisé pourra télécharger le PDF final ici.')
+    };
+    function sectionTitle(icon, label) {
+      const h = node('h2'), mark = node('i', '', 'mark ' + icon);
+      mark.setAttribute('aria-hidden','true'); h.append(mark, node('span',label)); return h;
+    }
+    function action(label, className, handler) {
+      const button = node('button', label, className);
+      button.type = 'button'; button.addEventListener('click', handler); return button;
+    }
     function openingTime(result, offset = -joinEarly) {
       const options = { timeZone: validZone(result.timeZone), hour: 'numeric', minute: '2-digit', timeZoneName: 'short' };
       return new Intl.DateTimeFormat(locale === 'fr' ? 'fr-CA' : 'en-US', options).format(new Date(Date.parse(result.startTime) + offset));
@@ -418,10 +484,11 @@
       if (link) return { phase: 'ready', link };
       return { phase: 'waiting' };
     }
-    function safeCalendarLink(value) {
+    function safeCalendarLink(value, action = 'reschedulings') {
       try {
         const url = new URL(value);
-        return url.protocol === 'https:' && url.hostname === 'calendly.com' && !url.username && !url.password && !url.port ? url.href : null;
+        return url.protocol === 'https:' && url.hostname === 'calendly.com' && !url.username && !url.password && !url.port &&
+          url.pathname.startsWith('/' + action + '/') && /^\/[a-z]+\/[a-zA-Z0-9_-]+\/?$/.test(url.pathname) ? url.href : null;
       } catch { return null; }
     }
     function appointmentLink(label, url, className) {
@@ -433,7 +500,10 @@
       // Calendly's normal reschedule link may reject appointments after the start time.
       // A request after the start is for staff assistance with the existing booking, not a new appointment.
       const url = mayManage && Date.now() < Date.parse(result.startTime) && safeCalendarLink(result.rescheduleUrl);
-      if (url) return appointmentLink(management.reschedule, url, 'schedule-button appointment-reschedule secondary');
+      if (url) {
+        const change = appointmentLink(management.reschedule, url, 'schedule-button appointment-reschedule secondary');
+        change.target = '_blank'; return change;
+      }
       if (!mayManage) return appointmentLink(management.contactReschedule, 'tel:+14074942083', 'schedule-button appointment-reschedule' + (primary ? '' : ' secondary'));
       const mail = 'mailto:info@safenotarize.com?subject=' + encodeURIComponent(management.requestSubject) +
         '&body=' + encodeURIComponent(management.requestBody + ' ' + id + '\n\n' + management.preferred + ' ');
@@ -442,91 +512,131 @@
     function renderJoinPanel(result) {
       if (!panel) return;
       const { phase, link } = joinState(result), start = Date.parse(result.startTime);
-      const key = JSON.stringify([phase, link || '', result.startTime, result.timeZone, Date.now() >= start, result.rescheduleUrl]);
+      const key = JSON.stringify([phase, link, start, result.timeZone, Date.now() >= start, result.rescheduleUrl, result.cancelUrl]);
       if (panelKey !== key) {
         panelKey = key; countdown = null; panel.hidden = phase === 'none';
-        panel.className = 'appointment-join-panel' + (phase === 'ready' ? ' is-ready' : '');
+        panel.className = 'appointment-join-panel phase-' + phase + (phase === 'ready' ? ' is-ready' : '');
         panel.replaceChildren();
         if (phase === 'none') return;
-        const heading = phase === 'booker' ? appointmentCopy.booker : appointmentCopy.joinHeading;
-        panel.append(node('h2', heading));
-        const add = (text, className = 'appointment-join-note') => panel.append(node('p', text, className));
-        const call = () => { const a = node('a', appointmentCopy.help, 'appointment-join-help'); a.href = 'tel:+14074942083'; panel.append(a); };
+        const body = node('div', '', 'join-copy'), actions = node('div', '', 'join-actions');
+        const add = (message, cls = 'appointment-join-note') => body.append(node('p', message, cls));
+        const state = message => {
+          const p = node('p', message, 'appointment-join-state');
+          p.setAttribute('role','status'); body.append(p);
+        };
         if (phase === 'booker') {
-          add(appointmentCopy.bookerNote); add(appointmentCopy.bookerActions); call();
+          body.append(sectionTitle('calendar',appointmentCopy.booker));
+          add(appointmentCopy.bookerNote);
         } else if (phase === 'ready') {
-          add(appointmentCopy.ready, 'appointment-join-state');
-          const join = node('a', copy.join, 'schedule-button appointment-join-cta');
-          join.href = link; join.rel = 'noopener noreferrer'; join.referrerPolicy = 'no-referrer'; panel.append(join);
-          add(appointmentCopy.id); call();
+          body.append(sectionTitle('video',text.video));
+          state(appointmentCopy.ready);
+          const join = appointmentLink(copy.join, link, 'schedule-button appointment-join-cta');
+          join.target = '_blank'; actions.append(join);
+          add(text.stay);
+          add(t('Have your photo ID ready.', 'Prepare pyès idantite w ak foto.', 'Préparez votre pièce d’identité avec photo.'));
         } else if (phase === 'expired') {
-          add(appointmentCopy.expired, 'appointment-join-state');
+          body.append(sectionTitle('calendar',management.missed));
+          state(appointmentCopy.expired);
           add(mayManage ? management.missedNote : management.contactBooker);
-          if (Number.isFinite(start)) add(management.window + ': ' + openingTime(result) + ' – ' + openingTime(result, joinDuration), 'appointment-window');
-          panel.append(rescheduleAction(result, true)); if (mayManage) call();
+          actions.append(rescheduleAction(result, true));
         } else {
+          body.append(sectionTitle('video',text.video));
           if (phase === 'early') {
-            add(appointmentCopy.openAt + ' ' + openingTime(result), 'appointment-join-state');
+            state(appointmentCopy.openAt + ' ' + openingTime(result));
             countdown = node('p', '', 'appointment-countdown'); countdown.setAttribute('role', 'timer');
-            countdown.setAttribute('aria-live', 'off'); panel.append(countdown);
-            add(management.aim);
+            countdown.setAttribute('aria-live','off'); body.append(countdown);
           } else {
-            add(appointmentCopy.opening, 'appointment-join-state'); add(appointmentCopy.wait);
+            state(appointmentCopy.opening);
             if (Date.now() >= start) add(appointmentCopy.late);
           }
-          add(appointmentCopy.auto); add(appointmentCopy.id);
-          const check = node('button', appointmentCopy.check, 'schedule-button secondary appointment-check');
-          check.type = 'button'; check.addEventListener('click', async () => {
+          add(text.auto + ' ' + text.id);
+          const check = action(appointmentCopy.check, 'schedule-button secondary appointment-check', async () => {
             check.disabled = true; check.textContent = appointmentCopy.checking;
             try { await refresh(); } finally { check.disabled = false; check.textContent = appointmentCopy.check; }
-          }); panel.append(check); call();
+          });
+          actions.append(check);
         }
-        if (phase !== 'expired' && Number.isFinite(start)) {
-          add(management.window + ': ' + openingTime(result) + ' – ' + openingTime(result, joinDuration), 'appointment-window');
-          if (phase === 'ready') add(management.aim);
+        if (phase !== 'booker' && Number.isFinite(start)) {
+          add(management.window + ' · ' + openingTime(result) + ' – ' + openingTime(result,joinDuration),'appointment-window');
         }
-        if (phase !== 'expired' && mayManage) panel.append(rescheduleAction(result));
+        if (phase !== 'expired' && mayManage) actions.append(rescheduleAction(result));
+        const cancel = safeCalendarLink(result.cancelUrl,'cancellations');
+        if (role === 'booker' && cancel && Date.now() < start) {
+          const cancelLink = appointmentLink(management.cancel, cancel, 'appointment-cancel');
+          cancelLink.target = '_blank'; actions.append(cancelLink);
+        }
+        if (phase !== 'ready' && !result.canJoinAsSigner && role === 'booker') {
+          actions.append(appointmentLink(appointmentCopy.help, 'tel:+14074942083','appointment-join-help'));
+        }
+        panel.append(body,actions);
       }
-      if (countdown) { const text = appointmentCopy.opensIn + ' ' + countdownText(start - joinEarly - Date.now()); if (countdown.textContent !== text) countdown.textContent = text; }
+      if (countdown) {
+        const value = appointmentCopy.opensIn + ' ' + countdownText(start - joinEarly - Date.now());
+        if (countdown.textContent !== value) countdown.textContent = value;
+      }
     }
     function updateDetails(result) {
-      const details = document.getElementById('appointment-details'); details.hidden = false;
-      const key = JSON.stringify([result.startTime, result.timeZone, result.confirmed, result.state, result.serviceCompleted, result.rescheduleUrl, result.cancelUrl]);
+      const key = JSON.stringify([result.startTime,result.timeZone,result.confirmed,result.state,result.serviceCompleted]);
       if (key !== detailsKey) {
         detailsKey = key; panelKey = ''; countdown = null;
-        const summary = node('p', result.startTime ? format(result.startTime, result.timeZone) + ' · ' + new Intl.DateTimeFormat(locale === 'fr' ? 'fr-CA' : 'en-US', {timeZone:validZone(result.timeZone),timeZoneName:'short',hour:'numeric'}).formatToParts(new Date(result.startTime)).find(p=>p.type==='timeZoneName')?.value : copy.pending, 'schedule-summary');
-        panel = node('div', '', 'appointment-join-panel'); panel.hidden = true;
-        details.replaceChildren(summary, panel);
-        const cancel = safeCalendarLink(result.cancelUrl);
-        if (result.confirmed && !result.serviceCompleted && role === 'booker' && cancel) details.append(appointmentLink(management.cancel, cancel, 'appointment-cancel'));
+        const when = new Date(result.startTime), zone = validZone(result.timeZone);
+        const summary = node('div','','schedule-summary');
+        if (Number.isFinite(+when) && result.startTime) {
+          const fmt = options => new Intl.DateTimeFormat(dateLocale, {timeZone:zone,...options}).format(when);
+          const calendar = node('div','','calendar-tile');
+          calendar.setAttribute('aria-hidden','true');
+          let month = fmt({month:'short'}), date = fmt({dateStyle:'full'});
+          if (locale === 'ht') {
+            const days = ['dimanch','lendi','madi','mèkredi','jedi','vandredi','samdi'];
+            const months = ['janvye','fevriye','mas','avril','me','jen','jiyè','out','septanm','oktòb','novanm','desanm'];
+            const day = days[['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(fmt({weekday:'short'}))];
+            const full = months[Number(fmt({month:'numeric'}))-1];
+            date = [day,fmt({day:'numeric'}),full,fmt({year:'numeric'})].join(' ');
+            month = full.slice(0,3);
+          }
+          calendar.append(node('span',month.replace('.','')),node('strong',fmt({day:'numeric'})));
+          const lines = node('div','','date-lines');
+          const time = node('time',fmt({hour:'numeric',minute:'2-digit',timeZoneName:'short'}));
+          time.dateTime = when.toISOString();
+          lines.append(node('p',date),time);
+          summary.append(calendar,lines);
+          if (result.confirmed) {
+            const badge = node('span',result.serviceCompleted ? management.completed : copy.confirmed,'status-chip');
+            summary.append(badge);
+          }
+        } else summary.hidden = true;
+        panel = node('div','','appointment-join-panel'); panel.hidden = true;
+        details.replaceChildren(summary,panel);
+        details.hidden = summary.hidden && !result.confirmed;
       }
       renderJoinPanel(result);
     }
     function refreshDelay(result) {
       const start = Date.parse(result?.startTime), now = Date.now(), opening = start - joinEarly;
-      if (!result?.confirmed && !['canceled', 'draft'].includes(result?.state)) return 10000;
-      if (!result?.confirmed || result.serviceCompleted || !Number.isFinite(start)) return 60000;
-      // Refresh just as the 15-minute window opens, then every 15 seconds while waiting near the appointment.
+      if (!result?.confirmed && !['canceled','draft'].includes(result?.state)) return 10000;
+      if (!result?.confirmed || !Number.isFinite(start)) return 60000;
+      if (result.serviceCompleted) return result.canDownload ? 60000 : 30000;
       if (now < opening) return Math.max(1000, Math.min(60000, opening - now));
-      return now <= start + 10 * 60_000 && !safeSessionLink(result.joinUrl) ? 15000 : 60000;
+      // During the call, watch for the issued invoice and settlement, even after joining.
+      return now <= start + joinDuration ? 15000 : 60000;
     }
     async function updateDelivery(result) {
-      let delivery = document.getElementById('appointment-delivery');
-      if (!delivery) { delivery = node('section'); delivery.id = 'appointment-delivery'; document.getElementById('appointment-payment').before(delivery); }
+      const delivery = document.getElementById('appointment-delivery');
       const visible = result.confirmed && (result.serviceCompleted || recipientOnly);
       delivery.hidden = !visible;
       if (!visible) { deliveryKey = ''; delivery.replaceChildren(); return; }
-      const next = JSON.stringify([result.serviceCompleted, result.canDownload, result.balanceCents, role]);
+      const downloadable = result.serviceCompleted === true && result.canDownload === true && result.balanceCents === 0;
+      const next = JSON.stringify([result.serviceCompleted, downloadable, result.balanceCents, role]);
       if (deliveryKey === next) return;
-      delivery.className = 'appointment-section appointment-delivery' + (result.canDownload ? ' is-ready' : '');
-      delivery.replaceChildren(node('h2', management.delivery));
-      if (!result.canDownload) {
+      delivery.className = 'appointment-section appointment-delivery' + (downloadable ? ' is-ready' : '');
+      delivery.replaceChildren(sectionTitle('seal', management.delivery));
+      if (!downloadable) {
         delivery.append(node('p', !result.serviceCompleted ? management.recipientBefore : result.balanceCents > 0 ? management.awaitingPayment : management.recipient, 'schedule-note'));
         deliveryKey = next; return;
       }
       try {
         const files = (await request('/delivery/list', auth)).documents;
-        if (!Array.isArray(files) || !files.length) {
+        if (!Array.isArray(files) || !files.length || files.some(f => !f?.id || !f.filename)) {
           delivery.append(node('p', management.preparing, 'schedule-note'));
           deliveryKey = ''; return;
         }
@@ -539,7 +649,8 @@
             button.disabled = true; notice.textContent = '';
             try {
               const blob = await request('/delivery/file', { ...auth, documentId: file.id }, { binary: true });
-              const url = URL.createObjectURL(blob), link = node('a'); link.href = url; link.download = file.filename;
+              if (blob.type !== 'application/pdf' || !blob.size || await blob.slice(0,5).text() !== '%PDF-') throw Error('invalid_file');
+              const url = URL.createObjectURL(blob), link = node('a'); link.href = url; link.download = file.filename.replace(/[\\/\u0000-\u001f]/g, '_');
               document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
             } catch { notice.textContent = management.downloadError; }
             finally { button.disabled = false; }
@@ -554,72 +665,213 @@
         deliveryKey = '';
       }
     }
+    function renderPayment(result) {
+      if (!mayManage || !result.confirmed) {
+        document.getElementById('invoice-alert')?.replaceChildren();
+        payment.hidden = true; payment.replaceChildren(); paymentKey = ''; return;
+      }
+      const {totalCents:total, paidCents:gross, refundedCents:refund, balanceCents:due, canPay, paymentState:state} = result;
+      const key = JSON.stringify([total,gross,refund,due,canPay,state,result.paymentChoice,result.serviceCompleted,laterSaved]);
+      if (key === paymentKey) return;
+      paymentKey = key;
+      document.getElementById('invoice-alert')?.replaceChildren();
+      const final = !!state || result.serviceCompleted, invoice = state === 'invoice_open';
+      const valid = [total,gross,refund,due].every(n=>Number.isSafeInteger(n) && n >= 0) &&
+        refund <= gross && due === Math.max(0, total - (gross - refund));
+      payment.hidden = false; payment.className = 'appointment-section';
+      payment.replaceChildren(sectionTitle('card',management.payment));
+      const notice = node('p','','schedule-note'); notice.setAttribute('role','status');
+      if (!valid) { notice.textContent = text.check; payment.append(notice); return; }
+      const amounts = node('div','','appointment-amounts');
+      for (const [label,value] of [[final ? management.total : text.estimate,total],[management.received,gross-refund],[management.balance,due]]) {
+        const row = node('div'); row.append(node('span',label),node('strong',money(value))); amounts.append(row);
+      }
+      payment.append(amounts);
+      if (!due) {
+        notice.className = 'notice success';
+        notice.textContent = final ? text.paid : text.prepaid;
+        payment.append(notice); return;
+      }
+      // A sent invoice and a prepayment must never be offered together.
+      if (state === 'invoice_pending' || canPay !== true || (state && !invoice)) {
+        notice.textContent = final ? text.pending : management.invoice;
+        payment.append(notice); return;
+      }
+      if (invoice && !result.serviceCompleted) {
+        const jump = action(t('View invoice','Gade fakti a','Voir la facture') + ' · ' + money(due),'invoice-shortcut',()=>{
+          payment.scrollIntoView({block:'center'});
+          payment.querySelector('button')?.focus({preventScroll:true});
+        });
+        document.getElementById('invoice-alert')?.replaceChildren(jump);
+      }
+      const payNote = invoice ? text.mustPay : result.serviceCompleted ? management.finalBalance : copy.quote;
+      notice.textContent = laterSaved && !final ? management.payLaterSaved + ' ' + text.mustPay : payNote;
+      const controls = node('div','','pay-actions'), buttons = [];
+      const choices = [['pay_now', invoice ? text.invoice + ' · ' + money(due) : copy.pay]];
+      if (!final && !laterSaved) choices.push(['pay_later', copy.payLater]);
+      for (const [choice,label] of choices) {
+        const button = action(label,'schedule-button' + (choice === 'pay_later' ? ' secondary' : ''),async () => {
+          if (paymentBusy || revoked || paymentKey !== key) return;
+          if (refreshing || uploadBusy) {
+            notice.textContent = t('Updating your booking. Try again in a moment.', 'N ap mete randevou ou ajou. Eseye ankò talè.', 'Mise à jour en cours. Réessayez dans un instant.');
+            return;
+          }
+          paymentBusy = true; buttons.forEach(b=>{ b.disabled = true; });
+          notice.textContent = text.refreshing;
+          let navigating = false;
+          try {
+            const response = await request('/payment', { ...auth, choice });
+            if (response.id && response.id !== id) throw Error('invalid_booking');
+            if (choice === 'pay_now' && response.checkoutUrl) {
+              const url = new URL(response.checkoutUrl);
+              if (!['https://checkout.stripe.com','https://invoice.stripe.com'].includes(url.origin) ||
+                  url.username || url.password || (invoice && url.hostname !== 'invoice.stripe.com')) throw Error('unsafe_checkout');
+              location.assign(url.href); navigating = true;
+            } else if (choice === 'pay_later') {
+              laterSaved = true; notice.textContent = management.payLaterSaved; paymentKey = '';
+            } else {
+              // The service can return a settled balance without a checkout URL.
+              notice.textContent = text.check; paymentKey = '';
+            }
+          } catch {
+            notice.textContent = management.paymentError; nextRefreshAt = Date.now() + 3000;
+          } finally {
+            if (!navigating) {
+              paymentBusy = false; buttons.forEach(b=>{ b.disabled = false; });
+              if (!paymentKey) await refresh();
+            }
+          }
+        });
+        buttons.push(button); controls.append(button);
+      }
+      payment.append(controls,notice);
+      if (!final) {
+        const policy = node('details','','policy');
+        policy.append(node('summary',t('Prepayments','Peman davans','Paiements anticipés')),node('p',management.refund));
+        payment.append(policy);
+      }
+    }
+    function renderDocuments(result) {
+      if (!mayManage || !result.confirmed || result.serviceCompleted) {
+        docs.hidden = true; docs.replaceChildren(); documentKey = ''; return;
+      }
+      const key = JSON.stringify([result.documentStatus,result.documentCount,result.serviceCompleted,uploadNote]);
+      // Polling should refresh the invoice and call, even if a file is selected.
+      if (documentKey === key || (documentKey && [...document.querySelectorAll('#appointment-documents input[type="file"]')].some(el=>el.files?.length))) {
+        docs.hidden = false; return;
+      }
+      documentKey = key;
+      docs.hidden = false; docs.className = 'appointment-section';
+      docs.replaceChildren(sectionTitle('file',t('Your documents','Dokiman ou yo','Vos documents')));
+      const received = result.documentStatus === 'received', count = result.documentCount || 0;
+      const receipt = received ? (count > 1 ? text.received + ' · ' + count : management.receivedDocs) : management.needsDocs;
+      docs.append(node('p',receipt,received ? 'notice success' : 'schedule-note'));
+      const note = node('p',uploadNote,'schedule-note'); note.setAttribute('role','status');
+      docs.append(note);
+      if (count < 5) {
+        const form = node('details','','upload-form');
+        form.open = !received;
+        const file = node('input'); file.type = 'file'; file.multiple = true; file.accept = '.pdf,.doc,.docx,.jpg,.jpeg,.png';
+        file.setAttribute('aria-label', copy.upload);
+        const picked = node('ul','','selections');
+        const upload = action(copy.upload,'schedule-button secondary',async () => {
+          if (uploadBusy || revoked || documentKey !== key || !file.files.length) return;
+          if (refreshing || paymentBusy) {
+            note.textContent = t('Updating your booking. Try again in a moment.', 'N ap mete randevou ou ajou. Eseye ankò talè.', 'Mise à jour en cours. Réessayez dans un instant.');
+            return;
+          }
+          const entries = [...file.files];
+          if (entries.length + count > 5 || entries.some(item=>!item.size || item.size > 5000000 || !/\.(pdf|docx?|jpe?g|png)$/i.test(item.name))) {
+            note.textContent = text.failed; return;
+          }
+          uploadBusy = true; file.disabled = upload.disabled = true;
+          try {
+            for (const [i,item] of entries.entries()) {
+              note.textContent = text.adding + ' ' + (i+1) + '/' + entries.length;
+              const payload = new FormData(); payload.append('id',id); payload.append('access',access); payload.append('file',item);
+              await request('/documents',payload);
+            }
+            uploadNote = text.uploaded;
+          } catch { uploadNote = text.failed; }
+          finally {
+            file.value = ''; uploadBusy = false; documentKey = '';
+            file.disabled = false; note.textContent = uploadNote; await refresh();
+          }
+        });
+        upload.disabled = true;
+        file.addEventListener('change', () => {
+          const files = Array.from(file.files || []);
+          upload.disabled = !files.length;
+          note.textContent = '';
+          picked.replaceChildren(...files.map(f=>node('li',f.name)));
+        });
+        form.append(node('summary',text.add),file,picked,node('p',copy.files,'schedule-note'),upload);
+        docs.append(form);
+      }
+      docs.append(node('p',text.awaiting,'bottom-note'));
+    }
+    function clearActions() {
+      latest = null; panel = null; countdown = null;
+      detailsKey = panelKey = paymentKey = documentKey = deliveryKey = '';
+      for (const section of [details,payment,docs,document.getElementById('appointment-delivery')]) {
+        section.hidden = true; section.replaceChildren();
+      }
+    }
     async function refresh() {
-      if (refreshing || paymentBusy || uploadBusy) return;
+      if (refreshing || paymentBusy || uploadBusy || revoked) return;
       refreshing = true;
+      if (refreshButton) refreshButton.disabled = true;
+      payment.setAttribute('aria-busy','true');
+      docs.setAttribute('aria-busy','true');
       try {
         const result = await request('/status', auth);
+        if (result.id !== id) throw Error('invalid_access');
+        if (typeof result.confirmed !== 'boolean') throw Error('booking_unavailable');
         latest = result; nextRefreshAt = Date.now() + refreshDelay(result);
+        const canceled = result.state === 'canceled';
+        if (canceled) result.confirmed = false;
+        document.getElementById('appointment-title').textContent = canceled ? management.canceled :
+          !result.confirmed ? t('Checking your appointment','N ap verifye randevou ou','Vérification de votre rendez-vous') :
+          result.serviceCompleted || recipientOnly ? t('Your session','Sesyon ou','Votre séance') : t('Your appointment','Randevou ou','Votre rendez-vous');
+        status.textContent = result.confirmed ? '' : canceled ? text.canceled : copy.pending;
         updateDetails(result);
-        document.getElementById('appointment-title').textContent = result.serviceCompleted ? management.completed : result.confirmed ? copy.confirmed : result.state === 'canceled' ? management.canceled : copy.pending;
-        status.textContent = result.confirmed ? '' : result.state === 'canceled' ? 'Contact SafeNotarize about any unused prepayment.' : copy.pending;
+        renderPayment(result);
+        renderDocuments(result);
         await updateDelivery(result);
         if (!result.confirmed) {
-          document.getElementById('appointment-payment').hidden = true;
-          document.getElementById('appointment-documents').hidden = true; contentKey = '';
-          if (['canceled', 'draft'].includes(result.state) || attempts++ >= 12) nextRefreshAt = Date.now() + 60000;
-          return;
+          if (canceled || result.state === 'draft' || attempts++ >= 12) nextRefreshAt = Date.now() + 60000;
+        } else if (read(draftKey)?.id === id) {
+          try { sessionStorage.removeItem(draftKey); } catch {}
         }
-        const draft = read(draftKey); if (draft?.id === id) sessionStorage.removeItem(draftKey);
-        // Poll the join state even while a customer has selected files. Do not replace the interactive fields.
-        const choosingFile = [...document.querySelectorAll('#appointment-documents input[type="file"]')].some(input => input.files?.length);
-        if (choosingFile || document.activeElement?.closest?.('#appointment-payment, #appointment-documents')) return;
-        const nextContentKey = JSON.stringify([result.totalCents, result.paidCents, result.refundedCents, result.balanceCents, result.canPay, result.paymentState, result.paymentChoice, result.documentStatus, result.documentCount, result.serviceCompleted, result.canDownload]);
-        if (nextContentKey === contentKey) return;
-        const payment = document.getElementById('appointment-payment'); payment.hidden = recipientOnly; payment.className = 'appointment-section';
-        const amounts = node('div', '', 'appointment-amounts');
-        for (const [label, value] of [[management.total,result.totalCents],[management.received,result.paidCents-result.refundedCents],[management.balance,result.balanceCents]]) {
-          const row = node('div'); row.append(node('span',label),node('strong',money(value))); amounts.append(row);
+      } catch (error) {
+        document.getElementById('invoice-alert')?.replaceChildren();
+        if (error.message === 'invalid_access' || error.message === 'booking_not_found') {
+          revoked = true; clearActions(); invalid(); return;
         }
-        payment.replaceChildren(node('h2', management.payment), amounts);
-        payment.append(node('p', result.balanceCents === 0 ? management.paid : result.serviceCompleted ? management.finalBalance : copy.quote, 'schedule-note'));
-        if (result.paymentState === 'invoice_pending' && result.balanceCents > 0)
-          payment.append(node('p', management.invoice, 'schedule-note'));
-        if (['booker', 'primary'].includes(role) && result.balanceCents > 0) {
-          for (const [choice, label] of result.serviceCompleted ? [['pay_now', copy.pay]] : [['pay_now', copy.pay], ['pay_later', copy.payLater]]) {
-            const button = node('button', label, 'schedule-button' + (choice === 'pay_later' ? ' secondary' : ''));
-            button.disabled = choice === 'pay_now' && !result.canPay;
-            button.addEventListener('click', async () => { button.disabled = true; paymentBusy = true; try { const response = await request('/payment', { ...auth, choice });
-              if (response.checkoutUrl) { const url = new URL(response.checkoutUrl); if (!['https://checkout.stripe.com', 'https://invoice.stripe.com'].includes(url.origin) || url.username || url.password) throw Error('unsafe_checkout'); location.assign(url.href); }
-              else { status.textContent = management.payLaterSaved; button.disabled = false; button.blur?.(); paymentBusy = false; contentKey = ''; refresh(); }
-            } catch { status.textContent = management.paymentError; button.disabled = false; }
-            finally { paymentBusy = false; } }); payment.append(button);
-          }
-          if (!result.serviceCompleted) payment.append(node('p', management.refund, 'schedule-note'));
+        // Remove stale links on an unavailable service. Keep any pending file selection for recovery.
+        latest = null; panel = null; panelKey = detailsKey = paymentKey = deliveryKey = '';
+        for (const section of [details,payment,document.getElementById('appointment-delivery')]) {
+          section.hidden = true; section.replaceChildren();
         }
-        const docs = document.getElementById('appointment-documents'); docs.hidden = result.serviceCompleted || recipientOnly; docs.className = 'appointment-section'; docs.replaceChildren(node('h2', management.documents));
-        docs.append(node('p', result.documentStatus === 'received' ? management.receivedDocs : management.needsDocs));
-        if (['booker', 'primary'].includes(role) && !result.serviceCompleted) {
-          const file = node('input'); file.type = 'file'; file.multiple = true; file.accept = '.pdf,.doc,.docx,.jpg,.jpeg,.png'; file.setAttribute('aria-label', copy.upload);
-          const button = node('button', copy.upload, 'schedule-button secondary');
-          button.addEventListener('click', async () => { button.disabled = true; uploadBusy = true; try { for (const selected of file.files) {
-            if (selected.size > 5000000) throw Error('unsupported_document'); const form = new FormData(); form.append('id', id); form.append('access', access); form.append('file', selected); await request('/documents', form);
-          } file.value = ''; button.disabled = false; button.blur?.(); uploadBusy = false; contentKey = ''; refresh(); } catch { status.textContent = copy.error; button.disabled = false; }
-          finally { uploadBusy = false; } }); docs.append(file, node('p',management.uploadHelp,'schedule-note'), button);
-        }
-        contentKey = nextContentKey;
-      } catch { status.textContent = appointmentCopy.unavailable; nextRefreshAt = Date.now() + 15000; }
-      finally { refreshing = false; }
+        docs.hidden = true;
+        status.textContent = appointmentCopy.unavailable; nextRefreshAt = Date.now() + 15000;
+        if (!config?.endpoint) status.append(action(text.retry,'schedule-button secondary',()=>location.reload()));
+      } finally {
+        refreshing = false;
+        if (refreshButton) refreshButton.disabled = false;
+        payment.setAttribute('aria-busy','false');
+        docs.setAttribute('aria-busy','false');
+      }
     }
     function tick() {
-      if (document.visibilityState !== 'visible') return;
+      if (revoked || document.visibilityState !== 'visible') return;
       if (latest) renderJoinPanel(latest);
       if (Date.now() >= nextRefreshAt) refresh();
     }
+    portal?.showRole(role,refresh);
     refresh();
-    setInterval(tick, 1000);
-    document.addEventListener?.('visibilitychange', () => { if (document.visibilityState === 'visible') { nextRefreshAt = 0; tick(); } });
-    window.addEventListener?.('focus', () => { nextRefreshAt = 0; tick(); });
+    setInterval(tick,1000);
+    document.addEventListener?.('visibilitychange',()=>{ if (document.visibilityState === 'visible') { nextRefreshAt = 0; tick(); } });
+    window.addEventListener?.('focus',()=>{ nextRefreshAt = 0; tick(); });
   }
 })();
-

@@ -129,3 +129,51 @@ test('separate booker and additional signer see only permitted session actions',
   const q=await fixture({role:'s1',patch:{canJoinAsSigner:true,rescheduleUrl:'https://calendly.com/reschedulings/fixture'}});
   assert.equal(get(q.panel(),'appointment-reschedule'),undefined);
 });
+
+test('a new invoice appears during a call without losing selected files or requesting another checkout',async()=>{
+  const p=await fixture({now:start,patch:{canJoinAsSigner:true,joinUrl:safeLink}});
+  assert.equal(get(p.panel(),'appointment-join-cta').target,'_blank');
+  const file=descendants(p.el('appointment-documents')).find(x=>x.type==='file');
+  file.files=[{name:'synthetic.pdf'}];p.select(file);
+  p.update({paymentState:'invoice_pending',canPay:false,totalCents:3500,paidCents:2500,balanceCents:1000});
+  await p.tick(15000);
+  assert.equal(get(p.el('appointment-payment'),'pay-actions'),undefined);
+  p.update({paymentState:'invoice_open',canPay:true});
+  await p.tick(15000);
+  assert.match(allText(p.el('appointment-payment')),/Pay invoice · \$10\.00/);
+  assert.doesNotMatch(allText(p.el('appointment-payment')),/Pay at appointment/);
+  assert.equal(file,descendants(p.el('appointment-documents')).find(x=>x.type==='file'));
+  assert.equal(p.paymentRequests,0);
+  p.update({paymentState:'invoice_pending',paidCents:3500,balanceCents:0,canPay:false});
+  await p.tick(15000);
+  assert.match(allText(p.el('appointment-payment')),/Payment received/);
+  assert.equal(get(p.el('appointment-payment'),'pay-actions'),undefined);
+  assert.equal(allText(p.el('invoice-alert')),'');
+  p.update({serviceCompleted:true,canDownload:true});
+  await p.tick(15000);
+  assert.equal(p.el('appointment-documents').hidden,true);
+  assert.equal(p.deliveryRequests,1);
+});
+test('the portal withholds an invoice when the amount is inconsistent and withholds PDF access until settled',async()=>{
+  const p=await fixture({patch:{paymentState:'invoice_open',paidCents:500,balanceCents:2500,canDownload:true}});
+  assert.equal(get(p.el('appointment-payment'),'pay-actions'),undefined);
+  assert.equal(p.deliveryRequests,0);
+  p.update({serviceCompleted:true});await p.tick(60000);
+  assert.equal(p.deliveryRequests,0);
+});
+test('no stale download or payment actions survive cancellation, an unrelated booking response or an additional signer view',async()=>{
+  const p=await fixture({patch:{serviceCompleted:true,canDownload:true,balanceCents:0,paidCents:2500}});
+  assert.equal(p.deliveryRequests,1);
+  p.update({confirmed:false,state:'canceled'});await p.tick(60000);
+  assert.equal(get(p.el('appointment-delivery'),'appointment-download'),undefined);
+  for(const role of ['s1','d0']){
+    const page=await fixture({role,patch:{canPay:true,rescheduleUrl:'https://calendly.com/reschedulings/synthetic'}});
+    assert.equal(page.el('appointment-payment').hidden,true);
+    assert.equal(page.el('appointment-documents').hidden,true);
+    assert.equal(get(page.panel(),'appointment-reschedule'),undefined);
+  }
+  const q=await fixture({patch:{id:'22222222-2222-4222-8222-222222222222',canDownload:true}});
+  assert.equal(q.deliveryRequests,0);
+  assert.equal(q.el('appointment-details').hidden,true);
+  assert.equal(q.el('appointment-payment').hidden,true);
+});
