@@ -6,32 +6,65 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#00274d">
-  <meta name="sn-receipt-version" content="instant-receipt-20261216-v1">
-  <title>Your notarized document | SafeNotarize</title>
-  <link rel="stylesheet" href="/assets/premium/premium.css?v=20261216-receipt">
-  <link rel="stylesheet" href="/assets/customer-header.css?v=20261215-1">
-  <link rel="stylesheet" href="/assets/premium/receipt.css?v=20261216-receipt">
+  <meta name="sn-receipt-version" content="instant-portal-20261230-v1">
+  <title>Notarize Now | SafeNotarize</title>
+  <link rel="stylesheet" href="/assets/premium/receipt.css?v=20261230-portal">
   <script src="https://safenotarize-phase-c-premium-production.karlberryj.workers.dev/phase-c/config.js" defer></script>
   <script src="/assets/premium/services.js?v=20261215-clock-v2" defer></script>
-  <script src="/assets/premium/complete.js?v=20261216-receipt" defer></script>
-<link rel="stylesheet" href="https://safenotarize.com/assets/brand-refresh.css?v=20261218-brand-v1">
+  <script src="/assets/premium/complete.js?v=20261230-portal" defer></script>
 </head>
-<body class="sn-premium-page sn-customer-page">
-  <header class="sn-site-header sn-customer-header"><div class="sn-header-inner"><a class="sn-brand" href="https://safenotarize.com/" aria-label="SafeNotarize home"><img src="https://safenotarize.com/White-logo-transparent-background.png" alt="" width="40" height="40"><span>SafeNotarize</span></a><a class="sn-header-phone" href="tel:+14074942083" aria-label="Call SafeNotarize (407) 494-2083"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-3l-5-2-2 3a13 13 0 0 1-7-7l3-2z"/></svg><span><small>Questions? Call us</small><strong>(407) 494-2083</strong></span></a></div></header>
-  <main class="sn-premium-panel sn-receipt-panel" aria-labelledby="premium-complete-heading">
-    <div class="sn-receipt-heading">
-      <span id="premium-complete-icon" class="sn-receipt-icon" aria-hidden="true" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>
-      <h1 id="premium-complete-heading">Your notarized document</h1>
+<body class="sn-customer-page">
+  <header class="sn-customer-header"><div class="wrap top">
+    <a href="https://safenotarize.com/" class="brand"><img src="https://safenotarize.com/White-logo-transparent-background.png" alt="" width="42" height="42">SafeNotarize</a>
+    <div class="tools">
+      <select id="language" aria-label="Language / Langue / Lang"><option value="en">English</option><option value="ht">Creole</option><option value="fr">Français</option></select>
+      <a class="phone" href="tel:+14074942083" aria-label="SafeNotarize (407) 494-2083"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-3l-5-2-2 3a13 13 0 0 1-7-7l3-2z"/></svg><span>(407) 494-2083</span></a>
     </div>
-    <p id="premium-complete-status" role="status">Checking your session and payment…</p>
-    <div class="sn-receipt-actions">
-      <div id="premium-downloads" class="sn-premium-actions"></div>
-      <button id="premium-final-pay" class="sn-service-action" type="button" hidden>Pay final total</button>
-      <button id="premium-final-refresh" class="sn-service-action" type="button" hidden>Check status</button>
+  </div></header>
+  <main class="wrap">
+    <div class="kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></svg><span data-label="portal">Private client portal</span></div>
+    <h1>Notarize Now</h1>
+    <div class="layout">
+      <section class="panel primary" aria-labelledby="premium-complete-heading">
+        <ol class="track" id="progress" hidden>
+          <li id="step-0"><span>1</span><b data-label="session">Session</b></li>
+          <li id="step-1"><span>2</span><b data-label="paymentLabel">Payment</b></li>
+          <li id="step-2"><span>3</span><b data-label="files">Documents</b></li>
+        </ol>
+        <div class="heading">
+          <span id="premium-complete-icon" hidden aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span>
+          <h2 id="premium-complete-heading">Checking your session…</h2>
+        </div>
+        <p id="premium-complete-status" role="status">Please keep this page open.</p>
+        <noscript>Turn on JavaScript and reopen your invitation email to use the portal.</noscript>
+        <div class="actions">
+          <div id="premium-downloads"></div>
+          <a id="join" class="sn-service-action" rel="noopener noreferrer" target="_blank" hidden>Join session</a>
+          <button id="premium-final-pay" class="sn-service-action" type="button" hidden>Pay final total</button>
+          <button id="premium-final-refresh" class="secondary" type="button" hidden>Check status</button>
+          <a id="recover" class="secondary" href="https://safenotarize.com/appointment.html" data-label="find" hidden>Open a private link</a>
+        </div>
+        <p class="hint" id="return-note" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10M6 11h8"/></svg><span data-label="returnNote">Keep this tab open. If the call drops or ID verification stops, return here or use your invitation email.</span></p>
+        <details id="restart" hidden>
+          <summary data-label="fresh">Start a new session</summary>
+          <p id="fresh-note"></p>
+          <a id="fresh-link" class="secondary" target="_blank" rel="noopener noreferrer" data-label="confirm">Continue to new checkout</a>
+        </details>
+      </section>
+      <aside class="panel" id="details" hidden>
+        <h2><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 15h4"/></svg><span data-label="paymentLabel">Payment</span></h2>
+        <p id="payment-status"></p>
+        <dl id="premium-final-breakdown" hidden></dl>
+        <div class="divider"></div>
+        <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v6h5M9 13h6m-6 4h4"/></svg><span data-label="files">Documents</span></h2>
+        <p id="document-status"></p>
+      </aside>
+      <div class="panel support">
+        <div><h2 data-label="support">Need help?</h2><p data-label="hours">Phone support is available Mon–Fri 9 AM–8 PM and Sat 10 AM–5 PM Eastern.</p></div>
+        <div class="contacts"><a href="tel:+14074942083">(407) 494-2083</a><a href="mailto:info@safenotarize.com" data-label="email">Email support</a></div>
+      </div>
     </div>
-    <dl id="premium-final-breakdown" hidden></dl>
-    <footer class="sn-receipt-support"><p>Phone support: Mon–Fri 9 AM–8 PM; Sat 10 AM–5 PM Eastern. Closed Sundays.</p></footer><footer class="sn-unified-footer sn-compact-footer"><div class="sn-footer-end"><span>© 2026 SafeNotarize</span><a href="https://safenotarize.com/legal.html">Privacy &amp; terms</a><a href="mailto:info@safenotarize.com">Email support</a><a href="tel:+14074942083">(407) 494-2083</a></div></footer>
   </main>
+  <footer><div class="wrap"><span>© 2026 SafeNotarize</span><a href="https://safenotarize.com/legal.html" data-label="privacy">Privacy &amp; terms</a></div></footer>
 </body>
 </html>
-
