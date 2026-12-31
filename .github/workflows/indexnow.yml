@@ -1,5 +1,8 @@
-name: SafeNotarize IndexNow (manual approval)
+name: SafeNotarize IndexNow for published pages
 on:
+  push:
+    branches: [main]
+    paths: ['**.html']
   workflow_dispatch:
     inputs:
       mode:
@@ -35,13 +38,15 @@ jobs:
           persist-credentials: false
       - name: Validate manual inputs and select eligible URLs
         env:
-          MODE: ${{ inputs.mode }}
-          BASE_SHA: ${{ inputs.base_sha }}
-          DRY_RUN: ${{ inputs.dry_run }}
+          MODE: ${{ github.event_name == 'push' && 'changed' || inputs.mode }}
+          BASE_SHA: ${{ github.event.before || inputs.base_sha }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+          WAIT_FOR_PAGES: ${{ github.event_name == 'push' }}
         run: |
           set -euo pipefail
           if [[ "$MODE" == "changed" && -z "$BASE_SHA" ]]; then echo 'Error: base SHA is required for changed mode'; exit 1; fi
           args=(--mode "$MODE")
           if [[ "$MODE" == "changed" ]]; then args+=(--base "$BASE_SHA"); fi
           if [[ "$DRY_RUN" == "true" ]]; then args+=(--dry-run); fi
+          if [[ "$WAIT_FOR_PAGES" == "true" ]]; then args+=(--verify-release); fi
           python3 .github/scripts/indexnow_submit.py "${args[@]}"

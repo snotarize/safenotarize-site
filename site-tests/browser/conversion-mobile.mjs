@@ -279,6 +279,32 @@ try{
   await page.screenshot({path:out+'/appointment-completed-'+viewport.width+'.png',fullPage:false});
   await context.close();
  }
+ for(const width of [320,375,414,1280]){
+  const context=await browser.newContext({viewport:{width,height:width===320?640:800}});
+  await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+  const page=await context.newPage();
+  page.on('pageerror',e=>problems.push(e.message));
+  await page.goto(origin+'/documents/vehicle-use-authorization.html?utm_source=google&utm_medium=organic&email=private');
+  await page.screenshot({path:out+'/vehicle-use-'+width+'.png'});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'vehicle use layout '+width);
+  for(const service of ['premium','regular']){
+   const link=page.locator('.sn-drive [data-sn-direct-route="'+service+'"]');
+   const dest=new URL(await link.getAttribute('href'),origin);
+   const box=await link.boundingBox();
+   assert.ok(box && box.height>=44 && box.y+box.height<= (width===320?640:800),'vehicle use '+service+' '+width+' '+JSON.stringify(box));
+   assert.equal(dest.pathname, service==='premium'?'/premium.html':'/schedule.html');
+   assert.equal(dest.searchParams.get('document_source'),'own');
+   assert.equal(dest.searchParams.get('document_type'),'vehicle-use');
+   assert.ok(!dest.searchParams.has('email'));
+  }
+  const editor=new URL(await page.locator('.sn-drive-create').getAttribute('href'),origin);
+  assert.equal(editor.pathname,'/documents/create.html');
+  assert.equal(editor.searchParams.get('type'),'vehicle-use');
+  await page.locator('.sn-drive-upload').click();
+  assert.ok(await page.locator('#sn-service-dialog').isVisible());
+  await page.keyboard.press('Escape');
+  await context.close();
+ }
  console.log('CHOICE_MEASUREMENTS '+JSON.stringify(measurements));
  assert.deepEqual(problems,[]);
  console.log('Mobile choices, appointment hours, add-ons, desktop order, library and legacy handoffs passed.');

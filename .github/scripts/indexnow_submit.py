@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SafeNotarize IndexNow submissions. Manual GitHub Actions invocation ONLY."""
+"""SafeNotarize IndexNow submissions. Verify the public release before submitting changed pages."""
 import argparse, json, re, subprocess, sys, time
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -48,7 +48,7 @@ def eligible(path, root, sitemap, robots):
 def fetch(url, method='GET'):
     req=Request(url,method=method,headers={'User-Agent':'SafeNotarize-IndexNow/1.0'})
     try:
-        with urlopen(req,timeout=18) as res: return res.status,res.read(1024)
+        with urlopen(req,timeout=18) as res: return res.status,res.read(512 * 1024)
     except HTTPError as e: return e.code,b''
 
 def git(*args):
@@ -76,6 +76,7 @@ def main():
     ap.add_argument('--mode',choices=['initial','changed'],required=True)
     ap.add_argument('--base',default='')
     ap.add_argument('--dry-run',action='store_true')
+    ap.add_argument('--verify-release',action='store_true')
     a=ap.parse_args()
     if KEY_FILE is None:raise RuntimeError('No unique IndexNow key file at publishing root')
     key=KEY_FILE.stem
@@ -99,13 +100,32 @@ def main():
     print(f'Mode={a.mode}; sitemap={len(sitemap)}; eligible changed/public={len(selected)}; deletion candidates={len(deletions)}')
     if a.dry_run:
         print('DRY RUN URLs:',json.dumps(selected+deletions,indent=2));return
+    if not selected and not deletions:
+        print('No changed public pages.')
+        return
+    if a.verify_release:
+        # Pages builds asynchronously. Check a changed public page with a
+        # cache-busting revision, never include query parameters in IndexNow.
+        if selected:
+            u=next((url for url in selected if url.endswith('/vehicle-use-authorization.html')),selected[0])
+            expected=(root/(urlsplit(u).path.lstrip('/') or 'index.html')).read_bytes().strip()
+            for attempt in range(24):
+                time.sleep(10)
+                try:
+                    code,body=fetch(u+'?revision='+git('rev-parse','--short','HEAD')+'-'+str(attempt))
+                    if code==200 and body.strip()==expected:break
+                except (URLError,TimeoutError): pass
+            else: raise RuntimeError('Published HTML still differs from this release. No notification sent.')
+            print('Confirmed the changed public page is live.')
     # Wait for the key to actually be published; fail closed on errors.
     code,body=fetch(f'{ORIGIN}/{key}.txt')
     if code!=200 or body.decode().strip()!=key:raise RuntimeError(f'IndexNow key file not live on canonical host (HTTP {code}); submission blocked')
     safe=[]
     for u in selected:
-        code,_=fetch(u)
-        if code==200:safe.append(u)
+        code,body=fetch(u)
+        parsed=HeadParser()
+        if code==200: parsed.feed(body.decode('utf-8','replace'))
+        if code==200 and parsed.canon==[u] and not any('noindex' in q or 'none' in q for q in parsed.robots):safe.append(u)
         else:print(f'SKIP unpublished or unavailable URL: {u} (HTTP {code})')
     for u in deletions:
         # Only notify when actual production URL returns 404/410, not on partial upload.

@@ -250,3 +250,22 @@ test('all public sitemap pages are covered while receipt and editor pages stay p
     assert.doesNotMatch(read(page), /src="\/assets\/ga4-tracking\.js/, page);
   }
 });
+
+test('internal checkout can reuse fresh GA context when the next SDK response is delayed', async () => {
+ const storage=new Map(), key='sn_ga4_journey_context';
+ const referrer='https://safenotarize.com/documents/vehicle-use-authorization.html';
+ browser('/documents/vehicle-use-authorization.html',{storage});
+ const saved=storage.get(key);
+ for(const path of ['/premium.html','/book.html?flow=scheduled_v1']){
+   const ids=await browser(path,{storage,blocked:true,referrer}).api.context();
+   assert.equal(ids.clientId,'12345678.1795040000');
+   assert.equal(ids.sessionId,'1795040000');
+ }
+ for(const capturedAt of [Date.now()-1800001,Date.now()+90000]){
+   storage.set(key,JSON.stringify({...JSON.parse(saved),capturedAt}));
+   assert.equal(await browser('/premium.html',{storage,blocked:true,referrer}).api.context(),null);
+ }
+ storage.set(key,saved);
+ assert.equal(await browser('/premium.html',{storage,blocked:true,referrer:'https://www.google.com/'}).api.context(),null);
+ assert.equal(storage.has(key),false);
+});

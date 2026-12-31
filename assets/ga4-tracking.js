@@ -45,6 +45,9 @@
     return;
   }
 
+  try {
+    if (!document.referrer || !origins.has(new URL(document.referrer).origin)) clearContext();
+  } catch { clearContext(); }
   const page = new URL(location.pathname, location.origin);
   for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']) {
     const value = params.get(key);
@@ -162,15 +165,37 @@
       window.gtag('get', stream, field, value => { clearTimeout(timer); resolve(value); });
     });
   }
+  // A checkout can start in the same tab before gtag finishes responding.
+  // Reuse a recently observed SDK pair only on a same-site handoff. Reject
+  // mismatched IDs, fresh campaigns, expired context and opt-outs.
+  function handoffIdentity(clientId, sessionId) {
+    try {
+      if (!origins.has(new URL(document.referrer).origin) ||
+          !/^\/(?:book(?:-ht)?|schedule(?:-ht)?|premium)(?:\.html)?$/.test(location.pathname)) return null;
+      const saved = JSON.parse(sessionStorage.getItem(contextKey));
+      const age = Date.now() - saved.capturedAt;
+      if (!Number.isSafeInteger(saved.capturedAt) || age < 0 || age >= 30 * 60000 ||
+          typeof saved.clientId !== 'string' || !/^\d{1,20}\.\d{1,20}$/.test(saved.clientId) ||
+          typeof saved.sessionId !== 'string' || !/^\d{1,20}$/.test(saved.sessionId) ||
+          !Number.isSafeInteger(+saved.sessionId) || +saved.sessionId < 1 ||
+          (clientId != null && clientId !== saved.clientId) ||
+          (sessionId != null && String(sessionId) !== saved.sessionId)) return null;
+      return {clientId:saved.clientId, sessionId:saved.sessionId};
+    } catch { return null; }
+  }
+  const disabled = () => navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window['ga-disable-' + stream] === true;
   window.SafeNotarizeAnalytics = {
     async context() {
       try {
+        if (disabled()) { clearContext(); return null; }
         const [clientId, sessionId] = await Promise.all([get('client_id'), get('session_id')]);
+        if (disabled()) { clearContext(); return null; }
         const session = String(sessionId ?? '');
         const identity = typeof clientId === 'string' && /^\d{1,20}\.\d{1,20}$/.test(clientId) && /^\d{1,20}$/.test(session)
+          && Number.isSafeInteger(+session) && +session > 0
           ? { clientId, sessionId: session } : null;
         if (identity) rememberContext(identity);
-        return identity;
+        return identity || handoffIdentity(clientId, sessionId);
       } catch { return null; }
     },
     bookingStarted(route) {
@@ -210,6 +235,7 @@
     }
   };
   function rememberContext(identity) {
+    if (disabled()) { clearContext(); return; }
     if (!/^\d{1,20}\.\d{1,20}$/.test(identity.clientId || '') || !/^\d{1,20}$/.test(identity.sessionId || '')) return;
     try {
       // Same-tab, short-lived identity only. No URL, source query, form data or
